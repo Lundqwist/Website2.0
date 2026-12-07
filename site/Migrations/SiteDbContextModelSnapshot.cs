@@ -48,6 +48,26 @@ namespace Lundqwist.Site.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Lundqwist.Site.Models.PageView", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("BotViews")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Views")
+                        .HasColumnType("int");
+
+                    b.HasKey("Day", "Path");
+
+                    b.ToTable("PageViews");
+                });
+
             modelBuilder.Entity("Lundqwist.Site.Models.PortfolioItem", b =>
                 {
                     b.Property<int>("Id")

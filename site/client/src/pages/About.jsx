@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useApi, useTitle } from '../useApi.js'
 
 // The About page: the text about me and links to the CV in two languages
@@ -27,6 +28,13 @@ export default function About() {
               turns it into cleaned HTML */}
           <div className="prose" dangerouslySetInnerHTML={{ __html: about.bodyHtml }} />
         </article>
+      )}
+
+      {/* At the very bottom: how the site itself is doing */}
+      {!loading && (
+        <p className="about-status">
+          <Link to="/status">Site status and statistics →</Link>
+        </p>
       )}
     </>
   )

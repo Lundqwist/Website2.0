@@ -20,6 +20,7 @@ import LunarJournal from './pages/LunarJournal.jsx'
 import AiWorkbench from './pages/AiWorkbench.jsx'
 import StoryMakerPrivacy from './pages/StoryMakerPrivacy.jsx'
 import About from './pages/About.jsx'
+import Status from './pages/Status.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 // Every page is shown inside Layout (the header and footer)
@@ -36,6 +37,7 @@ const router = createBrowserRouter([
       { path: '/projects/ai-workbench', element: <AiWorkbench /> },
       { path: '/storymaker/privacy', element: <StoryMakerPrivacy /> },
       { path: '/about', element: <About /> },
+      { path: '/status', element: <Status /> },
       { path: '*', element: <NotFound /> },
     ],
   },

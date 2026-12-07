@@ -628,6 +628,320 @@ a:hover {
   background: #eb622b;
 }
 
+/* ── Status (/status) ───────────────────────────────────────────────────── */
+
+.about-status {
+  margin: 3rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--navy-light);
+  font-size: 0.95rem;
+}
+
+.about-status a {
+  text-decoration: none;
+}
+
+.status-page {
+  display: grid;
+  gap: 3rem;
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.sub-title {
+  margin: 2rem 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--gold-soft);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.small {
+  font-size: 0.9rem;
+}
+
+/* Status colours: always with an icon and a word, never colour alone */
+.health-up { --health: #5fbf87; }
+.health-slow { --health: #e2b54a; }
+.health-down { --health: #e5737a; }
+
+.health-overall {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--health);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--health) 8%, transparent);
+}
+
+.health-overall strong {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.health-overall .muted {
+  font-size: 0.9rem;
+}
+
+.health-overall > .health-icon {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.1rem;
+}
+
+.health-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--health);
+  color: var(--navy-deep);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.health-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--navy-light);
+  border-radius: 6px;
+}
+
+.health-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+}
+
+.health-list li + li {
+  border-top: 1px solid var(--navy-light);
+}
+
+.health-list .muted {
+  font-size: 0.9rem;
+}
+
+.health-name {
+  font-weight: 500;
+}
+
+.health-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: none;
+  font-size: 0.9rem;
+}
+
+.health-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.stat {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--navy-light);
+  border-radius: 6px;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1.2;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  margin-top: 0.25rem;
+  color: var(--gold);
+  font-size: 0.9rem;
+}
+
+.stat-note {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* Page views per day: one bar per day */
+.chart {
+  margin: 0;
+}
+
+.chart-plot {
+  position: relative;
+  height: 12rem;
+  margin-left: 2.25rem;
+  border-bottom: 1px solid var(--navy-light);
+}
+
+.chart-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(148, 162, 189, 0.18);
+}
+
+.chart-grid span {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  top: -0.6rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+/* The whole column is the hover target, wider and taller than the bar */
+.chart-col {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px;              /* the 2px gap between neighbouring bars */
+  border: 0;
+  background: none;
+  cursor: default;
+}
+
+.chart-col:focus-visible {
+  outline-offset: 0;
+}
+
+.chart-bar {
+  display: block;
+  width: 100%;
+  max-width: 1.5rem;
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--gold);
+}
+
+.chart-col.active .chart-bar {
+  background: var(--gold-soft);
+}
+
+.chart-col.active {
+  background: rgba(201, 163, 107, 0.08);
+}
+
+.chart-tooltip {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  transform: translateX(-50%);
+  display: grid;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--navy-light);
+  border-radius: 6px;
+  background: var(--navy);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tooltip strong {
+  font-weight: 500;
+  color: var(--gold-soft);
+}
+
+.chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.35rem 0 0 2.25rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.chart figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.chart summary {
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .data-table {
+  margin-top: 0.75rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--navy-light);
+  text-align: left;
+}
+
+.data-table th {
+  font-weight: 500;
+  color: var(--gold);
+}
+
+.data-table th:not(:first-child),
+.data-table td:not(:first-child) {
+  text-align: right;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.5rem;
+  margin: 1.5rem 0 0;
+}
+
+.facts dt {
+  color: var(--gold);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.facts code {
+  font-size: 0.9em;
+}
+
 /* ── Small screens ──────────────────────────────────────────────────────── */
 
 @media (max-width: 720px) {
@@ -655,6 +969,25 @@ a:hover {
   .portfolio-card {
     grid-template-columns: 1fr;
     gap: 1rem;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .health-list li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 0 0;
+  }
+
+  .facts dd {
+    margin-bottom: 0.6rem;
   }
 }
 

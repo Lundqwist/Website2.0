@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 60 360 470" width="360" height="470">
+  <!-- The tree from the emblem's laurel wreath (lundqwist-emblem.webp), traced as a logo.
+       Mirrored compared to the emblem, so the free-floating branch is on the left. -->
+  <title>Lundqwist.se tree</title>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3e2bd" />
+      <stop offset=".55" stop-color="#d4b483" />
+      <stop offset="1" stop-color="#a7834f" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(440 0) scale(-1 1)" fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Trunk and roots -->
+    <path d="M176 522 C198 510 209 492 211 458 L213 300 L217 80 Q220 71 223 80 L227 300 L229 458 C231 492 242 510 264 522 Z" fill="url(#gold)" stroke="none" />
+
+    <!-- Left side -->
+    <path d="M218 150 Q204 126 192 108" stroke-width="7" />
+    <path d="M217 232 Q170 205 118 150" stroke-width="8" />
+    <path d="M216 305 Q160 270 76 210" stroke-width="8.500" />
+    <path d="M158 266 Q140 250 132 226" stroke-width="6.500" />
+    <path d="M186 286 Q150 255 108 236" stroke-width="6.500" />
+    <path d="M214 372 Q140 330 70 268 Q72 380 178 430" stroke-width="9.500" />
+
+    <!-- Right side -->
+    <path d="M220 168 Q248 140 274 114" stroke-width="7" />
+    <path d="M222 252 Q270 210 304 144" stroke-width="8" />
+    <path d="M262 214 Q300 190 336 162" stroke-width="6.500" />
+    <path d="M224 330 Q300 280 360 210" stroke-width="8.500" />
+    <path d="M226 362 Q310 320 380 266" stroke-width="9.500" />
+    <!-- The branch that floats free -->
+    <path d="M376 322 Q340 395 268 426" stroke-width="9.500" />
+  </g>
+</svg>

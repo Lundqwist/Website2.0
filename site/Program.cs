@@ -35,6 +35,14 @@ builder.Services.AddDbContext<SiteDbContext>(options =>
 
 builder.Services.AddSingleton<MarkdownRenderer>();
 
+// The Status page (/status): counters, the job that saves page views once a
+// minute, and the checks that ask v1 and the WoW characters site if they answer
+builder.Services.AddSingleton<SiteStatistics>();
+builder.Services.AddHostedService<StatisticsFlusher>();
+builder.Services.AddSingleton<StatusService>();
+builder.Services.AddHttpClient("status", client => client.Timeout = TimeSpan.FromSeconds(5))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+
 // The first version of the site. Requests are passed on to it with YARP
 // ("Yet Another Reverse Proxy", Microsoft's proxy library).
 //   /v1/...        sent as it is; v1 knows it lives under /v1 (its PathBase)
@@ -90,6 +98,10 @@ using (var scope = app.Services.CreateScope())
 
 // ── Middleware: the steps every request passes through, in this order ───────
 app.UseForwardedHeaders();
+
+// Times every request and counts page views for the Status page. Early, so it
+// also sees pages served as files and those passed on to v1.
+app.UseMiddleware<StatisticsMiddleware>();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -168,6 +180,14 @@ app.MapGet("/api/about", async (SiteDbContext db, MarkdownRenderer markdown) =>
             new { Label = "CV på svenska", Url = "/v1/CV/Pdf?lang=sv" },
         },
     };
+});
+
+// The Status page: whether each part answers, version, uptime, content and
+// page views. Kept for 30 seconds (see StatusService); never cached by browsers.
+app.MapGet("/api/status", async (StatusService status, HttpContext http) =>
+{
+    http.Response.Headers.CacheControl = "no-store";
+    return Results.Ok(await status.GetAsync());
 });
 
 // An /api address that doesn't exist is a plain 404, not the React app
