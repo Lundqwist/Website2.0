@@ -46,6 +46,14 @@ public static class SeedData
         "singing and narrated short movies made from one sentence, and a voice assistant woken with \"Hey Luna\" " +
         "that asks on screen before doing anything more. Tested with promptfoo.";
 
+    // Added on 2026-12-07 (migration LunaDisplayPortfolioItem); longer text in Content/portfolio/lunadisplay.md.
+    // The repository is private, so the item has no GitHub link.
+    public const string LunaDisplaySummary =
+        "An Android tablet app in C# (.NET MAUI) that turns the tablet into a picture frame: a random slideshow from " +
+        "tablet folders and a NAS share over SMB. A small SQLite database counts every show, and the picker favors " +
+        "the images furthest behind, so all of them get their turn. A tap in a corner marks an image as a favorite " +
+        "or shows it less.";
+
     public static async Task EnsureSeededAsync(SiteDbContext db)
     {
         if (await db.PortfolioItems.AnyAsync()) return;
@@ -171,6 +179,15 @@ public static class SeedData
                 LinkLabel = "Read a chapter",
                 Date = new DateOnly(2026, 11, 17),
                 SortOrder = 55,
+            },
+            new PortfolioItem
+            {
+                Slug = "lunadisplay",
+                Title = "LunaDisplay",
+                Summary = LunaDisplaySummary,
+                ImageUrl = "/images/portfolio/lunadisplay.jpg",
+                Date = new DateOnly(2026, 12, 7),
+                SortOrder = 70,
             });
 
         await db.SaveChangesAsync();
