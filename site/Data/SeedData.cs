@@ -54,6 +54,14 @@ public static class SeedData
         "the images furthest behind, so all of them get their turn. A tap in a corner marks an image as a favorite " +
         "or shows it less.";
 
+    // Added on 2026-12-08 (migration BacchusShippingPortfolioItem); longer text in
+    // Content/portfolio/bacchus-shipping.md. The repository is private, so the item links to the live demo instead.
+    public const string BacchusShippingSummary =
+        "An online drinks shop with home delivery, built as a group project of three: ASP.NET Core 10 Web API, " +
+        "Entity Framework Core and React with TypeScript. Customers order, shop staff prepare, drivers deliver and " +
+        "check ID; age checks, delivery zones, time slots and campaigns are business rules covered by xUnit tests. " +
+        "Live on Azure App Service and Azure SQL, with one-click demo accounts for every role.";
+
     public static async Task EnsureSeededAsync(SiteDbContext db)
     {
         if (await db.PortfolioItems.AnyAsync()) return;
@@ -188,6 +196,17 @@ public static class SeedData
                 ImageUrl = "/images/portfolio/lunadisplay.jpg",
                 Date = new DateOnly(2026, 12, 7),
                 SortOrder = 70,
+            },
+            new PortfolioItem
+            {
+                Slug = "bacchus-shipping",
+                Title = "Bacchus Shipping",
+                Summary = BacchusShippingSummary,
+                ImageUrl = "/images/portfolio/bacchus-shipping.jpg",
+                LinkUrl = "https://bacchus-shipping.azurewebsites.net",
+                LinkLabel = "Open the live demo",
+                Date = new DateOnly(2026, 12, 1),
+                SortOrder = 60,
             });
 
         await db.SaveChangesAsync();
