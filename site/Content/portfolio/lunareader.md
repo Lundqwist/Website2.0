@@ -29,7 +29,7 @@ I wanted to put on the headset and read from the armchair, with the page floatin
 - **The shelf:** a curved wall of covers with Continue, All, Comics and Books. You point at a cover with a controller and pull the trigger to open it.
 - **The page:**
   - It is gently curved, so its edges are as far from the eyes as its middle.
-  - You grab it with a firm squeeze to move, tilt or resize it.
+  - You grab it with a firm squeeze to move, tilt or resize it. Zoomed in, the same grab drags the image around inside the page.
   - Zoom centres on whatever you are looking at.
   - Comics and PDFs can be shown as two-page spreads.
 - **Manga:** marked once per series. A marked book shows "Manga" above the page, lays out spreads right to left and turns forward to the left.
@@ -39,7 +39,7 @@ I wanted to put on the headset and read from the armchair, with the page floatin
 | --- | --- |
 | Right / left trigger | Next / previous page |
 | Thumbstick | Turn pages, zoom |
-| Grip (firm squeeze) | Grab the page |
+| Grip (firm squeeze) | Grab the page (zoomed in: drag the image) |
 | A | Single or double page |
 | B / hold B | Settings / back to the shelf |
 
