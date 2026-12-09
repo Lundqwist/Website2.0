@@ -62,6 +62,15 @@ public static class SeedData
         "check ID; age checks, delivery zones, time slots and campaigns are business rules covered by xUnit tests. " +
         "Live on Azure App Service and Azure SQL, with one-click demo accounts for every role.";
 
+    // Added on 2026-12-09 (migration LunaReaderPortfolioItem); longer text in Content/portfolio/lunareader.md.
+    // The repository is private, so the item has no GitHub link.
+    public const string LunaReaderSummary =
+        "A comic and book reader in C# with three versions on one shared .NET 10 core: an Android tablet app and a " +
+        "Windows app in .NET MAUI, and LunaReader VR for the Valve Index in StereoKit. It reads cbz/cbr comics, PDFs " +
+        "and EPUBs offline from local folders and my NAS, sorts by series and keeps a Continue list of the next " +
+        "unread issue. In VR the page floats in a calm reading room, with a shelf of covers, manga mode and page " +
+        "turns on the controllers.";
+
     public static async Task EnsureSeededAsync(SiteDbContext db)
     {
         if (await db.PortfolioItems.AnyAsync()) return;
@@ -196,6 +205,15 @@ public static class SeedData
                 ImageUrl = "/images/portfolio/lunadisplay.jpg",
                 Date = new DateOnly(2026, 12, 7),
                 SortOrder = 70,
+            },
+            new PortfolioItem
+            {
+                Slug = "lunareader",
+                Title = "LunaReader",
+                Summary = LunaReaderSummary,
+                ImageUrl = "/images/portfolio/lunareader.jpg",
+                Date = new DateOnly(2026, 12, 9),
+                SortOrder = 75,
             },
             new PortfolioItem
             {
