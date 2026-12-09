@@ -103,7 +103,7 @@ export default function LunarMods() {
           <img className="mods-logo" src={img('lunarmods-logo.png')} alt="" />
           <div>
             <h1 className="page-title">LunarMods</h1>
-            <span className="project-status">Ongoing</span>
+            <span className="project-status">On hold</span>
           </div>
         </div>
 

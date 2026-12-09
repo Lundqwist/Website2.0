@@ -7,7 +7,7 @@ import { GitHubButton } from '../BrandButtons.jsx'
 const projects = [
   {
     title: 'LunarMods',
-    status: 'Ongoing',
+    status: 'On hold',
     summary:
       'My own World of Warcraft: Forever addons, written in Lua, each a small addon of its own: ' +
       'Lunar Journal writes down your adventures, Quest XP Tracker shows how far your quests take ' +
@@ -23,7 +23,7 @@ const projects = [
   },
   {
     title: 'Lunar Journal & StoryMaker',
-    status: 'Ongoing',
+    status: 'On hold',
     summary:
       'A WoW: Forever addon that keeps a journal while I play: the quests and who gave them, the ' +
       'people I met, the hours spent running, fishing and crafting, and the in-game time of day. ' +
@@ -43,7 +43,7 @@ const projects = [
   },
   {
     title: 'AI Workbench',
-    status: 'Ongoing',
+    status: 'On hold',
     summary:
       'A Windows program in Python (PySide6), dressed in this site\'s navy and gold, that runs AI ' +
       'entirely on my own PC with Ollama: no cloud, no API keys. It answers questions from my own ' +
@@ -57,7 +57,7 @@ const projects = [
   },
   {
     title: 'My WoW characters',
-    status: 'Ongoing',
+    status: 'On hold',
     summary:
       'The World of Warcraft characters I play, with what the Armory knows about them: gear, ' +
       'stats and professions, read live from Blizzard\'s API. Retail and WoW: Forever are two ' +

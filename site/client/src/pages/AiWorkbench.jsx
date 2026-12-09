@@ -186,7 +186,7 @@ export default function AiWorkbench() {
           <img className="mods-logo" src="/images/lundqwist-logo.webp" alt="" />
           <div>
             <h1 className="page-title">AI Workbench</h1>
-            <span className="project-status">Ongoing</span>
+            <span className="project-status">On hold</span>
           </div>
         </div>
 

@@ -25,7 +25,7 @@ export default function LunarJournal() {
           <img className="mods-logo" src={img('lunar-journal-icon.png')} alt="" />
           <div>
             <h1 className="page-title">Lunar Journal &amp; StoryMaker</h1>
-            <span className="project-status">Ongoing</span>
+            <span className="project-status">On hold</span>
           </div>
         </div>
 
