@@ -109,6 +109,10 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseHttpsRedirection();
 
+// urworld.lundqwist.se: the Urworld pages, and old /urworld links sent there
+// (Services/UrworldSite.cs)
+app.UseMiddleware<UrworldSiteMiddleware>();
+
 // The React app's files. Vite puts a fingerprint in every file name under
 // /assets, so those can be cached for a long time; index.html must always be
 // fetched fresh, because it names the current files.
@@ -126,8 +130,8 @@ app.UseStaticFiles(new StaticFileOptions
 
 // Routing comes after the files. Without this call ASP.NET puts routing first,
 // the React fallback below then claims every address without a dot, and
-// UseDefaultFiles skips those, so a folder of plain pages such as /urworld/about/
-// would get the React app instead of its index.html.
+// UseDefaultFiles and UseStaticFiles skip those, so plain pages such as the
+// Urworld ones would get the React app instead.
 app.UseRouting();
 
 // ── API ─────────────────────────────────────────────────────────────────────

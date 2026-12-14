@@ -1,24 +1,24 @@
 /* urworld.css: the look of the Urworld pages (lundqwist.se/urworld).
    Same navy and gold as the rest of lundqwist.se, with a green "game" accent.
-   The pages themselves are made by tools/urworld/build.mjs. */
+   The pages themselves are made by tools/build.mjs. */
 
 @font-face {
   font-family: 'Raleway';
   font-weight: 300;
   font-display: swap;
-  src: url('/urworld/fonts/raleway-latin-300-normal.woff2') format('woff2');
+  src: url('/fonts/raleway-latin-300-normal.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Raleway';
   font-weight: 400;
   font-display: swap;
-  src: url('/urworld/fonts/raleway-latin-400-normal.woff2') format('woff2');
+  src: url('/fonts/raleway-latin-400-normal.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Raleway';
   font-weight: 500;
   font-display: swap;
-  src: url('/urworld/fonts/raleway-latin-500-normal.woff2') format('woff2');
+  src: url('/fonts/raleway-latin-500-normal.woff2') format('woff2');
 }
 
 :root {

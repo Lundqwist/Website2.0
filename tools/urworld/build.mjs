@@ -1,4 +1,4 @@
-// build.mjs: makes the Urworld pages at lundqwist.se/urworld.
+// build.mjs: makes the Urworld pages at https://urworld.lundqwist.se.
 //
 //   node tools/urworld/build.mjs [path to the Urworld repo]
 //
@@ -8,9 +8,9 @@
 // on the game brings the site up to date. Hand-written parts are in content\.
 //
 // Output: site/client/public/urworld/ (Vite copies it into wwwroot, and the
-// site serves it as plain files). The pages are committed, so deploying does
-// not need the Urworld repo. Fonts, images and urworld.css there are kept;
-// every generated page is removed and written again.
+// site serves it as plain files at https://urworld.lundqwist.se/). The pages
+// are committed, so deploying does not need the Urworld repo. Fonts, images
+// and urworld.css there are kept; every generated page is written again.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -22,7 +22,9 @@ const GAME = path.resolve(process.argv[2] ?? path.join(here, '..', '..', '..', '
 const PACK = path.join(GAME, 'packs', 'basegame')
 const OUT = path.join(here, '..', '..', 'site', 'client', 'public', 'urworld')
 const CONTENT = path.join(here, 'content')
-const BASE = '/urworld'
+// The pages are served at the root of urworld.lundqwist.se (the site maps that
+// host onto the files in /urworld, see Program.cs), so links start at /
+const BASE = ''
 
 if (!fs.existsSync(path.join(PACK, 'manifest.json'))) {
   console.error(`No Urworld pack found at ${PACK}. Pass the repo path as the first argument.`)
@@ -285,7 +287,7 @@ ${body}
   </main>
   <footer class="site-footer">
     <a href="mailto:bjarne@lundqwist.se">${MAIL_ICON}bjarne@lundqwist.se</a>
-    <a class="home-link" href="/">Lundqwist.se</a>
+    <a class="home-link" href="https://lundqwist.se/">Lundqwist.se</a>
   </footer>
 </body>
 </html>
@@ -375,7 +377,7 @@ ${body}
 // ── Build ───────────────────────────────────────────────────────────────────
 
 // Remove the pages from the last build (keeps fonts, images and the stylesheet)
-for (const entry of ['index.html', 'about', 'status', 'wiki']) {
+for (const entry of ['index.html', '404.html', 'about', 'status', 'wiki']) {
   fs.rmSync(path.join(OUT, entry), { recursive: true, force: true })
 }
 
@@ -396,6 +398,17 @@ const phases = roadmap()
     body: content('home', { latest }),
   })
 }
+
+// Sent with status 404 for addresses on urworld.lundqwist.se that don't exist
+page({
+  at: '/404/',
+  title: 'Page not found',
+  body: `    <h1>Page not found</h1>
+    <p class="lead">There is no page at this address.</p>
+    <p><a href="/">Urworld start page</a> · <a href="/wiki/">Wiki</a> · <a href="/status/">Current status</a></p>`,
+})
+fs.renameSync(path.join(OUT, '404', 'index.html'), path.join(OUT, '404.html'))
+fs.rmdirSync(path.join(OUT, '404'))
 
 page({ at: '/about/', title: 'About', section: 'about', description: 'What Urworld is and the ideas it is built on.', body: content('about') })
 

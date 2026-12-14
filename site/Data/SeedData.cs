@@ -71,6 +71,15 @@ public static class SeedData
         "unread issue. In VR the page floats in a calm reading room, with a shelf of covers, manga mode and page " +
         "turns on the controllers.";
 
+    // Added on 2026-12-14 (migration UrworldPortfolioItem); longer text in Content/portfolio/urworld.md.
+    // The repository is private, so the item has no GitHub link; the button goes to the game's own site.
+    public const string UrworldSummary =
+        "A moddable multiplayer 3D RPG in Godot 4, made with Andreas Johansson. Everything (items, skills, powers, " +
+        "areas) is JSON data with namespaced IDs, the base game is itself a mod, and Lua 5.4 mods run sandboxed on " +
+        "server and client. The first playable test has movement with ledge climbing, inventory and equipment, " +
+        "mining, woodcutting and herbalism, skill powers on an action bar, a first melee fight and saving. Its site " +
+        "has a wiki generated from the game's data.";
+
     public static async Task EnsureSeededAsync(SiteDbContext db)
     {
         if (await db.PortfolioItems.AnyAsync()) return;
@@ -214,6 +223,17 @@ public static class SeedData
                 ImageUrl = "/images/portfolio/lunareader.jpg",
                 Date = new DateOnly(2026, 12, 9),
                 SortOrder = 75,
+            },
+            new PortfolioItem
+            {
+                Slug = "urworld",
+                Title = "Urworld",
+                Summary = UrworldSummary,
+                ImageUrl = "/images/portfolio/urworld.jpg",
+                LinkUrl = "https://urworld.lundqwist.se",
+                LinkLabel = "Visit the Urworld site",
+                Date = new DateOnly(2026, 12, 12),
+                SortOrder = 80,
             },
             new PortfolioItem
             {

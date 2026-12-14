@@ -1,5 +1,5 @@
 // wiki.js: search box and small-screen menu on the Urworld wiki pages.
-// The index (wiki/search.json) is made by tools/urworld/build.mjs.
+// The index (wiki/search.json) is made by tools/build.mjs.
 (() => {
   const input = document.getElementById('wiki-q')
   const results = document.getElementById('wiki-results')
@@ -18,7 +18,7 @@
   const load = () =>
     index
       ? Promise.resolve(index)
-      : fetch('/urworld/wiki/search.json').then((r) => r.json()).then((d) => (index = d))
+      : fetch('/wiki/search.json').then((r) => r.json()).then((d) => (index = d))
 
   function show(query) {
     const q = query.trim().toLowerCase()
