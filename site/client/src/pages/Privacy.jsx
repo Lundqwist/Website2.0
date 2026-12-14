@@ -40,8 +40,8 @@ export default function Privacy() {
           <a href="mailto:bjarne@lundqwist.se">bjarne@lundqwist.se</a>
         </address>
         <p>
-          This policy covers lundqwist.se with its first version under <code>/v1</code>, the WoW
-          characters pages under <code>/wowcharacters</code>, and urworld.lundqwist.se. The StoryMaker
+          This policy covers lundqwist.se with its first version under <code>/v1</code>, and
+          urworld.lundqwist.se. The StoryMaker
           program has <Link to="/storymaker/privacy">its own privacy policy</Link>.
         </p>
 
@@ -113,23 +113,7 @@ export default function Privacy() {
         <h2>Content from other companies</h2>
         <p>
           The whole site, its typefaces and pictures included, is served from my own server. Your
-          browser only contacts another company if you ask it to:
-        </p>
-        <ul>
-          <li>
-            <b>Wowhead tooltips.</b> The WoW characters and crafting pages can show a tooltip when you
-            hover an item or a recipe. The tooltips come from Wowhead (<code>wow.zamimg.com</code>),
-            and they are off until you click <i>Show tooltips</i>. Then your browser loads
-            Wowhead&apos;s script and sends Wowhead your IP address and the address of the page.
-            Wowhead decides itself how it uses that; its own privacy policy says how. The item icons
-            on those pages come from Wowhead too, but my server fetches them, so your browser never
-            contacts Wowhead for them.
-          </li>
-        </ul>
-        <p>
-          Legal basis: your consent (GDPR article 6(1)(a)). If you click <i>Always show
-          tooltips</i>, that choice is saved in your browser&apos;s local storage (not as a cookie);
-          <i>Turn off</i> on the same pages takes it back.
+          browser loads nothing from other companies while you read it.
         </p>
 
         <h2>When you e-mail me</h2>
@@ -161,7 +145,7 @@ export default function Privacy() {
 
         <h2>Who else gets the data</h2>
         <p>
-          Google, as described above, and Wowhead if you turn its tooltips on. I don&apos;t sell or share personal data, and I make no
+          Only Google, as described above. I don&apos;t sell or share personal data, and I make no
           automated decisions or profiles about anyone.
         </p>
 

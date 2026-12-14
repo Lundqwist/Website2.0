@@ -8,7 +8,7 @@ The front page shows a card for every character with a journal. Pick one, tick t
 
 - **Reading the game's files**: WoW saves addon data as Lua tables; a small reader of its own turns them into JSON for the AI.
 - **Any AI**: Claude through Anthropic's official C# SDK (with server-side fallbacks), OpenAI, Gemini, any OpenAI-compatible server, and Ollama for a free model on your own graphics card. They all get the same instructions, so the stories keep one voice.
-- **The website side**: a token-protected API on the [WoW characters pages](/wowcharacters/) in ASP.NET Core. Each post becomes a chapter with its own page, uploaded pictures and sounds are stored under safe names, and a replaced chapter is kept so nothing can be lost.
+- **The website side**: a token-protected API on the [WoW characters pages](/portfolio/wow-characters) in ASP.NET Core (archived for now, so posting is paused). Each post becomes a chapter with its own page, uploaded pictures and sounds are stored under safe names, and a replaced chapter is kept so nothing can be lost.
 - **The look**: this site's navy and gold, with the Lundqwist emblem on the front page. .NET 8's WinForms has no dark mode, so the program colours its own controls and asks Windows for a dark title bar and scroll bars.
 
 ## Problems solved

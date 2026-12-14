@@ -1,6 +1,6 @@
 <!-- The text on this item's portfolio page. Based on the project's README (github.com/Lundqwist/WowCharacters); edit it freely. -->
 
-Pages for my own World of Warcraft characters, with retail and WoW: Forever as separate places: <https://lundqwist.se/wowcharacters/>.
+Pages for my own World of Warcraft characters, with retail and WoW: Forever as separate places. They ran under `/wowcharacters` on this site from November to December 2026 and are archived for now; the source is on GitHub.
 
 ## What it does
 

@@ -23,7 +23,6 @@ flowchart TB
     end
 
     v1["personalsite-v1 · :8091<br/>first version, MVC<br/>admin, CV PDFs"]
-    wow["wowcharacters · :8096<br/>WoW characters"]
 
     subgraph maria["MariaDB · database personal_site"]
         own[("PortfolioItems<br/>owned by site")]
@@ -32,7 +31,6 @@ flowchart TB
 
     visitor -- "https://lundqwist.se" --> proxy -- "http" --> front
     yarp -- "/v1, /media, /showcase" --> v1
-    yarp -- "/wowcharacters" --> wow
     api -- "EF Core" --> own
     api -. "reads the About text" .-> shared
     v1 -- "EF Core" --> shared
@@ -65,7 +63,8 @@ sequenceDiagram
 
 - **`site/`** is one small ASP.NET Core app (`Program.cs`). It answers `/api/portfolio`,
   `/api/portfolio/{slug}` and `/api/about`, serves the built React app from `wwwroot/`,
-  and passes `/v1/...` and `/wowcharacters/...` on to the other apps with YARP.
+  and passes `/v1/...` on to the first version with YARP. (`/wowcharacters/...`, the WoW characters site, was
+  passed on the same way until it was archived on 2026-12-14; it now redirects to its portfolio page.)
 - **`site/client/`** is the React app (Vite, React Router). Pages are in `src/pages`,
   the look of the whole site is in `src/styles.css`.
 - **`v1/`** runs unchanged except for one setting, `PathBase=/v1`, which makes all its

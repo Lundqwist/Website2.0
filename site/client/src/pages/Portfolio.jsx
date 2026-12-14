@@ -27,6 +27,8 @@ export default function Portfolio() {
                 </span>
                 <span className="portfolio-card-text">
                   <span className="portfolio-card-title">{item.title}</span>
+                  {/* "On hold" and the like; finished work has none */}
+                  {item.status && <span className="project-status">{item.status}</span>}
                   <span className="portfolio-card-summary">{item.summary}</span>
                 </span>
               </Link>

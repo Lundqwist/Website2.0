@@ -18,9 +18,9 @@ Every request comes in through one door. DSM's reverse proxy ends HTTPS and hand
 
 - serves the React app (files under `/assets` carry a fingerprint in their names and are cached for a year; `index.html` is always fetched fresh),
 - answers `/api/...` itself, for example the portfolio list and each item's page, or
-- passes the request on with YARP to another app: the first version of the site under `/v1`, and my [WoW characters](/portfolio/wow-characters) pages under `/wowcharacters`.
+- passes the request on with YARP to the first version of the site under `/v1` (my [WoW characters](/portfolio/wow-characters) pages were passed on the same way under `/wowcharacters` until they were archived).
 
-Each of those apps listens only on `127.0.0.1`, so the only way in is through the front site. Old addresses from the first version (`/CV`, `/Stories` and others) are redirected to their new place under `/v1`.
+That app listens only on `127.0.0.1`, so the only way in is through the front site. Old addresses from the first version (`/CV`, `/Stories` and others) are redirected to their new place under `/v1`.
 
 ## Design decisions
 

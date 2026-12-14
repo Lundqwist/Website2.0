@@ -130,7 +130,6 @@ public partial class SiteStatistics
         path = SitePages.Normalize(path);
 
         if (path == "/v1" || path.StartsWith("/v1/")) return "/v1";
-        if (path == "/wowcharacters" || path.StartsWith("/wowcharacters/")) return "/wowcharacters";
         // The Urworld pages are plain files (made by tools/urworld/build.mjs);
         // counted together, like the sites above
         if (path == "/urworld" || path.StartsWith("/urworld/")) return "/urworld";
@@ -148,8 +147,7 @@ public partial class SiteStatistics
 public record RequestSnapshot(long Total, long ClientErrors, long ServerErrors, double AverageMs, double MedianMs, double P95Ms);
 
 // Times every request and counts page loads. Added first in Program.cs, so it
-// also sees the pages served as files (index.html) and the ones passed on to
-// v1 and the WoW characters site.
+// also sees the pages served as files (index.html) and the ones passed on to v1.
 public class StatisticsMiddleware(RequestDelegate next, SiteStatistics stats, IConfiguration config, IWebHostEnvironment env)
 {
     // Off when running on this PC (Development), so trying the site locally

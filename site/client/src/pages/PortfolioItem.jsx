@@ -22,7 +22,14 @@ export default function PortfolioItem() {
 
       {item && (
         <article className="item">
-          <h1 className="page-title">{item.title}</h1>
+          {item.status ? (
+            <div className="item-head">
+              <h1 className="page-title">{item.title}</h1>
+              <span className="project-status">{item.status}</span>
+            </div>
+          ) : (
+            <h1 className="page-title">{item.title}</h1>
+          )}
 
           {/* The links come first: the source on GitHub, the download on
               CurseForge, then the thing itself if it can be opened. Normal links, not React ones: they leave the

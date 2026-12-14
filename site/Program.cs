@@ -54,7 +54,7 @@ builder.Services.AddResponseCompression(options =>
 });
 
 // The Status page (/status): counters, the job that saves page views once a
-// minute, and the checks that ask v1 and the WoW characters site if they answer
+// minute, and the checks that ask the database and v1 if they answer
 builder.Services.AddSingleton<SiteStatistics>();
 builder.Services.AddHostedService<StatisticsFlusher>();
 builder.Services.AddSingleton<StatusService>();
@@ -67,9 +67,6 @@ builder.Services.AddHttpClient("status", client => client.Timeout = TimeSpan.Fro
 //   /media/...     images uploaded in v1's admin; texts link to them like this
 //   /showcase/...  v1's showcase folder; same reason
 //
-// My WoW characters (github.com/Lundqwist/WowCharacters), its own container too:
-//   /wowcharacters/...  sent as it is; that site knows it lives under /wowcharacters
-//
 // Let's Encrypt's checks for DSM's certificates (/.well-known/acme-challenge/...):
 // DSM's reverse proxy sends port 80 here too, so they are passed back to DSM's
 // own web server on port 80, which answers them from /var/lib/letsencrypt. They
@@ -77,7 +74,6 @@ builder.Services.AddHttpClient("status", client => client.Timeout = TimeSpan.Fro
 // becomes 127.0.0.1, so DSM's default server answers instead of this proxy rule.
 var v1Address = builder.Configuration["V1:Address"] ?? "http://127.0.0.1:8091";
 var dsmHttpAddress = builder.Configuration["Acme:Address"] ?? "http://127.0.0.1:80";
-var wowCharactersAddress = builder.Configuration["WowCharacters:Address"] ?? "http://127.0.0.1:8096";
 builder.Services.AddReverseProxy().LoadFromMemory(
     routes:
     [
@@ -88,9 +84,6 @@ builder.Services.AddReverseProxy().LoadFromMemory(
         new RouteConfig { RouteId = "v1-showcase", ClusterId = "v1", Match = new RouteMatch { Path = "/showcase/{**rest}" } }
             .WithTransformPathPrefix("/v1").WithTransformUseOriginalHostHeader(),
         new RouteConfig { RouteId = "acme", ClusterId = "dsm-http", Match = new RouteMatch { Path = "/.well-known/acme-challenge/{**rest}" } },
-        // Both /wowcharacters and /wowcharacters/...: that site sends /wowcharacters on to /wowcharacters/
-        new RouteConfig { RouteId = "wowcharacters", ClusterId = "wowcharacters", Match = new RouteMatch { Path = "/wowcharacters/{**rest}" } }
-            .WithTransformUseOriginalHostHeader(),
     ],
     clusters:
     [
@@ -108,14 +101,6 @@ builder.Services.AddReverseProxy().LoadFromMemory(
             Destinations = new Dictionary<string, DestinationConfig>
             {
                 ["v1"] = new() { Address = v1Address },
-            },
-        },
-        new ClusterConfig
-        {
-            ClusterId = "wowcharacters",
-            Destinations = new Dictionary<string, DestinationConfig>
-            {
-                ["wowcharacters"] = new() { Address = wowCharactersAddress },
             },
         },
     ]);
@@ -196,7 +181,7 @@ app.UseRouting();
 app.MapGet("/api/portfolio", async (SiteDbContext db) =>
     await db.PortfolioItems
         .OrderByDescending(p => p.Date).ThenByDescending(p => p.SortOrder).ThenBy(p => p.Title)
-        .Select(p => new { p.Slug, p.Title, p.Summary, p.ImageUrl })
+        .Select(p => new { p.Slug, p.Title, p.Summary, p.ImageUrl, p.Status })
         .ToListAsync());
 
 // One item's own page
@@ -222,6 +207,7 @@ app.MapGet("/api/portfolio/{slug}", async (string slug, SiteDbContext db, Markdo
         item.Title,
         item.Summary,
         item.ImageUrl,
+        item.Status,
         BodyHtml = markdown.Render(body),
         item.GitHubUrl,
         item.CurseForgeUrl,
@@ -281,6 +267,11 @@ foreach (var section in new[] { "CV", "Stories", "Gaming", "Admin" })
     app.MapGet($"/{section}/{{**rest}}", (HttpContext http) =>
         Results.Redirect("/v1" + http.Request.Path + http.Request.QueryString));
 }
+
+// The WoW characters site (/wowcharacters/...) is archived and on hold since
+// 2026-12-14: its links go to its portfolio page. A temporary redirect, since
+// it may come back.
+app.MapGet("/wowcharacters/{**rest}", () => Results.Redirect("/portfolio/wow-characters"));
 
 app.MapReverseProxy();
 

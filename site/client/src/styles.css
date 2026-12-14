@@ -305,6 +305,24 @@ a:hover {
   color: var(--gold);
 }
 
+/* A portfolio item's status ("On hold"), under the card's title */
+.portfolio-card-text .project-status {
+  align-self: flex-start;
+}
+
+/* The title and status badge at the top of a portfolio item's page */
+.item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 2rem;
+}
+
+.item-head .page-title {
+  margin: 0;
+}
+
 .portfolio-card:hover .portfolio-card-title {
   color: var(--gold-soft);
 }

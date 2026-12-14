@@ -48,8 +48,8 @@ export default function PrivacySv() {
           <a href="mailto:bjarne@lundqwist.se">bjarne@lundqwist.se</a>
         </address>
         <p>
-          Policyn gäller lundqwist.se med den första versionen under <code>/v1</code>, sidorna om mina
-          WoW-karaktärer under <code>/wowcharacters</code> och urworld.lundqwist.se. Programmet
+          Policyn gäller lundqwist.se med den första versionen under <code>/v1</code>, och
+          urworld.lundqwist.se. Programmet
           StoryMaker har <Link to="/storymaker/privacy">en egen integritetspolicy</Link> (på engelska).
         </p>
 
@@ -121,23 +121,7 @@ export default function PrivacySv() {
         <h2>Innehåll från andra företag</h2>
         <p>
           Hela webbplatsen, typsnitt och bilder inräknade, skickas från min egen server. Din webbläsare
-          kontaktar bara ett annat företag om du själv ber om det:
-        </p>
-        <ul>
-          <li>
-            <b>Beskrivningar från Wowhead.</b> Sidorna om mina WoW-karaktärer och deras yrken kan visa
-            en beskrivning när du håller muspekaren över ett föremål eller ett recept. Beskrivningarna
-            kommer från Wowhead (<code>wow.zamimg.com</code>) och är avstängda tills du klickar på{' '}
-            <i>Show tooltips</i>. Då hämtar din webbläsare Wowheads skript och skickar din IP-adress
-            och sidans adress till Wowhead. Wowhead bestämmer själv hur det används; Wowheads egen
-            integritetspolicy beskriver hur. Ikonerna för föremål på de sidorna kommer också från
-            Wowhead, men min server hämtar dem, så din webbläsare kontaktar aldrig Wowhead för dem.
-          </li>
-        </ul>
-        <p>
-          Rättslig grund: ditt samtycke (artikel 6.1 a i GDPR). Om du klickar på <i>Always show
-          tooltips</i> sparas valet i webbläsarens lokala lagring (inte som en kaka); <i>Turn off</i>{' '}
-          på samma sidor tar tillbaka det.
+          hämtar ingenting från andra företag medan du läser den.
         </p>
 
         <h2>När du mejlar mig</h2>
@@ -169,7 +153,7 @@ export default function PrivacySv() {
 
         <h2>Vilka som mer får uppgifterna</h2>
         <p>
-          Google, enligt ovan, och Wowhead om du slår på dess beskrivningar. Jag säljer inte och delar inte personuppgifter, och jag fattar inga
+          Bara Google, enligt ovan. Jag säljer inte och delar inte personuppgifter, och jag fattar inga
           automatiserade beslut och gör inga profiler om någon.
         </p>
 

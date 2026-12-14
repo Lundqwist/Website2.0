@@ -50,4 +50,9 @@ public class PortfolioItem
 
     // Breaks ties between items with the same Date: higher numbers come first
     public int SortOrder { get; set; }
+
+    // Optional: shown as a badge on the card and the item's page, for example
+    // "On hold" (the same words the Projects page uses). Empty for finished work.
+    [MaxLength(50)]
+    public string? Status { get; set; }
 }

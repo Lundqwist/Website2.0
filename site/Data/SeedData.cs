@@ -131,10 +131,9 @@ public static class SeedData
                 Summary = WowCharactersSummary,
                 ImageUrl = "/images/portfolio/wow-characters.jpg",
                 GitHubUrl = "https://github.com/Lundqwist/WowCharacters",
-                LinkUrl = "/wowcharacters/",
-                LinkLabel = "Open the pages",
                 Date = new DateOnly(2026, 11, 17),
                 SortOrder = 52,
+                Status = "On hold",
             },
             new PortfolioItem
             {
@@ -169,6 +168,7 @@ public static class SeedData
                 CurseForgeUrl = "https://www.curseforge.com/wow/addons/qxp-tracker",
                 Date = new DateOnly(2026, 11, 11),
                 SortOrder = 40,
+                Status = "On hold",
             },
             new PortfolioItem
             {
@@ -182,6 +182,7 @@ public static class SeedData
                 CurseForgeUrl = "https://www.curseforge.com/wow/addons/favoriteitems",
                 Date = new DateOnly(2026, 11, 14),
                 SortOrder = 45,
+                Status = "On hold",
             },
             new PortfolioItem
             {
@@ -194,6 +195,7 @@ public static class SeedData
                 LinkLabel = "About the project",
                 Date = new DateOnly(2026, 11, 17),
                 SortOrder = 50,
+                Status = "On hold",
             },
             new PortfolioItem
             {
@@ -202,10 +204,11 @@ public static class SeedData
                 Summary = StoryMakerSummary,
                 ImageUrl = "/images/portfolio/storymaker.png",
                 GitHubUrl = "https://github.com/Lundqwist/StoryMaker",
-                LinkUrl = "/wowcharacters/forever/chapter.html?c=gilded-gobsong&n=1",
-                LinkLabel = "Read a chapter",
+                LinkUrl = "/projects/lunar-journal",
+                LinkLabel = "About the project",
                 Date = new DateOnly(2026, 11, 17),
                 SortOrder = 55,
+                Status = "On hold",
             },
             new PortfolioItem
             {

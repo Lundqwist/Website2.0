@@ -163,22 +163,20 @@ export default function LunarJournal() {
           </div>
           <div className="prose">
             <p>
-              Posting goes through a small token-protected API on{' '}
-              <a href="/wowcharacters/">my WoW characters pages</a>: each post becomes the next
-              chapter of the character's story, the character's page lists the chapters, and every
-              chapter has its own page with links to the one before and after. Pictures get their
+              Posting went through a small token-protected API on{' '}
+              <Link to="/portfolio/wow-characters">my WoW characters pages</Link>, which are
+              archived for now, like Lunar Journal and StoryMaker: each post became the next
+              chapter of the character's story, the character's page listed the chapters, and every
+              chapter had its own page with links to the one before and after. Pictures got their
               caption under them, sounds a player, and scene dividers a row of gold stars. Uploaded
-              files are stored under safe, unique names, and a chapter that is replaced is kept, so
-              nothing posted can be lost.
+              files were stored under safe, unique names, and a chapter that was replaced was kept,
+              so nothing posted could be lost.
             </p>
           </div>
           <div className="item-image">
             <img src={img('chapter-page.jpg')} alt="A chapter of a character's story on this site" loading="lazy" />
           </div>
           <div className="project-links">
-            <a className="button" href="/wowcharacters/forever/chapter.html?c=gilded-gobsong&n=1">
-              Read the first chapter
-            </a>
             <GitHubButton href="https://github.com/Lundqwist/WowCharacters">
               Website on GitHub
             </GitHubButton>

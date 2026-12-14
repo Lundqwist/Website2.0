@@ -19,7 +19,7 @@ public class CanonicalHostMiddleware(RequestDelegate next)
 }
 
 // Security headers on every answer: the React app's pages and files, the API,
-// and the sites passed on with YARP (v1, WoW characters). A header the answer
+// and the site passed on with YARP (v1). A header the answer
 // already has (set by v1, for example) is left as it is.
 public class SecurityHeadersMiddleware(RequestDelegate next)
 {
@@ -28,12 +28,11 @@ public class SecurityHeadersMiddleware(RequestDelegate next)
     private const string Csp = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'";
 
     // Only reported in the browser console, not enforced (yet): what the site
-    // is expected to load. The WoW characters pages load Wowhead's tooltip script
-    // (wow.zamimg.com) when the visitor turns the tooltips on.
+    // is expected to load. Everything comes from the site itself.
     // Once the console stays quiet on every part of the site, this can become
     // part of the enforced Content-Security-Policy.
     private const string CspReportOnly =
-        "default-src 'self'; script-src 'self' https://wow.zamimg.com; " +
+        "default-src 'self'; script-src 'self'; " +
         "style-src 'self' 'unsafe-inline'; " +
         "font-src 'self'; img-src 'self' data: https:; " +
         "connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'";

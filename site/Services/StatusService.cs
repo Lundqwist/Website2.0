@@ -52,8 +52,7 @@ public class StatusService(
         // The checks run at the same time; the database one uses its own scope
         var databaseCheck = CheckDatabaseAsync();
         var v1Check = CheckWebAsync(config["V1:Address"] ?? "http://127.0.0.1:8091", "/v1/");
-        var wowCheck = CheckWebAsync(config["WowCharacters:Address"] ?? "http://127.0.0.1:8096", "/wowcharacters/");
-        await Task.WhenAll(databaseCheck, v1Check, wowCheck);
+        await Task.WhenAll(databaseCheck, v1Check);
 
         var database = databaseCheck.Result;
         var components = new[]
@@ -61,7 +60,6 @@ public class StatusService(
             new Component("Website", "The site you are on now", "up", null),
             new Component("Database", "MariaDB: portfolio, texts, CV and visitor counts", database.State, database.Ms),
             new Component("First version", "The first lundqwist.se, under /v1", v1Check.Result.State, v1Check.Result.Ms),
-            new Component("WoW characters", "My World of Warcraft characters, under /wowcharacters", wowCheck.Result.State, wowCheck.Result.Ms),
         };
 
         // Content and visitor numbers come from the database; leave them out

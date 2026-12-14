@@ -28,8 +28,8 @@ const projects = [
     summary:
       'My own World of Warcraft: Forever addons, written in Lua, each a small addon of its own: ' +
       'Lunar Journal writes down your adventures, Quest XP Tracker shows how far your quests take ' +
-      'you and where they are done, and FavoriteItems guards the items you care about. The project ' +
-      'grows as I add mods.',
+      'you and where they are done, and FavoriteItems guards the items you care about. The mods are ' +
+      'archived for now; they can still be downloaded from CurseForge and GitHub.',
     // A page of its own on this site (a route in main.jsx). Each mod has its own repository.
     pageUrl: '/projects/lunarmods',
     gitHubUrls: [
@@ -46,11 +46,11 @@ const projects = [
       'people I met, the hours spent running, fishing and crafting, and the in-game time of day. ' +
       'StoryMaker, a Windows program in C# dressed in this site\'s navy and gold, hands the journal ' +
       'to an AI of my choosing (a free model on my own graphics card, or Claude), which writes a ' +
-      'chapter of the character\'s life as his own memories, years later. I edit it as Markdown, add ' +
-      'screenshots from the game and sounds, and post it as the next chapter of his story here.',
+      'chapter of the character\'s life as his own memories, years later. I edit it as Markdown and ' +
+      'add screenshots from the game and sounds. Both are archived for now, together with the WoW ' +
+      'characters pages where the chapters were posted.',
     pageUrl: '/projects/lunar-journal',
     links: [
-      { label: 'Read a chapter', url: '/wowcharacters/forever/chapter.html?c=gilded-gobsong&n=1' },
       { label: 'Download StoryMaker', url: 'https://github.com/Lundqwist/StoryMaker/releases/download/v1.0.0/StoryMaker-1.0.0-Setup.exe' },
     ],
     gitHubUrls: [
@@ -76,13 +76,13 @@ const projects = [
     title: 'My WoW characters',
     status: 'On hold',
     summary:
-      'The World of Warcraft characters I play, with what the Armory knows about them: gear, ' +
+      'The World of Warcraft characters I play, with what the Armory knew about them: gear, ' +
       'stats and professions, read live from Blizzard\'s API. Retail and WoW: Forever are two ' +
-      'different worlds, so each has its own page. The characters\' stories are told here too, in ' +
-      'chapters with pictures and sounds, written with Lunar Journal and StoryMaker.',
-    // Pages served by a separate app (not part of this React app), so a plain link.
-    // Its start page lets the visitor choose Retail or Forever.
-    links: [{ label: 'View characters', url: '/wowcharacters/' }],
+      'different worlds, so each had its own page. The characters\' stories were told there too, in ' +
+      'chapters with pictures and sounds, written with Lunar Journal and StoryMaker. The pages are ' +
+      'archived for now; the portfolio describes what they did.',
+    // The site itself (/wowcharacters) is archived; its portfolio page tells about it
+    pageUrl: '/portfolio/wow-characters',
     gitHubUrls: [{ label: 'View on GitHub', url: 'https://github.com/Lundqwist/WowCharacters' }],
   },
 ]
