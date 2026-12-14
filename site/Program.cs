@@ -69,7 +69,14 @@ builder.Services.AddHttpClient("status", client => client.Timeout = TimeSpan.Fro
 //
 // My WoW characters (github.com/Lundqwist/WowCharacters), its own container too:
 //   /wowcharacters/...  sent as it is; that site knows it lives under /wowcharacters
+//
+// Let's Encrypt's checks for DSM's certificates (/.well-known/acme-challenge/...):
+// DSM's reverse proxy sends port 80 here too, so they are passed back to DSM's
+// own web server on port 80, which answers them from /var/lib/letsencrypt. They
+// are let through before the HTTPS and www redirects below. The Host header
+// becomes 127.0.0.1, so DSM's default server answers instead of this proxy rule.
 var v1Address = builder.Configuration["V1:Address"] ?? "http://127.0.0.1:8091";
+var dsmHttpAddress = builder.Configuration["Acme:Address"] ?? "http://127.0.0.1:80";
 var wowCharactersAddress = builder.Configuration["WowCharacters:Address"] ?? "http://127.0.0.1:8096";
 builder.Services.AddReverseProxy().LoadFromMemory(
     routes:
@@ -80,12 +87,21 @@ builder.Services.AddReverseProxy().LoadFromMemory(
             .WithTransformPathPrefix("/v1").WithTransformUseOriginalHostHeader(),
         new RouteConfig { RouteId = "v1-showcase", ClusterId = "v1", Match = new RouteMatch { Path = "/showcase/{**rest}" } }
             .WithTransformPathPrefix("/v1").WithTransformUseOriginalHostHeader(),
+        new RouteConfig { RouteId = "acme", ClusterId = "dsm-http", Match = new RouteMatch { Path = "/.well-known/acme-challenge/{**rest}" } },
         // Both /wowcharacters and /wowcharacters/...: that site sends /wowcharacters on to /wowcharacters/
         new RouteConfig { RouteId = "wowcharacters", ClusterId = "wowcharacters", Match = new RouteMatch { Path = "/wowcharacters/{**rest}" } }
             .WithTransformUseOriginalHostHeader(),
     ],
     clusters:
     [
+        new ClusterConfig
+        {
+            ClusterId = "dsm-http",
+            Destinations = new Dictionary<string, DestinationConfig>
+            {
+                ["dsm"] = new() { Address = dsmHttpAddress },
+            },
+        },
         new ClusterConfig
         {
             ClusterId = "v1",
@@ -121,14 +137,20 @@ app.UseForwardedHeaders();
 // also sees pages served as files and those passed on to v1.
 app.UseMiddleware<StatisticsMiddleware>();
 
-// www.lundqwist.se -> lundqwist.se (Services/SecurityHeaders.cs)
-app.UseMiddleware<CanonicalHostMiddleware>();
-
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHsts();   // tell browsers to always use HTTPS
-}
-app.UseHttpsRedirection();
+// www.lundqwist.se -> lundqwist.se (Services/SecurityHeaders.cs), and plain
+// http -> https. Not for Let's Encrypt's checks, which must be answered on
+// port 80 as they are (the "acme" route above).
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/.well-known/acme-challenge"),
+    branch =>
+    {
+        branch.UseMiddleware<CanonicalHostMiddleware>();
+        if (!app.Environment.IsDevelopment())
+        {
+            branch.UseHsts();   // tell browsers to always use HTTPS
+        }
+        branch.UseHttpsRedirection();
+    });
 
 // nosniff, frame and referrer rules, CSP (Services/SecurityHeaders.cs)
 app.UseMiddleware<SecurityHeadersMiddleware>();
