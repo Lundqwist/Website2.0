@@ -141,6 +141,9 @@ public partial class SiteStatistics
 
         if (path == "/v1" || path.StartsWith("/v1/")) return "/v1";
         if (path == "/wowcharacters" || path.StartsWith("/wowcharacters/")) return "/wowcharacters";
+        // The Urworld pages are plain files (made by tools/urworld/build.mjs);
+        // counted together, like the sites above
+        if (path == "/urworld" || path.StartsWith("/urworld/")) return "/urworld";
         if (KnownPages.Contains(path) || PortfolioItemPath().IsMatch(path)) return path;
         return null;
     }

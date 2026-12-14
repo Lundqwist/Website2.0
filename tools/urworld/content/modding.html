@@ -1,0 +1,41 @@
+        <p class="lead">Urworld is built to be modded. The base game is a pack like any other, and your own mods can add content and run Lua scripts.</p>
+
+        <h2>Packs and IDs</h2>
+        <ul>
+          <li>Everything is a data file with a namespaced ID: <code>packid:name</code>, for example <code>basegame:copper_pickaxe</code>. Other files refer to it by that ID.</li>
+          <li>A pack is a folder with a <code>manifest.json</code> (ID, name, version, dependencies, conflicts, and its scripts) and folders for data, areas, text, models, animations and sounds.</li>
+          <li>Each content type has a JSON Schema, so pack files can be checked before the game loads them.</li>
+          <li>The base game is the pack <code>basegame</code>. Your mods go in the <code>mods</code> folder (next to the game when installed).</li>
+        </ul>
+
+        <h2>Loading</h2>
+        <ul>
+          <li>The game reads its own packs first, then the mods folder.</li>
+          <li>Mods load after the mods they depend on, otherwise in folder name order.</li>
+          <li>A mod with a missing dependency, or one that conflicts with another, is left out with a warning. A broken mod is left out; the game still starts.</li>
+          <li>The Mods screen in the Esc menu lists your mods, switches them on and off (after a restart) and shows each mod's own settings (which apply at once).</li>
+        </ul>
+
+        <h2>Lua scripts</h2>
+        <p>
+          Mods can have server scripts, client scripts or both, written in Lua 5.4. Server scripts change the
+          game; client scripts only see what the server has sent and can open their own windows.
+        </p>
+        <div class="table-wrap"><table><thead><tr><th>Module</th><th>What it does</th></tr></thead><tbody>
+          <tr><td><code>stats</code></td><td>List every stat, read its value or base, and set this mod's own base value, bonus or multiplier. Changes from each mod are kept apart, so they can be replaced or taken back.</td></tr>
+          <tr><td><code>skills</code></td><td>List skills, read levels, set a level or add to it.</td></tr>
+          <tr><td><code>events</code></td><td>React to things that happen in the game, for example <code>harvest</code> (item, count, skill, whether the node was used up).</td></tr>
+        </tbody></table></div>
+        <p>The Harvesting window, which shows your Mining, Woodcutting and Herbalism levels, is a client mod that comes with the game (<code>harvest_skills</code>). Its settings choose which skills it shows; delete or move its folder to turn it off.</p>
+
+        <h2>The sandbox</h2>
+        <ul>
+          <li>Every mod runs in its own Lua state and cannot see other mods' variables.</li>
+          <li>Only the basic functions and the <code>string</code>, <code>math</code> and <code>table</code> libraries are there: no files, no operating system, no loading of other code.</li>
+          <li>Each script and event handler may run about 2 million instructions, and a mod may use about 32 MB.</li>
+          <li>A mod whose script fails while loading, or whose handlers break the limits or fail 5 times, is switched off and its stat changes are taken back.</li>
+        </ul>
+        <p class="note">The limits catch mistakes such as endless loops, but are not proof against a mod written to cause harm. Only install mods you trust.</p>
+
+        <h2>Planned</h2>
+        <p class="note planned">A pack validator, a Blender template for the shared character skeleton, a browser for everything in the registry, and a way for packs to patch each other's content.</p>

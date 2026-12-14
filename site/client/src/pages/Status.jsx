@@ -33,6 +33,7 @@ const pageNames = {
   '/status': 'Status',
   '/v1': 'First version (all pages)',
   '/wowcharacters': 'WoW characters (all pages)',
+  '/urworld': 'Urworld (all pages)',
 }
 
 const number = new Intl.NumberFormat('en-GB')

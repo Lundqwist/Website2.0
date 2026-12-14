@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modding · Urworld</title>
+  <meta name="description" content="Urworld: a moddable multiplayer 3D RPG built with Godot.">
+  <meta name="theme-color" content="#0e2147">
+  <link rel="icon" type="image/svg+xml" href="/urworld/favicon.svg">
+  <link rel="preload" href="/urworld/fonts/raleway-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/urworld/urworld.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/urworld/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#0e2147" stroke="#c9a36b" stroke-width="1.5"/><path d="M3.5 19.5 10 12l4.5 5 4-4 10 6.5" fill="none" stroke="#7fb069" stroke-width="1.6" stroke-linejoin="round"/><circle cx="21.5" cy="9" r="2.3" fill="#c9a36b"/></svg>Urworld</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/urworld/about/">About</a>
+        <a href="/urworld/wiki/" aria-current="page">Wiki</a>
+        <a href="/urworld/status/">Current status</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wiki">
+      <div class="wiki-side" id="wiki-side">
+        <div class="wiki-search">
+          <label class="muted small" for="wiki-q">Search the wiki</label>
+          <input id="wiki-q" type="search" placeholder="Copper, Mining, Sprint…" autocomplete="off">
+          <ul class="search-results" id="wiki-results"></ul>
+        </div>
+        <button class="wiki-menu-toggle" type="button" aria-expanded="false" aria-controls="wiki-side">Wiki menu</button>
+        <nav aria-label="Wiki"><h2>Start</h2><ul><li><a href="/urworld/wiki/">Main page</a></li><li><a href="/urworld/wiki/how-it-works/">How the game works</a></li><li><a href="/urworld/wiki/controls/">Controls</a></li></ul><h2>Game</h2><ul><li><a href="/urworld/wiki/items/">Items</a></li><li><a href="/urworld/wiki/skills/">Skills</a></li><li><a href="/urworld/wiki/powers/">Powers (spells)</a></li><li><a href="/urworld/wiki/stats/">Stats</a></li><li><a href="/urworld/wiki/resources/">Resources</a></li><li><a href="/urworld/wiki/storage/">Storage boxes</a></li></ul><h2>World</h2><ul><li><a href="/urworld/wiki/characters/">Characters</a></li><li><a href="/urworld/wiki/maps/">Maps</a></li></ul><h2>Making mods</h2><ul><li><a href="/urworld/wiki/modding/" aria-current="page">Modding</a></li></ul></nav>
+      </div>
+      <article class="wiki-article">
+        <div class="breadcrumb"><a href="/urworld/wiki/">Wiki</a></div>
+        <h1>Modding</h1>
+        <p class="lead">Urworld is built to be modded. The base game is a pack like any other, and your own mods can add content and run Lua scripts.</p>
+
+        <h2>Packs and IDs</h2>
+        <ul>
+          <li>Everything is a data file with a namespaced ID: <code>packid:name</code>, for example <code>basegame:copper_pickaxe</code>. Other files refer to it by that ID.</li>
+          <li>A pack is a folder with a <code>manifest.json</code> (ID, name, version, dependencies, conflicts, and its scripts) and folders for data, areas, text, models, animations and sounds.</li>
+          <li>Each content type has a JSON Schema, so pack files can be checked before the game loads them.</li>
+          <li>The base game is the pack <code>basegame</code>. Your mods go in the <code>mods</code> folder (next to the game when installed).</li>
+        </ul>
+
+        <h2>Loading</h2>
+        <ul>
+          <li>The game reads its own packs first, then the mods folder.</li>
+          <li>Mods load after the mods they depend on, otherwise in folder name order.</li>
+          <li>A mod with a missing dependency, or one that conflicts with another, is left out with a warning. A broken mod is left out; the game still starts.</li>
+          <li>The Mods screen in the Esc menu lists your mods, switches them on and off (after a restart) and shows each mod's own settings (which apply at once).</li>
+        </ul>
+
+        <h2>Lua scripts</h2>
+        <p>
+          Mods can have server scripts, client scripts or both, written in Lua 5.4. Server scripts change the
+          game; client scripts only see what the server has sent and can open their own windows.
+        </p>
+        <div class="table-wrap"><table><thead><tr><th>Module</th><th>What it does</th></tr></thead><tbody>
+          <tr><td><code>stats</code></td><td>List every stat, read its value or base, and set this mod's own base value, bonus or multiplier. Changes from each mod are kept apart, so they can be replaced or taken back.</td></tr>
+          <tr><td><code>skills</code></td><td>List skills, read levels, set a level or add to it.</td></tr>
+          <tr><td><code>events</code></td><td>React to things that happen in the game, for example <code>harvest</code> (item, count, skill, whether the node was used up).</td></tr>
+        </tbody></table></div>
+        <p>The Harvesting window, which shows your Mining, Woodcutting and Herbalism levels, is a client mod that comes with the game (<code>harvest_skills</code>). Its settings choose which skills it shows; delete or move its folder to turn it off.</p>
+
+        <h2>The sandbox</h2>
+        <ul>
+          <li>Every mod runs in its own Lua state and cannot see other mods' variables.</li>
+          <li>Only the basic functions and the <code>string</code>, <code>math</code> and <code>table</code> libraries are there: no files, no operating system, no loading of other code.</li>
+          <li>Each script and event handler may run about 2 million instructions, and a mod may use about 32 MB.</li>
+          <li>A mod whose script fails while loading, or whose handlers break the limits or fail 5 times, is switched off and its stat changes are taken back.</li>
+        </ul>
+        <p class="note">The limits catch mistakes such as endless loops, but are not proof against a mod written to cause harm. Only install mods you trust.</p>
+
+        <h2>Planned</h2>
+        <p class="note planned">A pack validator, a Blender template for the shared character skeleton, a browser for everything in the registry, and a way for packs to patch each other's content.</p>
+
+      </article>
+    </div>
+    <script src="/urworld/wiki.js" defer></script>
+  </main>
+  <footer class="site-footer">
+    <a href="mailto:bjarne@lundqwist.se"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>bjarne@lundqwist.se</a>
+    <a class="home-link" href="/">Lundqwist.se</a>
+  </footer>
+</body>
+</html>

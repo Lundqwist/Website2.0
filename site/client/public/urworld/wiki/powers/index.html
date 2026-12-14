@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Powers (spells) · Urworld</title>
+  <meta name="description" content="Urworld: a moddable multiplayer 3D RPG built with Godot.">
+  <meta name="theme-color" content="#0e2147">
+  <link rel="icon" type="image/svg+xml" href="/urworld/favicon.svg">
+  <link rel="preload" href="/urworld/fonts/raleway-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/urworld/urworld.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/urworld/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#0e2147" stroke="#c9a36b" stroke-width="1.5"/><path d="M3.5 19.5 10 12l4.5 5 4-4 10 6.5" fill="none" stroke="#7fb069" stroke-width="1.6" stroke-linejoin="round"/><circle cx="21.5" cy="9" r="2.3" fill="#c9a36b"/></svg>Urworld</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/urworld/about/">About</a>
+        <a href="/urworld/wiki/" aria-current="page">Wiki</a>
+        <a href="/urworld/status/">Current status</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wiki">
+      <div class="wiki-side" id="wiki-side">
+        <div class="wiki-search">
+          <label class="muted small" for="wiki-q">Search the wiki</label>
+          <input id="wiki-q" type="search" placeholder="Copper, Mining, Sprint…" autocomplete="off">
+          <ul class="search-results" id="wiki-results"></ul>
+        </div>
+        <button class="wiki-menu-toggle" type="button" aria-expanded="false" aria-controls="wiki-side">Wiki menu</button>
+        <nav aria-label="Wiki"><h2>Start</h2><ul><li><a href="/urworld/wiki/">Main page</a></li><li><a href="/urworld/wiki/how-it-works/">How the game works</a></li><li><a href="/urworld/wiki/controls/">Controls</a></li></ul><h2>Game</h2><ul><li><a href="/urworld/wiki/items/">Items</a></li><li><a href="/urworld/wiki/skills/">Skills</a></li><li><a href="/urworld/wiki/powers/" aria-current="page">Powers (spells)</a></li><li><a href="/urworld/wiki/stats/">Stats</a></li><li><a href="/urworld/wiki/resources/">Resources</a></li><li><a href="/urworld/wiki/storage/">Storage boxes</a></li></ul><h2>World</h2><ul><li><a href="/urworld/wiki/characters/">Characters</a></li><li><a href="/urworld/wiki/maps/">Maps</a></li></ul><h2>Making mods</h2><ul><li><a href="/urworld/wiki/modding/">Modding</a></li></ul></nav>
+      </div>
+      <article class="wiki-article">
+        <div class="breadcrumb"><a href="/urworld/wiki/">Wiki</a></div>
+        <h1>Powers (spells)</h1>
+<p class="lead">Powers are the game's abilities (its spells). Put them on the action bar and press <kbd>1</kbd>–<kbd>9</kbd> to use them. <kbd>P</kbd> lists every power you know, with a tab per category.</p>
+<div class="table-wrap"><table><thead><tr><th>Power</th><th>Category</th><th>Effect</th><th>Cooldown</th><th>Unlocked by</th></tr></thead><tbody>
+<tr><td><span class="icon round" style="background:#4f9fd6" aria-hidden="true"></span><a href="/urworld/wiki/powers/high-jump/">High Jump</a></td><td>Movement</td><td>Jump much higher for 6 seconds.</td><td>20 seconds</td><td>From the start</td></tr>
+<tr><td><span class="icon round" style="background:#9b6bd1" aria-hidden="true"></span><a href="/urworld/wiki/powers/recall/">Recall</a></td><td>Movement</td><td>Return to the starting point.</td><td>30 seconds</td><td>From the start</td></tr>
+<tr><td><span class="icon round" style="background:#d8a13a" aria-hidden="true"></span><a href="/urworld/wiki/powers/sprint/">Sprint</a></td><td>Movement</td><td>Move 60% faster for 5 seconds.</td><td>15 seconds</td><td>From the start</td></tr>
+<tr><td><span class="icon round" style="background:#c468b8" aria-hidden="true"></span><a href="/urworld/wiki/powers/find-flowers/">Find Flowers</a></td><td>Herbalism</td><td>Show flowers on the minimap for 2 minutes.</td><td>3 minutes</td><td>Herbalism 10</td></tr>
+<tr><td><span class="icon round" style="background:#c98a4b" aria-hidden="true"></span><a href="/urworld/wiki/powers/find-minerals/">Find Minerals</a></td><td>Mining</td><td>Show ore veins on the minimap for 2 minutes.</td><td>3 minutes</td><td>Mining 10</td></tr>
+<tr><td><span class="icon round" style="background:#5fa04e" aria-hidden="true"></span><a href="/urworld/wiki/powers/find-trees/">Find Trees</a></td><td>Woodcutting</td><td>Show trees on the minimap for 2 minutes.</td><td>3 minutes</td><td>Woodcutting 10</td></tr>
+<tr><td><span class="icon round" style="background:#c46bb0" aria-hidden="true"></span><a href="/urworld/wiki/powers/hearty-flowers/">Hearty Harvesting of Flowers</a></td><td>Herbalism</td><td>Double herbalism damage for 10 seconds.</td><td>1 minute</td><td>Herbalism 20</td></tr>
+<tr><td><span class="icon round" style="background:#e0a35a" aria-hidden="true"></span><a href="/urworld/wiki/powers/hearty-minerals/">Hearty Harvesting of Minerals</a></td><td>Mining</td><td>Double mining damage for 10 seconds.</td><td>1 minute</td><td>Mining 20</td></tr>
+<tr><td><span class="icon round" style="background:#4f9e4f" aria-hidden="true"></span><a href="/urworld/wiki/powers/hearty-trees/">Hearty Harvesting of Trees</a></td><td>Woodcutting</td><td>Double woodcutting damage for 10 seconds.</td><td>1 minute</td><td>Woodcutting 20</td></tr>
+</tbody></table></div>
+<h2>Using powers</h2>
+<ul>
+<li>The action bar along the bottom has 9 slots. Drag a power from the powers list (<kbd>P</kbd>) onto a slot, drag between slots, and right-click a slot to empty it.</li>
+<li>A power that needs a skill level unlocks by itself and goes into the first free slot.</li>
+<li>Cooldowns count from when the power is used.</li>
+<li>Running effects are listed left of the minimap with the time left and a shrinking bar.</li>
+</ul>
+<h2>Effect types</h2>
+<p>A power is data: an effect type plus its numbers, a cooldown, a colour and texts. The effect types are part of the game's code, and packs and mods combine them with their own values.</p>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Speed</td><td>Multiplies movement speed for a while.</td></tr>
+<tr><td>Jump</td><td>Multiplies jump strength for a while.</td></tr>
+<tr><td>Recall</td><td>Takes the character back to the starting point.</td></tr>
+<tr><td>Reveal</td><td>Shows one skill's nodes on the minimap for a while.</td></tr>
+<tr><td>Harvest</td><td>Multiplies one skill's tool damage for a while.</td></tr>
+</tbody></table></div>
+<p class="note planned">Combat spells (damage, healing, buffs and debuffs on others) are planned with the combat phase.</p>
+      </article>
+    </div>
+    <script src="/urworld/wiki.js" defer></script>
+  </main>
+  <footer class="site-footer">
+    <a href="mailto:bjarne@lundqwist.se"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>bjarne@lundqwist.se</a>
+    <a class="home-link" href="/">Lundqwist.se</a>
+  </footer>
+</body>
+</html>
