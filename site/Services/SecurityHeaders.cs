@@ -28,14 +28,14 @@ public class SecurityHeadersMiddleware(RequestDelegate next)
     private const string Csp = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'";
 
     // Only reported in the browser console, not enforced (yet): what the site
-    // is expected to load. v1 still takes its fonts from Google Fonts, and the
-    // WoW characters pages use Wowhead's tooltip script and icons (wow.zamimg.com).
+    // is expected to load. The WoW characters pages load Wowhead's tooltip script
+    // (wow.zamimg.com) when the visitor turns the tooltips on.
     // Once the console stays quiet on every part of the site, this can become
     // part of the enforced Content-Security-Policy.
     private const string CspReportOnly =
         "default-src 'self'; script-src 'self' https://wow.zamimg.com; " +
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; " +
+        "style-src 'self' 'unsafe-inline'; " +
+        "font-src 'self'; img-src 'self' data: https:; " +
         "connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'";
 
     public Task InvokeAsync(HttpContext context)

@@ -112,24 +112,24 @@ export default function Privacy() {
 
         <h2>Content from other companies</h2>
         <p>
-          Most of the site is served only from my own server; this site&apos;s typeface is part of
-          the site. Two parts load something from other companies, and your browser then sends them
-          your IP address and the address of the page:
+          The whole site, its typefaces and pictures included, is served from my own server. Your
+          browser only contacts another company if you ask it to:
         </p>
         <ul>
           <li>
-            <b>The first version</b> (pages under <code>/v1</code>) loads its fonts from Google Fonts
-            (Google).
-          </li>
-          <li>
-            <b>The WoW characters pages</b> load item tooltips and icons from Wowhead
-            (<code>wow.zamimg.com</code>).
+            <b>Wowhead tooltips.</b> The WoW characters and crafting pages can show a tooltip when you
+            hover an item or a recipe. The tooltips come from Wowhead (<code>wow.zamimg.com</code>),
+            and they are off until you click <i>Show tooltips</i>. Then your browser loads
+            Wowhead&apos;s script and sends Wowhead your IP address and the address of the page.
+            Wowhead decides itself how it uses that; its own privacy policy says how. The item icons
+            on those pages come from Wowhead too, but my server fetches them, so your browser never
+            contacts Wowhead for them.
           </li>
         </ul>
         <p>
-          Purpose and legal basis: showing those pages as designed, my legitimate interest (GDPR
-          article 6(1)(f)). Google and Wowhead decide themselves how they use what they receive; their
-          own privacy policies say how.
+          Legal basis: your consent (GDPR article 6(1)(a)). If you click <i>Always show
+          tooltips</i>, that choice is saved in your browser&apos;s local storage (not as a cookie);
+          <i>Turn off</i> on the same pages takes it back.
         </p>
 
         <h2>When you e-mail me</h2>
@@ -161,7 +161,7 @@ export default function Privacy() {
 
         <h2>Who else gets the data</h2>
         <p>
-          Only Google, as described above. I don&apos;t sell or share personal data, and I make no
+          Google, as described above, and Wowhead if you turn its tooltips on. I don&apos;t sell or share personal data, and I make no
           automated decisions or profiles about anyone.
         </p>
 

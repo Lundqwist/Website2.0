@@ -120,24 +120,24 @@ export default function PrivacySv() {
 
         <h2>Innehåll från andra företag</h2>
         <p>
-          Det mesta av webbplatsen skickas bara från min egen server; den här webbplatsens typsnitt är
-          en del av webbplatsen. Två delar hämtar något från andra företag, och då skickar din
-          webbläsare din IP-adress och sidans adress till dem:
+          Hela webbplatsen, typsnitt och bilder inräknade, skickas från min egen server. Din webbläsare
+          kontaktar bara ett annat företag om du själv ber om det:
         </p>
         <ul>
           <li>
-            <b>Den första versionen</b> (sidor under <code>/v1</code>) hämtar sina typsnitt från
-            Google Fonts (Google).
-          </li>
-          <li>
-            <b>Sidorna om mina WoW-karaktärer</b> hämtar beskrivningar och ikoner för föremål från
-            Wowhead (<code>wow.zamimg.com</code>).
+            <b>Beskrivningar från Wowhead.</b> Sidorna om mina WoW-karaktärer och deras yrken kan visa
+            en beskrivning när du håller muspekaren över ett föremål eller ett recept. Beskrivningarna
+            kommer från Wowhead (<code>wow.zamimg.com</code>) och är avstängda tills du klickar på{' '}
+            <i>Show tooltips</i>. Då hämtar din webbläsare Wowheads skript och skickar din IP-adress
+            och sidans adress till Wowhead. Wowhead bestämmer själv hur det används; Wowheads egen
+            integritetspolicy beskriver hur. Ikonerna för föremål på de sidorna kommer också från
+            Wowhead, men min server hämtar dem, så din webbläsare kontaktar aldrig Wowhead för dem.
           </li>
         </ul>
         <p>
-          Ändamål och rättslig grund: att visa de sidorna som de är gjorda, mitt berättigade intresse
-          (artikel 6.1 f i GDPR). Google och Wowhead bestämmer själva hur de använder det de tar emot;
-          deras egna integritetspolicyer beskriver hur.
+          Rättslig grund: ditt samtycke (artikel 6.1 a i GDPR). Om du klickar på <i>Always show
+          tooltips</i> sparas valet i webbläsarens lokala lagring (inte som en kaka); <i>Turn off</i>{' '}
+          på samma sidor tar tillbaka det.
         </p>
 
         <h2>När du mejlar mig</h2>
@@ -169,7 +169,7 @@ export default function PrivacySv() {
 
         <h2>Vilka som mer får uppgifterna</h2>
         <p>
-          Bara Google, enligt ovan. Jag säljer inte och delar inte personuppgifter, och jag fattar inga
+          Google, enligt ovan, och Wowhead om du slår på dess beskrivningar. Jag säljer inte och delar inte personuppgifter, och jag fattar inga
           automatiserade beslut och gör inga profiler om någon.
         </p>
 

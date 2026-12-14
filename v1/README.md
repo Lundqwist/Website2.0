@@ -52,7 +52,7 @@ Their copyright remains with their respective authors.
 | HtmlSanitizer (with AngleSharp) | Cleaning HTML for safety | MIT |
 | Bootstrap Icons 1.11.3 | Footer icons (email, LinkedIn, Discord, location) | MIT |
 | Bootstrap, jQuery, jQuery Validation (`wwwroot/lib/`) | Included by the project template | MIT |
-| Playfair Display, Inter (Google Fonts) | Typefaces, loaded from Google's servers (see `/Privacy`) | SIL Open Font License 1.1 |
+| Playfair Display, Inter | Typefaces, served from `wwwroot/fonts` (Fontsource latin subset; no request to Google) | SIL Open Font License 1.1 |
 | QuestPDF | Building the CV PDF | QuestPDF Community License |
 | Lato (`Fonts/`) | Typeface in the CV PDF | SIL Open Font License 1.1 |
 
