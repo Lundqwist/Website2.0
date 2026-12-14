@@ -4,7 +4,10 @@ import { useApi, useTitle } from '../useApi.js'
 // The Portfolio page: a list of items from the database, each with a picture
 // and a short description, linking to the item's own page.
 export default function Portfolio() {
-  useTitle('Portfolio')
+  useTitle(
+    'Portfolio',
+    'Things Bjarne M. Lundqwist has built: web apps in C#, ASP.NET Core and React, .NET MAUI apps, a Godot game, World of Warcraft addons and home-lab tools.',
+  )
   const { data: items, error, loading } = useApi('/api/portfolio')
 
   return (

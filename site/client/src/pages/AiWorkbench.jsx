@@ -173,7 +173,10 @@ const tools = [
 ]
 
 export default function AiWorkbench() {
-  useTitle('AI Workbench')
+  useTitle(
+    'AI Workbench',
+    'AI Workbench: a Windows program in Python that runs local AI with Ollama: answers from documents, invoices, research, songs, movies and a voice assistant.',
+  )
 
   return (
     <>

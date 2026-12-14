@@ -3,7 +3,10 @@ import { useApi, useTitle } from '../useApi.js'
 
 // The About page: the text about me and links to the CV in two languages
 export default function About() {
-  useTitle('About')
+  useTitle(
+    'About me',
+    'About Bjarne M. Lundqwist: more than ten years teaching programming and game development, now building full-stack apps in C#, ASP.NET and JavaScript.',
+  )
   const { data: about, error, loading } = useApi('/api/about')
 
   return (

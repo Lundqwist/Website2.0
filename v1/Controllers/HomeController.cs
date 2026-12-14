@@ -6,7 +6,7 @@
 //   • Each public method is an "action" that handles one kind of request.
 //   • The URL decides which one runs (see the routes in Program.cs):
 //       /            -> HomeController.Index()
-//       /Privacy     -> HomeController.Privacy()
+//       /Privacy     -> HomeController.Privacy() (a redirect to the new site's /privacy)
 //       /Home/Error  -> HomeController.Error()
 //   • The action returns a result, usually View(): "render the matching
 //     .cshtml file", here Views/Home/Index.cshtml.
@@ -25,10 +25,11 @@ public class HomeController : Controller
     // IActionResult = "some kind of response" (a page, a redirect, an error...).
     public IActionResult Index() => View();
 
-    // The privacy & cookies page, linked from the cookie notice and the footer.
-    // [HttpGet("/Privacy")] gives it the short address /Privacy instead of /Home/Privacy.
+    // The privacy & cookies link in the cookie notice and the footer. The policy
+    // now lives on the new site (https://lundqwist.se/privacy) and covers both
+    // sites. A plain "/privacy" is outside v1's /v1 PathBase on purpose.
     [HttpGet("/Privacy")]
-    public IActionResult Privacy() => View();
+    public IActionResult Privacy() => RedirectPermanent("/privacy");
 
     // The friendly error page used on the live site (UseExceptionHandler in
     // Program.cs). [ResponseCache] makes sure browsers never cache an error.

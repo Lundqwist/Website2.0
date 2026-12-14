@@ -1,0 +1,6 @@
+# robots.txt for lundqwist.se: every page may be read and indexed
+User-agent: *
+Disallow: /api/
+Disallow: /v1/Admin/
+
+Sitemap: https://lundqwist.se/sitemap.xml

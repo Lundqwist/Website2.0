@@ -368,6 +368,32 @@ a:hover {
   margin: 0.35rem 0;
 }
 
+/* Tables in texts, such as the cookie list on the privacy page */
+.prose table {
+  width: 100%;
+  margin: 1rem 0 1.5rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.prose th,
+.prose td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--navy-light);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.prose address {
+  margin: 1rem 0;
+  font-style: normal;
+}
+
 .prose strong {
   color: #eef1f8;
   font-weight: 500;
@@ -995,4 +1021,18 @@ a:hover {
   * {
     transition: none !important;
   }
+}
+
+/* Text for screen readers and search engines only, such as the home page's
+   heading (the pictures say the same to everyone else) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

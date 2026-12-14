@@ -14,6 +14,10 @@ export default function Home() {
 
   return (
     <>
+      {/* The page's heading, for screen readers and search engines; the
+          pictures below say the same to everyone else */}
+      <h1 className="visually-hidden">Bjarne M. Lundqwist: developer portfolio, projects and CV</h1>
+
       <nav className="tiles" aria-label="Sections">
         {sections.map((section) => (
           <Link key={section.to} to={section.to} className="tile">

@@ -90,7 +90,10 @@ const mods = [
 ]
 
 export default function LunarMods() {
-  useTitle('LunarMods')
+  useTitle(
+    'LunarMods',
+    'LunarMods: open-source World of Warcraft: Forever addons in Lua by Bjarne M. Lundqwist, each with its own repository, download, minimap button and options.',
+  )
 
   return (
     <>

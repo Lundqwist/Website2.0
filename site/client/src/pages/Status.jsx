@@ -165,7 +165,10 @@ function DailyChart({ days }) {
 }
 
 export default function Status() {
-  useTitle('Status')
+  useTitle(
+    'Site status',
+    'Live status of lundqwist.se: whether the site, its database and the sites behind it answer, plus version, uptime, response times and anonymous page-view counts.',
+  )
   const [state, setState] = useState({ data: null, error: false })
 
   // Fetch now and then once a minute while the page is open

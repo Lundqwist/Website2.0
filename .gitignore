@@ -33,3 +33,6 @@ appsettings.*.local.json
 # OS files
 Thumbs.db
 .DS_Store
+
+# Pre-rendering: the app built for Node (site/client/dist-ssr, made by "npm run build")
+dist-ssr/

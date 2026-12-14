@@ -12,7 +12,10 @@ const storyMakerVersion = '1.0.0'
 const storyMakerDownload = `https://github.com/Lundqwist/StoryMaker/releases/download/v${storyMakerVersion}/StoryMaker-${storyMakerVersion}-Setup.exe`
 
 export default function LunarJournal() {
-  useTitle('Lunar Journal & StoryMaker')
+  useTitle(
+    'Lunar Journal & StoryMaker',
+    'Lunar Journal, a World of Warcraft: Forever addon that keeps a journal while you play, and StoryMaker, a Windows program that lets an AI turn it into a story.',
+  )
 
   return (
     <>

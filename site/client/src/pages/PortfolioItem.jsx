@@ -7,7 +7,7 @@ import { CurseForgeButton, GitHubButton } from '../BrandButtons.jsx'
 export default function PortfolioItem() {
   const { slug } = useParams()
   const { data: item, error, loading } = useApi(`/api/portfolio/${encodeURIComponent(slug)}`)
-  useTitle(item?.title ?? 'Portfolio')
+  useTitle(item?.title ?? 'Portfolio', item?.summary)
 
   if (error === 'notfound') return <NotFound />
 

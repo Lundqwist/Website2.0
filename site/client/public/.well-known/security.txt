@@ -1,0 +1,5 @@
+# How to report a security problem with lundqwist.se (RFC 9116)
+Contact: mailto:bjarne@lundqwist.se
+Expires: 2027-12-14T00:00:00.000Z
+Preferred-Languages: en, sv
+Canonical: https://lundqwist.se/.well-known/security.txt

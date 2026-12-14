@@ -88,7 +88,10 @@ const projects = [
 ]
 
 export default function Projects() {
-  useTitle('Projects')
+  useTitle(
+    'Projects',
+    'Ongoing and paused projects by Bjarne M. Lundqwist: the Urworld game, LunarMods, Lunar Journal and StoryMaker, AI Workbench and the WoW characters pages.',
+  )
 
   // A link such as /projects#urworld: the browser looks for the anchor before
   // React has drawn the list, so scroll to it once it is there

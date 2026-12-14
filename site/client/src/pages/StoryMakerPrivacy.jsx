@@ -4,7 +4,10 @@ import { GitHubButton } from '../BrandButtons.jsx'
 
 // StoryMaker's privacy policy: /storymaker/privacy. The Microsoft Store listing links here.
 export default function StoryMakerPrivacy() {
-  useTitle('StoryMaker privacy policy')
+  useTitle(
+    'StoryMaker privacy policy',
+    'StoryMaker privacy policy: no accounts, tracking or analytics. What the Windows program reads on your PC, what it sends to the AI you choose, and what it keeps.',
+  )
 
   return (
     <>

@@ -41,6 +41,12 @@ const footerLinks = [
     external: true,
     emoji: '☕',
   },
+  {
+    // A page of this site: shown on every page, as the GDPR transparency
+    // guidelines ask for
+    label: 'Privacy',
+    to: '/privacy',
+  },
 ]
 
 export default function Layout() {
@@ -75,19 +81,23 @@ export default function Layout() {
         <ul className="footer-links">
           {footerLinks.map((link) => (
             <li key={link.label}>
-              <a
-                href={link.href}
-                {...(link.external && { target: '_blank', rel: 'noopener noreferrer' })}
-              >
-                {link.emoji ? (
-                  <span className="footer-icon" aria-hidden="true">{link.emoji}</span>
-                ) : (
-                  <svg className="footer-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    {link.icon.map((d) => <path key={d} d={d} />)}
-                  </svg>
-                )}
-                {link.label}
-              </a>
+              {link.to ? (
+                <Link to={link.to}>{link.label}</Link>
+              ) : (
+                <a
+                  href={link.href}
+                  {...(link.external && { target: '_blank', rel: 'noopener noreferrer' })}
+                >
+                  {link.emoji ? (
+                    <span className="footer-icon" aria-hidden="true">{link.emoji}</span>
+                  ) : (
+                    <svg className="footer-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                      {link.icon.map((d) => <path key={d} d={d} />)}
+                    </svg>
+                  )}
+                  {link.label}
+                </a>
+              )}
             </li>
           ))}
         </ul>

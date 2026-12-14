@@ -9,7 +9,9 @@
 using Lundqwist.Site.Data;
 using Lundqwist.Site.Models;
 using Lundqwist.Site.Services;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Yarp.ReverseProxy.Configuration;
 using Yarp.ReverseProxy.Transforms;
@@ -34,6 +36,22 @@ builder.Services.AddDbContext<SiteDbContext>(options =>
         mysql => mysql.MigrationsHistoryTable("__EFMigrationsHistory_Site")));
 
 builder.Services.AddSingleton<MarkdownRenderer>();
+
+// HTTPS: browsers are told to use only HTTPS for a year (HSTS), and a plain
+// http request gets a permanent redirect (308) to the same https address.
+// The https port (443) comes from ASPNETCORE_HTTPS_PORT in docker-compose.yml.
+builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+builder.Services.AddHttpsRedirection(options => options.RedirectStatusCode = StatusCodes.Status308PermanentRedirect);
+
+// Pages, scripts, styles, JSON and SVG are sent compressed (Brotli or gzip)
+// when the browser accepts it. DSM's proxy passes them on as they are.
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["image/svg+xml"]);
+});
 
 // The Status page (/status): counters, the job that saves page views once a
 // minute, and the checks that ask v1 and the WoW characters site if they answer
@@ -103,15 +121,31 @@ app.UseForwardedHeaders();
 // also sees pages served as files and those passed on to v1.
 app.UseMiddleware<StatisticsMiddleware>();
 
+// www.lundqwist.se -> lundqwist.se (Services/SecurityHeaders.cs)
+app.UseMiddleware<CanonicalHostMiddleware>();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();   // tell browsers to always use HTTPS
 }
 app.UseHttpsRedirection();
 
+// nosniff, frame and referrer rules, CSP (Services/SecurityHeaders.cs)
+app.UseMiddleware<SecurityHeadersMiddleware>();
+
+// Compression, except in v1's admin area: its pages hold the login and form
+// tokens, and compressing secrets next to text an attacker can influence is
+// what the BREACH attack needs.
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/v1/Admin", StringComparison.OrdinalIgnoreCase),
+    branch => branch.UseResponseCompression());
+
 // urworld.lundqwist.se: the Urworld pages, and old /urworld links sent there
 // (Services/UrworldSite.cs)
 app.UseMiddleware<UrworldSiteMiddleware>();
+
+// A page of the React app gets its pre-rendered HTML file (Services/SitePages.cs)
+app.UseMiddleware<SitePagesMiddleware>();
 
 // The React app's files. Vite puts a fingerprint in every file name under
 // /assets, so those can be cached for a long time; index.html must always be
@@ -203,10 +237,24 @@ app.MapGet("/api/status", async (StatusService status, HttpContext http) =>
 // An /api address that doesn't exist is a plain 404, not the React app
 app.Map("/api/{**rest}", () => Results.NotFound());
 
+// ── For search engines ──────────────────────────────────────────────────────
+
+// Every page, the portfolio items included (robots.txt points here)
+app.MapGet("/sitemap.xml", async (SiteDbContext db) =>
+{
+    XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
+    var slugs = await db.PortfolioItems.OrderBy(p => p.Slug).Select(p => p.Slug).ToListAsync();
+    var paths = SitePages.Paths.Where(p => !SitePages.NotInSitemap.Contains(p))
+        .Concat(slugs.Select(slug => $"/portfolio/{slug}"));
+    var xml = new XDocument(new XDeclaration("1.0", "utf-8", null),
+        new XElement(ns + "urlset", paths.Select(p => new XElement(ns + "url", new XElement(ns + "loc", SitePages.Origin + p)))));
+    return Results.Text(xml.Declaration + "\n" + xml.Root, "application/xml; charset=utf-8");
+});
+
 // ── Old addresses ───────────────────────────────────────────────────────────
 // Links to the first version that are already out there (the CV PDF in job
 // applications, bookmarks) are sent on to their new home under /v1.
-foreach (var section in new[] { "CV", "Stories", "Gaming", "Admin", "Privacy" })
+foreach (var section in new[] { "CV", "Stories", "Gaming", "Admin" })
 {
     app.MapGet($"/{section}/{{**rest}}", (HttpContext http) =>
         Results.Redirect("/v1" + http.Request.Path + http.Request.QueryString));
@@ -214,11 +262,8 @@ foreach (var section in new[] { "CV", "Stories", "Gaming", "Admin", "Privacy" })
 
 app.MapReverseProxy();
 
-// Everything else is a page inside the React app (/portfolio, /about, ...):
-// send index.html and let React Router show the right page.
-app.MapFallbackToFile("index.html", new StaticFileOptions
-{
-    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache",
-});
+// Nothing answered this address: a real 404, with the site's "Page not found"
+// page (the React app's own pages were already served by SitePagesMiddleware)
+app.MapFallback(SitePages.WriteNotFoundAsync);
 
 app.Run();

@@ -1,0 +1,23 @@
+# Lundqwist.se
+
+> The personal website of Bjarne M. Lundqwist in Nässjö, Sweden: a programming and game development teacher of more than ten years who now builds software full time. The site shows his portfolio (web apps in C#, ASP.NET Core and React, .NET MAUI apps, a multiplayer game in Godot, World of Warcraft addons in Lua, home-lab tools), his ongoing projects, and his CV in English and Swedish. It is not a company and sells nothing.
+
+## Main pages
+
+- [Portfolio](https://lundqwist.se/portfolio): finished work, each item with its own page, technology and links to the source code
+- [Projects](https://lundqwist.se/projects): ongoing and paused projects, such as the Urworld game, LunarMods and StoryMaker
+- [About](https://lundqwist.se/about): background, skills and links to the CV
+- [CV in English (PDF)](https://lundqwist.se/v1/CV/Pdf?lang=en)
+- [CV på svenska (PDF)](https://lundqwist.se/v1/CV/Pdf?lang=sv)
+
+## Contact
+
+- [LinkedIn](https://www.linkedin.com/in/lundqwist)
+- [GitHub](https://github.com/Lundqwist)
+- E-mail: see the footer of any page
+
+## Optional
+
+- [Urworld](https://urworld.lundqwist.se): the site of the game Urworld, with a wiki made from the game's data
+- [Site status](https://lundqwist.se/status): uptime, versions and anonymous page-view counts
+- [Privacy policy](https://lundqwist.se/privacy)

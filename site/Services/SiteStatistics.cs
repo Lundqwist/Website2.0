@@ -124,27 +124,17 @@ public partial class SiteStatistics
 
     // The React app's pages. Anything else that gets index.html is the
     // "page not found" page (often robots trying addresses), which isn't counted.
-    private static readonly HashSet<string> KnownPages =
-    [
-        "/", "/portfolio", "/projects", "/projects/lunarmods", "/projects/lunar-journal",
-        "/projects/ai-workbench", "/storymaker/privacy", "/about", "/status",
-    ];
-
-    [GeneratedRegex("^/portfolio/[a-z0-9-]{1,80}$")]
-    private static partial Regex PortfolioItemPath();
-
     // The name a page is counted under, or null when it isn't counted
     public static string? PageKey(string path)
     {
-        path = path.ToLowerInvariant();
-        if (path.Length > 1) path = path.TrimEnd('/');
+        path = SitePages.Normalize(path);
 
         if (path == "/v1" || path.StartsWith("/v1/")) return "/v1";
         if (path == "/wowcharacters" || path.StartsWith("/wowcharacters/")) return "/wowcharacters";
         // The Urworld pages are plain files (made by tools/urworld/build.mjs);
         // counted together, like the sites above
         if (path == "/urworld" || path.StartsWith("/urworld/")) return "/urworld";
-        if (KnownPages.Contains(path) || PortfolioItemPath().IsMatch(path)) return path;
+        if (SitePages.IsKnownPage(path) || SitePages.PortfolioItemPath().IsMatch(path)) return path;
         return null;
     }
 
@@ -169,7 +159,13 @@ public class StatisticsMiddleware(RequestDelegate next, SiteStatistics stats, IC
     public async Task InvokeAsync(HttpContext context)
     {
         var started = Stopwatch.GetTimestamp();
+        // The address as asked for: later steps point it at a file (/ ->
+        // /index.html, /about -> /_pages/about.html). Pages on the Urworld
+        // host are counted by the file they got, which starts with /urworld.
+        var asked = context.Request.Path.Value ?? "/";
         await next(context);
+        var served = context.Request.Path.Value ?? "/";
+        var path = served.StartsWith("/urworld", StringComparison.OrdinalIgnoreCase) ? served : asked;
         var ms = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
         var request = context.Request;
@@ -184,7 +180,7 @@ public class StatisticsMiddleware(RequestDelegate next, SiteStatistics stats, IC
             && HttpMethods.IsGet(request.Method)
             && response.StatusCode is StatusCodes.Status200OK or StatusCodes.Status304NotModified
             && response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true
-            && SiteStatistics.PageKey(request.Path.Value ?? "/") is { } page)
+            && SiteStatistics.PageKey(path) is { } page)
         {
             stats.RecordPageView(page, SiteStatistics.IsBot(request.Headers.UserAgent));
         }

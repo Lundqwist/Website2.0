@@ -51,11 +51,12 @@ sequenceDiagram
     participant D as MariaDB
 
     V->>S: GET /portfolio/lunar-journal
-    S-->>V: index.html (no-cache), the fallback for every page address
+    S->>D: is there an item with that slug?
+    S-->>V: _pages/portfolio/lunar-journal.html (no-cache), rendered at build time:<br/>text, title, description, share tags, and the API answer as JSON
     V->>S: GET /assets/index-[hash].js
     S-->>V: the React app (cached for a year: the name changes with every build)
-    Note over V: React Router shows the PortfolioItem page
-    V->>S: GET /api/portfolio/lunar-journal
+    Note over V: React takes over the HTML (hydration) from the same JSON
+    V->>S: GET /api/portfolio/lunar-journal (a quiet refresh)
     S->>D: the row with that slug
     D-->>S: title, summary, links, Body
     Note over S: Body empty? read Content/portfolio/lunar-journal.md<br/>Markdown → HTML (Markdig) → sanitised (HtmlSanitizer)
@@ -69,8 +70,10 @@ sequenceDiagram
   the look of the whole site is in `src/styles.css`.
 - **`v1/`** runs unchanged except for one setting, `PathBase=/v1`, which makes all its
   links start with `/v1`. Its own README describes it in detail.
-- Old addresses (`/CV`, `/CV/Pdf`, `/Stories`, `/Gaming`, `/Admin`, `/Privacy`) are
-  redirected to `/v1/...`, so links that are already out there keep working.
+- Old addresses (`/CV`, `/CV/Pdf`, `/Stories`, `/Gaming`, `/Admin`) are
+  redirected to `/v1/...`, so links that are already out there keep working. The privacy
+  policy for all of it is the new site's `/privacy` (Swedish: `/sv/integritet`); v1's
+  `/v1/Privacy` redirects there.
 
 ### Design decisions
 
@@ -95,12 +98,20 @@ migrations can never change a table it doesn't own. The coupling that is left is
 row.
 
 **The API serves the React app itself.** The built React app is static files in the C# app's `wwwroot`, so pages and
-API share one origin. That means no CORS, one container and one deploy. Every address that isn't a file or an API call
-gets `index.html`, and React Router picks the page. Caching follows from Vite's file names: `/assets/*` contain a
-fingerprint, so they are cached for a year as `immutable`, and `index.html` is `no-cache` so a deploy shows up at once. An
-unknown `/api/...` address is a real 404, not the React app. The cost of a single-page app is that pages are
-rendered in the browser. For a small portfolio that is fine, but server rendering or prerendering would help search
-engines and the first page view.
+API share one origin. That means no CORS, one container and one deploy. Caching follows from Vite's file names:
+`/assets/*` contain a fingerprint, so they are cached for a year as `immutable`, and the pages are `no-cache` so a
+deploy shows up at once.
+
+**Pages are pre-rendered at build time.** `npm run build` also builds the app for Node (`src/entry-server.jsx`) and
+`scripts/prerender.mjs` renders every page to HTML: `wwwroot/index.html` for the home page and
+`wwwroot/_pages/<path>.html` for the rest, each with its own title, description, canonical link, Open Graph tags and,
+on the home and About pages, schema.org data (JSON-LD). Pages that show database texts get them from the live API
+(or `PRERENDER_API`) at build time and carry them as JSON, so React hydrates the same HTML without a "Loading…" flash
+and then refreshes the texts quietly. `SitePagesMiddleware` (`Services/SitePages.cs`) serves a page's file for a
+known address (the list is `SitePages.Paths`, plus portfolio slugs in the database), the empty app (`_shell.html`)
+for a portfolio item added since the last build, and anything else gets `_pages/404.html` with a real 404 status.
+A new page goes in `src/routes.jsx` and in `SitePages.Paths`. The same list feeds `/sitemap.xml`; `robots.txt`,
+`llms.txt` and `.well-known/security.txt` are plain files in `client/public`.
 
 **Small API, shaped for its pages.** Three GET endpoints, each returning exactly what one page needs as an anonymous
 object (the list doesn't send the long texts). There are no DTO classes or services until there is something to share.
@@ -124,7 +135,11 @@ only in a `.env` file on the NAS. `deploy.ps1` publishes and mirrors the files t
 errors, while a deleted file stays readable for the running process until the restart.
 
 **Security where it matters.** Forwarded headers are trusted only from the proxy on the same machine, so HTTPS
-redirects and secure cookies work behind it, and HSTS is on in production. The admin area in v1 has antiforgery tokens on
+redirects (308) and secure cookies work behind it, `www.` addresses get a 301 to the bare domain, and HSTS (one year)
+is on in production. `SecurityHeadersMiddleware` adds `nosniff`, `X-Frame-Options`, `Referrer-Policy`,
+`Permissions-Policy` and a CSP with `frame-ancestors`, plus a fuller CSP in report-only mode to be enforced once the
+browser console stays quiet on every part of the site. Responses are compressed (Brotli or gzip) except in v1's admin
+area. The admin area in v1 has antiforgery tokens on
 every form and a rate limit of five login attempts a minute. Files in `/showcase` get a `sandbox` Content-Security-Policy, so
 pages uploaded there can't act as the signed-in admin even though they share the domain.
 
