@@ -1,10 +1,27 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useTitle } from '../useApi.js'
 import { GitHubButton } from '../BrandButtons.jsx'
 
 // The Projects page: things I am working on right now. Finished work goes
 // on the Portfolio page instead. Add a project by adding an entry here.
 const projects = [
+  {
+    // The anchor other pages link to: /projects#urworld (Urworld's portfolio page does)
+    id: 'urworld',
+    title: 'Urworld',
+    status: 'Ongoing',
+    summary:
+      'A moddable multiplayer 3D RPG in Godot 4 that Andreas Johansson and I are building. ' +
+      'Everything in it, from items and skills to whole areas, is data that Lua mods can add to or ' +
+      'change, and the base game is itself a mod. The first playable test has movement and ' +
+      'climbing, gathering skills, powers on an action bar, a first melee fight and saving. Its own ' +
+      'site has a wiki built from the game\'s data and a timeline of where it stands.',
+    // The portfolio item's page on this site; the repository is private, so no GitHub link.
+    pageUrl: '/portfolio/urworld',
+    // Its own site (urworld.lundqwist.se), served as plain files, so a plain link.
+    links: [{ label: 'Visit the Urworld site', url: 'https://urworld.lundqwist.se' }],
+  },
   {
     title: 'LunarMods',
     status: 'On hold',
@@ -73,13 +90,20 @@ const projects = [
 export default function Projects() {
   useTitle('Projects')
 
+  // A link such as /projects#urworld: the browser looks for the anchor before
+  // React has drawn the list, so scroll to it once it is there
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
+  }, [hash])
+
   return (
     <>
       <h1 className="page-title">Projects</h1>
 
       <ul className="project-list">
         {projects.map((project) => (
-          <li key={project.title} className="project-card">
+          <li key={project.title} id={project.id} className="project-card">
             <div className="project-head">
               <h2 className="project-title">{project.title}</h2>
               <span className="project-status">{project.status}</span>

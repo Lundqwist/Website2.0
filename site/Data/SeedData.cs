@@ -72,7 +72,8 @@ public static class SeedData
         "turns on the controllers.";
 
     // Added on 2026-12-14 (migration UrworldPortfolioItem); longer text in Content/portfolio/urworld.md.
-    // The repository is private, so the item has no GitHub link; the button goes to the game's own site.
+    // The repository is private, so the item has no GitHub link. Its button goes to Urworld's entry on the
+    // Projects page (since migration UrworldPortfolioLinkToProjects), which links on to the game's own site.
     public const string UrworldSummary =
         "A moddable multiplayer 3D RPG in Godot 4, made with Andreas Johansson. Everything (items, skills, powers, " +
         "areas) is JSON data with namespaced IDs, the base game is itself a mod, and Lua 5.4 mods run sandboxed on " +
@@ -230,8 +231,8 @@ public static class SeedData
                 Title = "Urworld",
                 Summary = UrworldSummary,
                 ImageUrl = "/images/portfolio/urworld.jpg",
-                LinkUrl = "https://urworld.lundqwist.se",
-                LinkLabel = "Visit the Urworld site",
+                LinkUrl = "/projects#urworld",
+                LinkLabel = "See it on the Projects page",
                 Date = new DateOnly(2026, 12, 12),
                 SortOrder = 80,
             },
