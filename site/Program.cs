@@ -124,6 +124,12 @@ app.UseStaticFiles(new StaticFileOptions
     },
 });
 
+// Routing comes after the files. Without this call ASP.NET puts routing first,
+// the React fallback below then claims every address without a dot, and
+// UseDefaultFiles skips those, so a folder of plain pages such as /urworld/about/
+// would get the React app instead of its index.html.
+app.UseRouting();
+
 // ── API ─────────────────────────────────────────────────────────────────────
 
 // The list on the Portfolio page
