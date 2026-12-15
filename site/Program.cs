@@ -87,6 +87,8 @@ builder.Services.AddReverseProxy().LoadFromMemory(
         // Bacchus Shipping (school project, own container). It knows it lives under /bacchusshipping (PathBase).
         new RouteConfig { RouteId = "bacchusshipping", ClusterId = "bacchusshipping", Match = new RouteMatch { Path = "/bacchusshipping/{**rest}" } }
             .WithTransformUseOriginalHostHeader(),
+        new RouteConfig { RouteId = "bacchusshipping-root", ClusterId = "bacchusshipping", Match = new RouteMatch { Path = "/bacchusshipping" } }
+            .WithTransformUseOriginalHostHeader(),
         new RouteConfig { RouteId = "acme", ClusterId = "dsm-http", Match = new RouteMatch { Path = "/.well-known/acme-challenge/{**rest}" } },
     ],
     clusters:
