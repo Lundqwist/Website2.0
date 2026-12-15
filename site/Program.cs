@@ -73,6 +73,7 @@ builder.Services.AddHttpClient("status", client => client.Timeout = TimeSpan.Fro
 // are let through before the HTTPS and www redirects below. The Host header
 // becomes 127.0.0.1, so DSM's default server answers instead of this proxy rule.
 var v1Address = builder.Configuration["V1:Address"] ?? "http://127.0.0.1:8091";
+var bacchusAddress = builder.Configuration["Bacchus:Address"] ?? "http://127.0.0.1:8092";
 var dsmHttpAddress = builder.Configuration["Acme:Address"] ?? "http://127.0.0.1:80";
 builder.Services.AddReverseProxy().LoadFromMemory(
     routes:
@@ -83,6 +84,9 @@ builder.Services.AddReverseProxy().LoadFromMemory(
             .WithTransformPathPrefix("/v1").WithTransformUseOriginalHostHeader(),
         new RouteConfig { RouteId = "v1-showcase", ClusterId = "v1", Match = new RouteMatch { Path = "/showcase/{**rest}" } }
             .WithTransformPathPrefix("/v1").WithTransformUseOriginalHostHeader(),
+        // Bacchus Shipping (school project, own container). It knows it lives under /bacchusshipping (PathBase).
+        new RouteConfig { RouteId = "bacchusshipping", ClusterId = "bacchusshipping", Match = new RouteMatch { Path = "/bacchusshipping/{**rest}" } }
+            .WithTransformUseOriginalHostHeader(),
         new RouteConfig { RouteId = "acme", ClusterId = "dsm-http", Match = new RouteMatch { Path = "/.well-known/acme-challenge/{**rest}" } },
     ],
     clusters:
@@ -93,6 +97,14 @@ builder.Services.AddReverseProxy().LoadFromMemory(
             Destinations = new Dictionary<string, DestinationConfig>
             {
                 ["dsm"] = new() { Address = dsmHttpAddress },
+            },
+        },
+        new ClusterConfig
+        {
+            ClusterId = "bacchusshipping",
+            Destinations = new Dictionary<string, DestinationConfig>
+            {
+                ["bacchusshipping"] = new() { Address = bacchusAddress },
             },
         },
         new ClusterConfig
