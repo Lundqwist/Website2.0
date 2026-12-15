@@ -25,8 +25,9 @@ export default function Privacy() {
       <div className="prose">
         <h2>Who is responsible</h2>
         <p>
-          lundqwist.se is my personal website. I run it as a private person, not as a company, and I
-          am the controller for the personal data described here:
+          lundqwist.se is my personal website. I run it as a private person, not as a company, so
+          there is no company registration or VAT number to give. I am the controller for the
+          personal data described here:
         </p>
         <address>
           Bjarne M. Lundqwist
@@ -143,10 +144,20 @@ export default function Privacy() {
           apply.
         </p>
 
-        <h2>Who else gets the data</h2>
+        <h2>Recipients: who else gets the data</h2>
+        <ul>
+          <li>
+            <b>E-mail:</b> Google (Google Workspace) is the only recipient. It is my processor: it
+            stores and delivers the e-mail on my behalf, with the transfer safeguards described above.
+          </li>
+          <li>
+            <b>Visits to the site:</b> no recipients. The site runs on my own server, and I use no
+            hosting company, analytics service, form tool or advertising network.
+          </li>
+        </ul>
         <p>
-          Only Google, as described above. I don&apos;t sell or share personal data, and I make no
-          automated decisions or profiles about anyone.
+          I don&apos;t sell or share personal data, and I make no automated decisions or profiles
+          about anyone.
         </p>
 
         <h2>Your rights</h2>
@@ -180,7 +191,7 @@ export default function Privacy() {
           <a href="/.well-known/security.txt">security.txt</a>.
         </p>
 
-        <p className="mod-note">Last updated 14 December 2026.</p>
+        <p className="mod-note">Last updated 15 December 2026.</p>
       </div>
     </article>
   )

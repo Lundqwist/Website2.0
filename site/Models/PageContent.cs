@@ -12,4 +12,5 @@ public class PageContent
     public string Key { get; set; } = string.Empty;
     public string? Title { get; set; }
     public string? Body { get; set; }   // Markdown
+    public DateTime UpdatedAt { get; set; }
 }

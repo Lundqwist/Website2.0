@@ -42,6 +42,11 @@ public class SecurityHeadersMiddleware(RequestDelegate next)
         context.Response.OnStarting(() =>
         {
             var headers = context.Response.Headers;
+            // Not pages for search results. Said here and not in robots.txt,
+            // which would only tell everyone where the login is.
+            var path = context.Request.Path;
+            if (path.StartsWithSegments("/api") || path.StartsWithSegments("/v1/Admin"))
+                headers.TryAdd("X-Robots-Tag", "noindex");
             headers.TryAdd("X-Content-Type-Options", "nosniff");
             headers.TryAdd("X-Frame-Options", "SAMEORIGIN");
             headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");

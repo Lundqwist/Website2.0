@@ -47,6 +47,12 @@ const footerLinks = [
     label: 'Privacy',
     to: '/privacy',
   },
+  {
+    // The same policy in Swedish
+    label: 'Integritet',
+    to: '/sv/integritet',
+    lang: 'sv',
+  },
 ]
 
 export default function Layout() {
@@ -82,7 +88,7 @@ export default function Layout() {
           {footerLinks.map((link) => (
             <li key={link.label}>
               {link.to ? (
-                <Link to={link.to}>{link.label}</Link>
+                <Link to={link.to} lang={link.lang} hrefLang={link.lang}>{link.label}</Link>
               ) : (
                 <a
                   href={link.href}

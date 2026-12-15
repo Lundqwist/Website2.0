@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Lundqwist.Site.Data;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,7 @@ namespace Lundqwist.Site.Services;
 //   wwwroot/_pages/_shell.html       the empty app, for a page with no file yet
 //                                    (a portfolio item added after the last deploy)
 //   wwwroot/_pages/404.html          the "Page not found" page
+//   wwwroot/_pages/lastmod.json      when each page last changed, for sitemap.xml
 //
 // A known page gets its file with status 200; anything else that no other
 // part of the site answers gets 404.html with status 404 (Program.cs, MapFallback).
@@ -40,6 +42,16 @@ public static partial class SitePages
     // Pages left out of sitemap.xml: the status page changes every minute and
     // says nothing about me
     public static readonly HashSet<string> NotInSitemap = ["/status"];
+
+    // When each page last changed ("/about" -> "2026-12-15"), written by the
+    // build (client/scripts/prerender.mjs). Empty if the file isn't there.
+    public static async Task<Dictionary<string, string>> ReadLastModifiedAsync(IWebHostEnvironment env)
+    {
+        var file = env.WebRootFileProvider.GetFileInfo(Folder + "/lastmod.json");
+        if (!file.Exists) return [];
+        await using var stream = file.CreateReadStream();
+        return await JsonSerializer.DeserializeAsync<Dictionary<string, string>>(stream) ?? [];
+    }
 
     [GeneratedRegex("^/portfolio/([a-z0-9-]{1,80})$")]
     public static partial Regex PortfolioItemPath();

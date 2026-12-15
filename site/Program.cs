@@ -247,15 +247,27 @@ app.Map("/api/{**rest}", () => Results.NotFound());
 
 // ── For search engines ──────────────────────────────────────────────────────
 
-// Every page, the portfolio items included (robots.txt points here)
-app.MapGet("/sitemap.xml", async (SiteDbContext db) =>
+// Every page, the portfolio items included, with the date it last changed
+// (robots.txt points here)
+app.MapGet("/sitemap.xml", async (SiteDbContext db, IWebHostEnvironment env) =>
 {
     XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
     var slugs = await db.PortfolioItems.OrderBy(p => p.Slug).Select(p => p.Slug).ToListAsync();
     var paths = SitePages.Paths.Where(p => !SitePages.NotInSitemap.Contains(p))
         .Concat(slugs.Select(slug => $"/portfolio/{slug}"));
+
+    // The About text is edited in v1's admin, so its date comes from the database
+    var dates = await SitePages.ReadLastModifiedAsync(env);
+    var aboutUpdated = await db.PageContents.Where(p => p.Key == PageContent.AboutKey)
+        .Select(p => (DateTime?)p.UpdatedAt).FirstOrDefaultAsync();
+    if (aboutUpdated?.ToString("yyyy-MM-dd") is { } about &&
+        string.CompareOrdinal(about, dates.GetValueOrDefault("/about")) > 0)
+        dates["/about"] = about;
+
     var xml = new XDocument(new XDeclaration("1.0", "utf-8", null),
-        new XElement(ns + "urlset", paths.Select(p => new XElement(ns + "url", new XElement(ns + "loc", SitePages.Origin + p)))));
+        new XElement(ns + "urlset", paths.Select(p => new XElement(ns + "url",
+            new XElement(ns + "loc", SitePages.Origin + p),
+            dates.TryGetValue(p, out var date) ? new XElement(ns + "lastmod", date) : null))));
     return Results.Text(xml.Declaration + "\n" + xml.Root, "application/xml; charset=utf-8");
 });
 

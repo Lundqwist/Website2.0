@@ -259,6 +259,18 @@ a:hover {
   mask-image: radial-gradient(ellipse closest-side, #000 72%, transparent 100%);
 }
 
+/* The short introduction at the bottom of the home page */
+.home-intro {
+  max-width: 42rem;
+  margin: 2rem auto 0;
+}
+
+.home-intro h2 {
+  margin: 0 0 1rem;
+  font-weight: 400;
+  text-align: center;
+}
+
 /* ── Portfolio list ─────────────────────────────────────────────────────── */
 
 .portfolio-list {

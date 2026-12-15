@@ -8,7 +8,7 @@ const sections = [
 ]
 
 // The front page: three framed pictures, one per section, and the
-// Lundqwist artwork under them
+// Lundqwist artwork and a short introduction under them
 export default function Home() {
   useTitle('')
 
@@ -36,6 +36,23 @@ export default function Home() {
         width="1024"
         height="572"
       />
+
+      <section className="home-intro" aria-labelledby="home-intro-title">
+        <h2 id="home-intro-title">Teacher turned developer</h2>
+        <p>
+          I&apos;m Bjarne M. Lundqwist from Nässjö, Sweden. I taught programming and game development
+          for more than ten years, and I&apos;m now moving into building software full time: web applications in C#,
+          ASP.NET Core and React, from the database all the way to the browser.
+        </p>
+        <p>
+          The <Link to="/portfolio">portfolio</Link> has my work, with the technology behind each
+          piece: websites, comic and picture apps for Android and Windows, World of Warcraft addons
+          and tools for my home lab. <Link to="/projects">Projects</Link> is what I&apos;m working on
+          over time, such as Urworld, a moddable multiplayer RPG in Godot. Under{' '}
+          <Link to="/about">About</Link> you can read more about me and download my CV in English or
+          Swedish.
+        </p>
+      </section>
     </>
   )
 }

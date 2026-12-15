@@ -34,7 +34,8 @@ export default function PrivacySv() {
         <h2>Vem som är ansvarig</h2>
         <p>
           lundqwist.se är min personliga webbplats. Jag driver den som privatperson, inte som företag,
-          och jag är personuppgiftsansvarig för de uppgifter som beskrivs här:
+          så det finns inget organisationsnummer eller momsregistreringsnummer att ange. Jag är
+          personuppgiftsansvarig för de uppgifter som beskrivs här:
         </p>
         <address>
           Bjarne M. Lundqwist
@@ -151,10 +152,22 @@ export default function PrivacySv() {
           integritetspolicyer.
         </p>
 
-        <h2>Vilka som mer får uppgifterna</h2>
+        <h2>Mottagare: vilka som mer får uppgifterna</h2>
+        <ul>
+          <li>
+            <b>E-post:</b> Google (Google Workspace) är den enda mottagaren. Google är mitt
+            personuppgiftsbiträde: det lagrar och levererar e-posten för min räkning, med de
+            skyddsåtgärder för överföringar som beskrivs ovan.
+          </li>
+          <li>
+            <b>Besök på webbplatsen:</b> inga mottagare. Webbplatsen körs på min egen server, och jag
+            använder inget webbhotell, ingen analystjänst, inget formulärverktyg och inget
+            annonsnätverk.
+          </li>
+        </ul>
         <p>
-          Bara Google, enligt ovan. Jag säljer inte och delar inte personuppgifter, och jag fattar inga
-          automatiserade beslut och gör inga profiler om någon.
+          Jag säljer inte och delar inte personuppgifter, och jag fattar inga automatiserade beslut och
+          gör inga profiler om någon.
         </p>
 
         <h2>Dina rättigheter</h2>
@@ -186,7 +199,7 @@ export default function PrivacySv() {
           <a href="/.well-known/security.txt">security.txt</a>.
         </p>
 
-        <p className="mod-note">Senast uppdaterad 14 december 2026.</p>
+        <p className="mod-note">Senast uppdaterad 15 december 2026.</p>
       </div>
     </article>
   )

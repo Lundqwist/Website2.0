@@ -25,11 +25,27 @@ export const person = {
   name: NAME,
   url: `${SITE}/`,
   image: `${SITE}/images/lundqwist-logo.webp`,
+  // A person has no "logo" in schema.org, but their brand does: the tree and
+  // moon in the middle of the header
+  brand: {
+    '@type': 'Brand',
+    '@id': `${SITE}/#brand`,
+    name: 'Lundqwist.se',
+    url: `${SITE}/`,
+    logo: `${SITE}/images/lundqwist-logo.webp`,
+  },
   email: 'mailto:bjarne@lundqwist.se',
   address: { '@type': 'PostalAddress', addressLocality: 'Nässjö', addressCountry: 'SE' },
   knowsAbout: ['C#', 'ASP.NET Core', 'React', 'JavaScript', 'Game development', 'Teaching programming'],
-  sameAs: ['https://www.linkedin.com/in/lundqwist', 'https://github.com/Lundqwist'],
+  sameAs: [
+    'https://www.linkedin.com/in/lundqwist',
+    'https://github.com/Lundqwist',
+    'https://buymeacoffee.com/lundqwist',
+  ],
 }
+
+// Pages that exist in two languages, for <link rel="alternate" hreflang>
+export const TRANSLATIONS = [{ en: '/privacy', sv: '/sv/integritet' }]
 
 export const website = {
   '@type': 'WebSite',

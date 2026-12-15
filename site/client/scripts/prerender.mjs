@@ -12,12 +12,14 @@
 //        ../wwwroot/_pages/<path>.html    every other page
 //        ../wwwroot/_pages/_shell.html    the empty app, for pages with no file
 //        ../wwwroot/_pages/404.html       "Page not found"
+//        ../wwwroot/_pages/lastmod.json   when each page last changed, for sitemap.xml
 // The C# app picks the right file for each address (Services/SitePages.cs).
 //
 // The portfolio and About texts are read from the live site's API (or from
 // PRERENDER_API, e.g. http://localhost:5080). If it can't be reached, those
 // pages are written without their texts and load them in the browser instead.
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -26,7 +28,7 @@ const wwwroot = join(here, '..', '..', 'wwwroot')
 const ssrEntry = join(here, '..', 'dist-ssr', 'entry-server.js')
 
 const { render } = await import(pathToFileURL(ssrEntry).href)
-const { SITE, NAME, DEFAULT_DESCRIPTION, SHARE_IMAGE, pageTitle, person, website } = await import(
+const { SITE, NAME, DEFAULT_DESCRIPTION, SHARE_IMAGE, TRANSLATIONS, pageTitle, person, website } = await import(
   pathToFileURL(join(here, '..', 'src', 'seo.js')).href
 )
 
@@ -113,11 +115,15 @@ function page(path, rendered, data, { notFound = false } = {}) {
   const url = SITE + path
   const lang = path.startsWith('/sv/') ? 'sv' : 'en'
   const ld = structuredData(path)
+  const translations = TRANSLATIONS.find((t) => Object.values(t).includes(path)) ?? {}
 
   const head = [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
     notFound ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${url}" />`,
+    ...Object.entries(translations).map(
+      ([code, to]) => `<link rel="alternate" hreflang="${code}" href="${SITE}${to}" />`,
+    ),
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Lundqwist.se" />`,
     `<meta property="og:locale" content="${lang === 'sv' ? 'sv_SE' : 'en_GB'}" />`,
@@ -175,5 +181,62 @@ await write(
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(NAME)}</title>`)
     .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${escapeHtml(DEFAULT_DESCRIPTION)}"`),
 )
+
+// ── When each page last changed ─────────────────────────────────────────────
+// For <lastmod> in sitemap.xml: the date of the last commit that touched the
+// page's own source files (today, for changes not committed yet). A page
+// without a date is left out, and then gets no <lastmod>.
+
+const site = join(here, '..', '..')
+const git = (...args) => execFileSync('git', ['-C', site, ...args], { encoding: 'utf8' }).trim()
+
+function lastChanged(files) {
+  if (git('status', '--porcelain', '--', ...files)) return new Date().toISOString().slice(0, 10)
+  return git('log', '-1', '--format=%cs', '--', ...files)
+}
+
+async function lastModified() {
+  const page = (name) => `client/src/pages/${name}.jsx`
+  const sources = {
+    '/': [page('Home')],
+    '/projects': [page('Projects')],
+    '/projects/lunarmods': [page('LunarMods')],
+    '/projects/lunar-journal': [page('LunarJournal')],
+    '/projects/ai-workbench': [page('AiWorkbench')],
+    '/storymaker/privacy': [page('StoryMakerPrivacy')],
+    '/about': [page('About')], // the text itself is in the database: Program.cs adds its date
+    '/privacy': [page('Privacy')],
+    '/sv/integritet': [page('PrivacySv')],
+  }
+
+  // A portfolio item: its text file, and the migrations that name it
+  const migrations = []
+  for (const name of await readdir(join(site, 'Migrations'))) {
+    if (!/^\d+_\w+\.cs$/.test(name)) continue
+    migrations.push([`Migrations/${name}`, await readFile(join(site, 'Migrations', name), 'utf8')])
+  }
+  for (const { slug } of portfolio ?? []) {
+    sources[`/portfolio/${slug}`] = [
+      `Content/portfolio/${slug}.md`,
+      ...migrations.filter(([, code]) => new RegExp(`["']${slug}["']`).test(code)).map(([file]) => file),
+    ]
+  }
+
+  const dates = {}
+  for (const [path, files] of Object.entries(sources)) {
+    const date = lastChanged(files)
+    if (date) dates[path] = date
+  }
+  // The list shows every item, so it is as new as the newest one
+  const list = [lastChanged([page('Portfolio')]), ...Object.keys(dates).filter((p) => p.startsWith('/portfolio/')).map((p) => dates[p])]
+  dates['/portfolio'] = list.sort().at(-1)
+  return dates
+}
+
+try {
+  await write(join(wwwroot, '_pages', 'lastmod.json'), JSON.stringify(await lastModified(), null, 2))
+} catch (e) {
+  console.warn(`  prerender: no dates for sitemap.xml (${e.message})`)
+}
 
 console.log(`  prerender: ${pages.length + 1} pages written (texts from ${api})`)
