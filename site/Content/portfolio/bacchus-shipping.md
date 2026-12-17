@@ -1,8 +1,8 @@
-<!-- The text on this item's portfolio page. Based on the project's README (private repository); edit it freely. -->
+<!-- The text on this item's portfolio page. Based on the project's README; edit it freely. -->
 
 An online drinks shop with home delivery: wine, beer, cider, spirits and alcohol-free drinks, delivered in a two-hour window. It is a school group project by Kim Lindberg, John Young and me, working as equals: all three of us planned, designed, coded and tested.
 
-**Try it:** [bacchus-shipping.azurewebsites.net](https://bacchus-shipping.azurewebsites.net). The login page has one-click demo accounts for every role. Nothing is sold or delivered, and all data is made up. The first visit after a quiet spell can take up to a minute, while the free hosting wakes up.
+It is a school project: nothing was ever sold or delivered, and no payments were taken. The live demo is now offline; the code is on GitHub.
 
 ## Four roles, one order flow
 
@@ -24,16 +24,18 @@ The rules live on the server, never in the browser:
 - **Delivery zones** match the postal code by the longest prefix, each with its own fee and minimum order.
 - **Stock** is a concurrency token, so two customers can't both buy the last bottle.
 
-56 **xUnit** tests cover these rules and the whole order → delivery flow.
+57 **xUnit** tests cover these rules and the whole order → delivery flow.
 
 ## Real drinks
 
 The catalogue is real drinks sold in Sweden, imported once from Open Food Facts with a Python script: names, volumes, alcohol, ingredients and photos (prices and stock are made up). Every product page credits Open Food Facts and the photographer.
 
-## On Azure
+## How it was hosted
 
-The live demo runs on Azure's free tiers: **App Service** (Linux) for the site and the API, and **Azure SQL Database**. The same code runs on MySQL on our own computers. One setting picks the database, and each database has its own EF Core migrations. The web app signs in to the database with its **managed identity**, so there is no database password anywhere.
+The live demo first ran on Azure's free tiers (App Service and Azure SQL), deployed from GitHub Actions.
+
+After that it ran in **Docker** on my own Synology NAS, in a container of its own that served both the API and the built React app. This site passed everything under `/bacchusshipping` on to it with **YARP**, and the shop was told which address it lived under, so its links, images and API calls all got the right prefix. The database was **MariaDB** on the same NAS; on our own computers the same code runs on MySQL.
 
 ## Built with
 
-**C#**, **ASP.NET Core 10 Web API**, **Entity Framework Core 10**, **MySQL** and **Azure SQL**, **React 18** with **TypeScript** and **Tailwind CSS**, **xUnit**, and **Azure App Service**. Cookie sign-in with role-based access, rate limiting, security headers, and the whole site in English and Swedish.
+**C#**, **ASP.NET Core 10 Web API**, **Entity Framework Core 10**, **MySQL** / **MariaDB**, **React 18** with **TypeScript** and **Tailwind CSS**, **xUnit** and **Docker**. Cookie sign-in with role-based access, rate limiting, security headers, and the whole site in English and Swedish.

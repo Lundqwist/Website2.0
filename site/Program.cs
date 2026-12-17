@@ -285,6 +285,10 @@ foreach (var section in new[] { "CV", "Stories", "Gaming", "Admin" })
 // it may come back.
 app.MapGet("/wowcharacters/{**rest}", () => Results.Redirect("/portfolio/wow-characters"));
 
+// The Bacchus Shipping demo (/bacchusshipping/...) was taken offline on
+// 2026-12-17: its links go to its portfolio page, in the same way.
+app.MapGet("/bacchusshipping/{**rest}", () => Results.Redirect("/portfolio/bacchus-shipping"));
+
 app.MapReverseProxy();
 
 // Nothing answered this address: a real 404, with the site's "Page not found"
