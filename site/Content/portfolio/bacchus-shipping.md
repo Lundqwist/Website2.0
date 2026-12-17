@@ -2,7 +2,7 @@
 
 An online drinks shop with home delivery: wine, beer, cider, spirits and alcohol-free drinks, delivered in a two-hour window. It is a school group project by Kim Lindberg, John Young and me, working as equals: all three of us planned, designed, coded and tested.
 
-**Try it:** [lundqwist.se/bacchusshipping](https://lundqwist.se/bacchusshipping/). The login page has one-click demo accounts for every role. It is a school project: nothing is sold or delivered, and no payments are taken.
+It is a school project: nothing was ever sold or delivered, and no payments were taken. The live demo is now offline; the code is on GitHub.
 
 ## Four roles, one order flow
 
@@ -30,11 +30,11 @@ The rules live on the server, never in the browser:
 
 The catalogue is real drinks sold in Sweden, imported once from Open Food Facts with a Python script: names, volumes, alcohol, ingredients and photos (prices and stock are made up). Every product page credits Open Food Facts and the photographer.
 
-## Hosted at home
+## How it was hosted
 
-The live demo runs in **Docker** on my own Synology NAS, in a container of its own that serves both the API and the built React app. This site passes everything under `/bacchusshipping` on to it with **YARP**, and the shop is told which address it lives under, so its links, images and API calls all get the right prefix. The database is **MariaDB** on the same NAS; on our own computers the same code runs on MySQL.
+The live demo first ran on Azure's free tiers (App Service and Azure SQL), deployed from GitHub Actions.
 
-The demo first ran on Azure's free tiers (App Service and Azure SQL), deployed from GitHub Actions.
+After that it ran in **Docker** on my own Synology NAS, in a container of its own that served both the API and the built React app. This site passed everything under `/bacchusshipping` on to it with **YARP**, and the shop was told which address it lived under, so its links, images and API calls all got the right prefix. The database was **MariaDB** on the same NAS; on our own computers the same code runs on MySQL.
 
 ## Built with
 

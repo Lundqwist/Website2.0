@@ -55,13 +55,12 @@ public static class SeedData
         "or shows it less.";
 
     // Added on 2026-12-08 (migration BacchusShippingPortfolioItem); longer text in
-    // Content/portfolio/bacchus-shipping.md. Since migration BacchusShippingOnLundqwistSe the live demo is this
-    // site's own /bacchusshipping/ (it was on Azure before), and the repository is public.
+    // Content/portfolio/bacchus-shipping.md. The live demo (on Azure, then on this site) was taken offline on
+    // 2026-12-17 (migration BacchusShippingDemoOffline); the GitHub link stays.
     public const string BacchusShippingSummary =
         "An online drinks shop with home delivery, built as a group project of three: ASP.NET Core 10 Web API, " +
         "Entity Framework Core and React with TypeScript. Customers order, shop staff prepare, drivers deliver and " +
-        "check ID; age checks, delivery zones, time slots and campaigns are business rules covered by xUnit tests. " +
-        "Live here on lundqwist.se, in Docker on my own NAS, with one-click demo accounts for every role.";
+        "check ID; age checks, delivery zones, time slots and campaigns are business rules covered by xUnit tests.";
 
     // Added on 2026-12-09 (migration LunaReaderPortfolioItem); longer text in Content/portfolio/lunareader.md.
     // The repository is private, so the item has no GitHub link.
@@ -247,8 +246,6 @@ public static class SeedData
                 Summary = BacchusShippingSummary,
                 ImageUrl = "/images/portfolio/bacchus-shipping.jpg",
                 GitHubUrl = "https://github.com/Lundqwist/Bacchus-Shipping",
-                LinkUrl = "https://lundqwist.se/bacchusshipping/",
-                LinkLabel = "Open the live demo",
                 Date = new DateOnly(2026, 12, 1),
                 SortOrder = 60,
             });
