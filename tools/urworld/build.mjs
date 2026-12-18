@@ -269,12 +269,6 @@ function gitTimeline() {
     .filter((e) => e.what && !/^Merge (branch|remote)/.test(e.what))
 }
 
-// Status paragraphs in the game's docs that are behind the game itself. Each
-// is used only while the doc still starts with the old text.
-const STATUS_FIXES = [
-  ['first version. One flat area with box obstacles', 'First version: two floating islands that grow when they are fed, joined by portals, and the test yard. No chunk streaming or terrain yet.'],
-  ['contract, fallbacks, blending, the upper-body layer', 'First version: the player character is an animated model on the standard skeleton. Other characters are still drawn as capsules.'],
-]
 // Docs that describe a part that works, in a system that is not in the game yet
 const PARTLY = ['networking.md']
 
@@ -289,9 +283,8 @@ function systemStatuses() {
       const title = (md.match(/^# (.+)$/m)?.[1] ?? f).trim()
       const para = md.match(/^Status: ([\s\S]*?)(?:\n\n|$(?![\s\S]))/m)?.[1]?.replace(/\n/g, ' ').trim() ?? ''
       const level = /^not implemented/i.test(para) ? 'planned' : /stub/i.test(para) || PARTLY.includes(f) ? 'partial' : 'built'
-      const fix = STATUS_FIXES.find(([old]) => para.startsWith(old))
-      // The first two sentences are enough for the table
-      const note = (fix ? fix[1] : para).split(/(?<=\.) (?=[A-Z`])/).slice(0, 2).join(' ')
+      // Two sentences are enough for the table, not counting a bare "first version."
+      const note = para.replace(/^first version\. (?=\S)/i, '').split(/(?<=\.) (?=[A-Z`])/).slice(0, 2).join(' ')
       return { title, status: note.charAt(0).toUpperCase() + note.slice(1), level }
     })
     .sort((a, b) => ['built', 'partial', 'planned'].indexOf(a.level) - ['built', 'partial', 'planned'].indexOf(b.level) || a.title.localeCompare(b.title))
