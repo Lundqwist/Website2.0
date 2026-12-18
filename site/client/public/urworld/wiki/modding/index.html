@@ -31,7 +31,7 @@
           <ul class="search-results" id="wiki-results"></ul>
         </div>
         <button class="wiki-menu-toggle" type="button" aria-expanded="false" aria-controls="wiki-side">Wiki menu</button>
-        <nav aria-label="Wiki"><h2>Start</h2><ul><li><a href="/wiki/">Main page</a></li><li><a href="/wiki/how-it-works/">How the game works</a></li><li><a href="/wiki/controls/">Controls</a></li></ul><h2>Game</h2><ul><li><a href="/wiki/items/">Items</a></li><li><a href="/wiki/skills/">Skills</a></li><li><a href="/wiki/powers/">Powers (spells)</a></li><li><a href="/wiki/stats/">Stats</a></li><li><a href="/wiki/resources/">Resources</a></li><li><a href="/wiki/storage/">Storage boxes</a></li></ul><h2>World</h2><ul><li><a href="/wiki/characters/">Characters</a></li><li><a href="/wiki/maps/">Maps</a></li></ul><h2>Making mods</h2><ul><li><a href="/wiki/modding/" aria-current="page">Modding</a></li></ul></nav>
+        <nav aria-label="Wiki"><h2>Start</h2><ul><li><a href="/wiki/">Main page</a></li><li><a href="/wiki/how-it-works/">How the game works</a></li><li><a href="/wiki/controls/">Controls</a></li></ul><h2>Game</h2><ul><li><a href="/wiki/items/">Items</a></li><li><a href="/wiki/upgrades/">Enchants and modifications</a></li><li><a href="/wiki/skills/">Skills</a></li><li><a href="/wiki/powers/">Powers (spells)</a></li><li><a href="/wiki/stats/">Stats</a></li><li><a href="/wiki/resources/">Resources</a></li><li><a href="/wiki/crafting/">Crafting</a></li><li><a href="/wiki/storage/">Storage boxes</a></li></ul><h2>World</h2><ul><li><a href="/wiki/characters/">Characters</a></li><li><a href="/wiki/maps/">Maps</a></li><li><a href="/wiki/islands/">Floating islands</a></li></ul><h2>Making mods</h2><ul><li><a href="/wiki/modding/" aria-current="page">Modding</a></li></ul></nav>
       </div>
       <article class="wiki-article">
         <div class="breadcrumb"><a href="/wiki/">Wiki</a></div>
@@ -44,6 +44,19 @@
           <li>A pack is a folder with a <code>manifest.json</code> (ID, name, version, dependencies, conflicts, and its scripts) and folders for data, areas, text, models, animations and sounds.</li>
           <li>Each content type has a JSON Schema, so pack files can be checked before the game loads them.</li>
           <li>The base game is the pack <code>basegame</code>. Your mods go in the <code>mods</code> folder (next to the game when installed).</li>
+        </ul>
+
+        <h2>What can be data</h2>
+        <p>
+          Besides items, skills, powers, stats, resource nodes, recipes, stations and areas, these came with
+          the latest work:
+        </p>
+        <ul>
+          <li><strong>Enchants and item modifications</strong>, and the materials that decide what an item can hold.</li>
+          <li><strong>Skill progression:</strong> the ranks, the experience curve and how much work of each rank pays.</li>
+          <li><strong>Movement states:</strong> speed, height, noise, animation and the rules for entering and leaving. A mod can add a new way to move without changing the base game's files.</li>
+          <li><strong>Islands:</strong> an area can be a floating island with its own size, colours, growth and portals.</li>
+          <li><strong>Character models:</strong> any humanoid model on the standard skeleton, with its own animations. Animations that are missing fall back to ones that are there.</li>
         </ul>
 
         <h2>Loading</h2>
@@ -62,7 +75,7 @@
         <div class="table-wrap"><table><thead><tr><th>Module</th><th>What it does</th></tr></thead><tbody>
           <tr><td><code>stats</code></td><td>List every stat, read its value or base, and set this mod's own base value, bonus or multiplier. Changes from each mod are kept apart, so they can be replaced or taken back.</td></tr>
           <tr><td><code>skills</code></td><td>List skills, read levels, set a level or add to it.</td></tr>
-          <tr><td><code>events</code></td><td>React to things that happen in the game, for example <code>harvest</code> (item, count, skill, whether the node was used up).</td></tr>
+          <tr><td><code>events</code></td><td>React to things that happen in the game, for example <code>harvest</code> (item, count, skill, whether the node was used up), <code>skill_up</code> and <code>rank_up</code> (a skill reached a new level or rank) and <code>item_upgraded</code> (an item was enchanted or modified).</td></tr>
         </tbody></table></div>
         <p>The Harvesting window, which shows your Mining, Woodcutting and Herbalism levels, is a client mod that comes with the game (<code>harvest_skills</code>). Its settings choose which skills it shows; delete or move its folder to turn it off.</p>
 
@@ -76,7 +89,7 @@
         <p class="note">The limits catch mistakes such as endless loops, but are not proof against a mod written to cause harm. Only install mods you trust.</p>
 
         <h2>Planned</h2>
-        <p class="note planned">A pack validator, a Blender template for the shared character skeleton, a browser for everything in the registry, and a way for packs to patch each other's content.</p>
+        <p class="note planned">A validator for whole packs, a browser for everything in the registry, and a way for packs to patch each other's content.</p>
 
       </article>
     </div>

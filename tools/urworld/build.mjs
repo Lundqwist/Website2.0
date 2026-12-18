@@ -11,6 +11,9 @@
 // site serves it as plain files at https://urworld.lundqwist.se/). The pages
 // are committed, so deploying does not need the Urworld repo. Fonts, images
 // and urworld.css there are kept; every generated page is written again.
+//
+// snapshot.mjs keeps a frozen copy of the pages (for example /week-1/). Run it
+// before this script, and add the week to WEEKS below.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -94,11 +97,24 @@ const nodes = load('resource_nodes')
 const containers = load('containers')
 const player = load('characters').find((c) => short(c.id) === 'player')
 const movement = load('movement_profiles')[0]
+const moveStates = Object.fromEntries(load('movement_states').map((s) => [short(s.id), s]))
+const progression = load('progression')[0]
+const materials = load('materials')
+const enchants = load('enchants')
+const itemMods = load('item_mods')
+const stations = load('stations')
+const recipes = load('recipes')
+const statusEffects = load('status_effects')
 const areas = fs
   .readdirSync(path.join(PACK, 'areas'))
   .filter((f) => f.endsWith('.json') && !f.startsWith('example_'))
   .map((f) => readJson(path.join(PACK, 'areas', f)))
+  // The area the game starts in first, then the other islands, then the rest
+  .sort((a, b) => (short(b.id) === 'start') - (short(a.id) === 'start') || !!b.island - !!a.island)
 
+const materialById = new Map(materials.map((m) => [m.id, m]))
+// Stations share their IDs with the items that place them, so they have a map of their own
+const stationById = new Map(stations.map((s) => [s.id, s]))
 const byId = new Map([...items, ...skills, ...stats, ...powers, ...nodes, ...containers].map((o) => [o.id, o]))
 
 const url = {
@@ -121,7 +137,7 @@ const itemLink = (id) => {
 
 // Equipment slots in the order the character panel uses
 const SLOT_ORDER = [
-  'head', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'belt', 'legs', 'boots', 'ring', 'earring',
+  'head', 'necklace', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'belt', 'legs', 'boots', 'ring', 'earring',
   'trinket', 'melee_weapon', 'ranged_weapon', 'thrown_weapon', 'pickaxe', 'axe', 'sickle',
 ]
 const slotOf = (item) => item.components?.equippable?.slot
@@ -132,7 +148,9 @@ const skillBonusesOf = (item) => item.components?.skill_bonuses ?? []
 
 const nodesDropping = (itemId) => nodes.filter((n) => n.item === itemId)
 const nodesForSkill = (skillId) =>
-  nodes.filter((n) => n.skill === skillId).sort((a, b) => a.skill_points - b.skill_points)
+  nodes.filter((n) => n.skill === skillId).sort((a, b) => a.xp - b.xp || nameOf(a).localeCompare(nameOf(b)))
+const recipesForSkill = (skillId) => recipes.filter((r) => r.skill === skillId).sort((a, b) => a.xp - b.xp)
+const gatheringSkills = skills.filter((s) => nodesForSkill(s.id).length)
 const toolsForSkill = (skillId) =>
   items.filter((i) => toolOf(i)?.skill === skillId).sort((a, b) => toolOf(a).damage - toolOf(b).damage)
 const toolWord = (skillId) => {
@@ -149,19 +167,66 @@ const hearty = (skillId) =>
   powers.find((p) => p.effect?.type === 'harvest' && p.effect.skill === skillId)?.effect.multiplier ?? 1
 const heartyHits = (n, damage) => hits(n, Math.round(damage * hearty(n.skill)))
 
+// ── Skill progression: the same sums as skill_progression.gd ────────────────
+
+const rankOf = (id) => progression.ranks.find((r) => r.id === id)
+const rankName = (id) => t(rankOf(id)?.name_key, String(id).toUpperCase())
+// Experience needed in all for each level
+const xpTotals = (() => {
+  const { base, tiers } = progression.curve
+  const totals = [0]
+  for (let l = 1; l <= base.to_level; l++) totals.push(base.xp * (l / base.to_level) ** base.exponent)
+  for (const tier of tiers) {
+    const levels = tier.to_level - (totals.length - 1)
+    let weights = 0
+    for (let i = 0; i < levels; i++) weights += tier.growth ** i
+    for (let i = 0; i < levels; i++) totals.push(totals.at(-1) + (tier.xp / weights) * tier.growth ** i)
+  }
+  const whole = []
+  for (const total of totals) whole.push(Math.max(Math.round(total), whole.length ? whole.at(-1) + 1 : 0))
+  return whole
+})()
+const secs = (n) => (n >= 60 && n % 60 === 0 ? plural(n / 60, 'minute', 'minutes') : plural(n, 'second', 'seconds'))
+const number = (n) => n.toLocaleString('en-US')
+// A power unlocks at a skill level, or at the level a skill rank starts at
+const unlockLevel = (p) => (p.unlock?.rank ? rankOf(p.unlock.rank).level : (p.unlock?.level ?? 0))
+const unlockText = (p) => (p.unlock.rank ? `rank ${rankName(p.unlock.rank)} (level ${unlockLevel(p)})` : `level ${p.unlock.level}`)
+
+// ── Items: what they are made of and used for ───────────────────────────────
+
+const materialOf = (item) => materialById.get(item.components?.physical?.material)
+const weightOf = (item) => item.components?.physical?.weight
+const ammoOf = (item) => item.components?.ammo
+const weaponOf = (item) => item.components?.weapon
+const upgradeOf = (item) => {
+  const m = item.components?.modification
+  return m && { kind: m.kind, def: (m.kind === 'enchant' ? enchants : itemMods).find((x) => x.id === m.id) }
+}
+const stationOf = (item) => stationById.get(item.components?.placeable?.station)
+const capacityOf = (item) => materialOf(item)?.properties?.enchant_capacity ?? 0
+// What feeding one to an island is worth (ItemDefinition.growth_worth)
+const growthWorth = (item) => +((materialOf(item)?.properties?.growth_value ?? 0) * (weightOf(item) ?? 0)).toFixed(2)
+const recipesMaking = (itemId) => recipes.filter((r) => r.output.item === itemId)
+const recipesUsing = (itemId) => recipes.filter((r) => r.inputs.some((i) => i.item === itemId))
+const inputsText = (r) => r.inputs.map((i) => `${i.count} × ${itemLink(i.item)}`).join(', ')
+const modifierText = (list) =>
+  list.map((m) => (m.operation === 'add' ? `${signed(m.value)} ${link('stat', m.stat)}` : `×${m.value} ${link('stat', m.stat)}`)).join(', ')
+
 function itemKind(item) {
   if (toolOf(item)) return 'Tool'
+  if (ammoOf(item)) return ammoOf(item).weapon === 'thrown' ? 'Thrown weapon' : 'Ammunition'
+  if (upgradeOf(item)) return 'Enchant or modification'
+  if (stationOf(item)) return 'Crafting station'
   const slot = slotOf(item)
   if (slot?.endsWith('_weapon')) return 'Weapon'
-  if (slot) return ['ring', 'earring', 'trinket'].includes(slot) ? 'Jewellery' : 'Armour'
+  if (slot) return ['necklace', 'ring', 'earring', 'trinket'].includes(slot) ? 'Jewellery' : 'Armour'
   if (nodesDropping(item.id).length) return 'Gathered material'
+  if (recipesMaking(item.id).length) return 'Crafted material'
   return 'Other'
 }
 
 function bonusText(item) {
-  const parts = modifiersOf(item).map((m) =>
-    m.operation === 'add' ? `${signed(m.value)} ${link('stat', m.stat)}` : `×${m.value} ${link('stat', m.stat)}`,
-  )
+  const parts = modifiersOf(item).length ? [modifierText(modifiersOf(item))] : []
   for (const b of skillBonusesOf(item)) parts.push(`${signed(b.value)} ${link('skill', b.skill)}`)
   return parts.join(', ')
 }
@@ -173,6 +238,7 @@ function sources(item) {
   const inv = player.inventory.find((e) => e.item === item.id)
   if (inv) list.push(`In the starting inventory${inv.count > 1 ? ` (${inv.count})` : ''}`)
   for (const n of nodesDropping(item.id)) list.push(`Gathered from ${link('node', n.id)}`)
+  for (const r of recipesMaking(item.id)) list.push(`Made at the <a href="${BASE}/wiki/crafting/">${esc(nameOf(stationById.get(r.station)).toLowerCase())}</a> from ${inputsText(r)}`)
   return list
 }
 
@@ -203,6 +269,15 @@ function gitTimeline() {
     .filter((e) => e.what && !/^Merge (branch|remote)/.test(e.what))
 }
 
+// Status paragraphs in the game's docs that are behind the game itself. Each
+// is used only while the doc still starts with the old text.
+const STATUS_FIXES = [
+  ['first version. One flat area with box obstacles', 'First version: two floating islands that grow when they are fed, joined by portals, and the test yard. No chunk streaming or terrain yet.'],
+  ['contract, fallbacks, blending, the upper-body layer', 'First version: the player character is an animated model on the standard skeleton. Other characters are still drawn as capsules.'],
+]
+// Docs that describe a part that works, in a system that is not in the game yet
+const PARTLY = ['networking.md']
+
 // "Status:" paragraph of every docs/systems/*.md
 function systemStatuses() {
   const dir = path.join(GAME, 'docs', 'systems')
@@ -212,9 +287,12 @@ function systemStatuses() {
     .map((f) => {
       const md = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r/g, '')
       const title = (md.match(/^# (.+)$/m)?.[1] ?? f).trim()
-      const para = md.match(/^Status: ([\s\S]*?)(?:\n\n|$)/m)?.[1]?.replace(/\n/g, ' ').trim() ?? ''
-      const level = /not implemented/i.test(para) ? 'planned' : /stub/i.test(para) ? 'partial' : 'built'
-      return { title, status: para, level }
+      const para = md.match(/^Status: ([\s\S]*?)(?:\n\n|$(?![\s\S]))/m)?.[1]?.replace(/\n/g, ' ').trim() ?? ''
+      const level = /^not implemented/i.test(para) ? 'planned' : /stub/i.test(para) || PARTLY.includes(f) ? 'partial' : 'built'
+      const fix = STATUS_FIXES.find(([old]) => para.startsWith(old))
+      // The first two sentences are enough for the table
+      const note = (fix ? fix[1] : para).split(/(?<=\.) (?=[A-Z`])/).slice(0, 2).join(' ')
+      return { title, status: note.charAt(0).toUpperCase() + note.slice(1), level }
     })
     .sort((a, b) => ['built', 'partial', 'planned'].indexOf(a.level) - ['built', 'partial', 'planned'].indexOf(b.level) || a.title.localeCompare(b.title))
 }
@@ -236,8 +314,9 @@ function roadmap() {
     })
 }
 
+// The ones already decided are struck through (~~) in the doc
 const openQuestions = () =>
-  (fs.readFileSync(path.join(GAME, 'docs', 'open-questions.md'), 'utf8').match(/^\d+\. /gm) ?? []).length
+  (fs.readFileSync(path.join(GAME, 'docs', 'open-questions.md'), 'utf8').match(/^\d+\. (?!~~)/gm) ?? []).length
 
 // ── Page frame ──────────────────────────────────────────────────────────────
 
@@ -319,15 +398,18 @@ const WIKI_NAV = [
   ]],
   ['Game', [
     ['Items', '/wiki/items/'],
+    ['Enchants and modifications', '/wiki/upgrades/'],
     ['Skills', '/wiki/skills/'],
     ['Powers (spells)', '/wiki/powers/'],
     ['Stats', '/wiki/stats/'],
     ['Resources', '/wiki/resources/'],
+    ['Crafting', '/wiki/crafting/'],
     ['Storage boxes', '/wiki/storage/'],
   ]],
   ['World', [
     ['Characters', '/wiki/characters/'],
     ['Maps', '/wiki/maps/'],
+    ['Floating islands', '/wiki/islands/'],
   ]],
   ['Making mods', [
     ['Modding', '/wiki/modding/'],
@@ -381,6 +463,14 @@ for (const entry of ['index.html', '404.html', 'about', 'status', 'wiki']) {
   fs.rmSync(path.join(OUT, entry), { recursive: true, force: true })
 }
 
+// The weeks of work, newest first: name, first day, and the address of the
+// snapshot of the pages as they were at its end
+const WEEKS = [
+  ['Week 2', '2026-12-15'],
+  ['Week 1', '2026-12-12', '/week-1/'],
+]
+const weekOf = (date) => WEEKS.find(([, from]) => date >= from) ?? WEEKS.at(-1)
+
 const timeline = gitTimeline()
 const systems = systemStatuses()
 const phases = roadmap()
@@ -418,23 +508,29 @@ page({ at: '/about/', title: 'About', section: 'about', description: 'What Urwor
   for (const s of systems) counts[s.level]++
   const total = systems.length
   const pct = (n) => ((100 * n) / total).toFixed(1)
-  const badge = { built: ['badge-built', 'Built'], partial: ['badge-partial', 'Stub'], planned: ['badge-planned', 'Planned'] }
+  const badge = { built: ['badge-built', 'Built'], partial: ['badge-partial', 'Partly'], planned: ['badge-planned', 'Planned'] }
   const systemRows = systems.map((s) => [
     esc(s.title),
     `<span class="badge ${badge[s.level][0]}">${badge[s.level][1]}</span>`,
     inline(s.status),
   ])
-  const progress = `<div class="progress" role="img" aria-label="${counts.built} of ${total} systems built, ${counts.partial} stubs, ${counts.planned} planned"><span class="p-built" style="width:${pct(counts.built)}%"></span><span class="p-partial" style="width:${pct(counts.partial)}%"></span></div>
-<div class="legend"><span><i style="background:var(--green)"></i>${counts.built} built</span><span><i style="background:var(--amber)"></i>${counts.partial} stubs</span><span><i style="background:var(--navy-light)"></i>${counts.planned} planned</span></div>`
+  const progress = `<div class="progress" role="img" aria-label="${counts.built} of ${total} systems built, ${counts.partial} partly built, ${counts.planned} planned"><span class="p-built" style="width:${pct(counts.built)}%"></span><span class="p-partial" style="width:${pct(counts.partial)}%"></span></div>
+<div class="legend"><span><i style="background:var(--green)"></i>${counts.built} built</span><span><i style="background:var(--amber)"></i>${counts.partial} partly built</span><span><i style="background:var(--navy-light)"></i>${counts.planned} planned</span></div>`
 
   // Done so far, newest first, one heading per day
   let done = ''
   let day = ''
+  let week = null
   for (const e of timeline) {
     const [d, time] = e.date.split(' ')
     if (d !== day) {
       if (day) done += '</ol>'
       day = d
+      if (weekOf(d) !== week) {
+        week = weekOf(d)
+        const n = timeline.filter((x) => weekOf(x.date) === week).length
+        done += `<h3>${week[0]}</h3><p>${plural(n, 'change', 'changes')}.${week[2] ? ` <a href="${BASE}${week[2]}">See the site as it was after ${week[0].toLowerCase()}</a>.` : ''}</p>`
+      }
       done += `<p class="day-heading">${esc(d)}</p><ol class="timeline">`
     }
     done += `<li><span class="when">${esc(time)}${e.pr ? ` · pull request ${esc(e.pr)}` : ''}</span><span class="what">${esc(e.what)}</span></li>`
@@ -449,7 +545,6 @@ page({ at: '/about/', title: 'About', section: 'about', description: 'What Urwor
       return `<li${i === 0 ? ' class="next"' : ''}>${i === 0 ? '<span class="when"><span class="badge badge-now">Next</span></span>' : ''}<span class="what">${inline(p.head)}</span>${body.join('')}</li>`
     })
     .join('\n')
-  const current = phases.find((p) => p.built)
 
   page({
     at: '/status/',
@@ -457,7 +552,6 @@ page({ at: '/about/', title: 'About', section: 'about', description: 'What Urwor
     section: 'status',
     description: 'Where Urworld is right now: what is built, the timeline so far and the plan ahead.',
     body: content('status', {
-      current: current ? `<p>${inline(current.prose.join(' '))}</p>` : '',
       progress,
       systems: table(['System', 'State', 'Notes'], systemRows),
       done,
@@ -482,6 +576,8 @@ wikiPage({
     stats: String(stats.length),
     nodes: String(nodes.length),
     boxes: String(containers.length),
+    recipes: String(recipes.length),
+    upgrades: String(enchants.length + itemMods.length),
     maps: String(areas.length),
   }),
 })
@@ -491,15 +587,30 @@ wikiPage({ at: '/wiki/modding/', title: 'Modding', category: 'Guide', body: cont
 
 // ── Wiki: items ─────────────────────────────────────────────────────────────
 
+const WEAPON_NOTE = `<p class="note">Combat is an early test: you fight with the club, revolver or bow you hold with <kbd>F1</kbd>, <kbd>F2</kbd> and <kbd>F4</kbd>, so a weapon worn on the character panel only adds its bonuses. The damage, reach and speed on a weapon are shown but not used yet.</p>`
+
+// What ammunition and thrown items do besides their damage
+function ammoEffect(i) {
+  const a = ammoOf(i)
+  const parts = []
+  if (a.blast_radius) parts.push(`hits every hostile within ${a.blast_radius} m`)
+  const status = statusEffects.find((x) => x.id === a.status_effect)
+  if (status) parts.push(`leaves ${esc(nameOf(status))}${status.tick ? ` (${status.tick.amount} damage a second for ${secs(status.duration_seconds)})` : ''}`)
+  if (a.glow_seconds) parts.push(`lights up where it lands for ${secs(a.glow_seconds)}`)
+  const all = parts.join(' and ')
+  return all.charAt(0).toUpperCase() + all.slice(1)
+}
+
 {
-  const kinds = ['Armour', 'Jewellery', 'Weapon', 'Tool', 'Gathered material', 'Other']
+  const kinds = ['Armour', 'Jewellery', 'Weapon', 'Thrown weapon', 'Ammunition', 'Tool', 'Enchant or modification', 'Gathered material', 'Crafted material', 'Crafting station', 'Other']
+  const byName = (a, b) => nameOf(a).localeCompare(nameOf(b))
   const groups = kinds.map((k) => [k, items.filter((i) => itemKind(i) === k)]).filter(([, l]) => l.length)
   const sortBySlot = (a, b) =>
     SLOT_ORDER.indexOf(slotOf(a)) - SLOT_ORDER.indexOf(slotOf(b)) || nameOf(a).localeCompare(nameOf(b))
   let body = `<p class="lead">Every item in the base game: ${plural(items.length, 'item', 'items')}. Equipment is worn in a slot on the character panel (<kbd>C</kbd>); everything else sits in the inventory (<kbd>I</kbd>).</p>
 <ul class="chips">${groups.map(([k]) => `<li><a href="#${k.toLowerCase().replace(/ /g, '-')}">${k}</a></li>`).join('')}</ul>`
   for (const [kind, list] of groups) {
-    list.sort(kind === 'Gathered material' || kind === 'Other' ? (a, b) => nameOf(a).localeCompare(nameOf(b)) : sortBySlot)
+    list.sort(['Armour', 'Jewellery', 'Weapon', 'Tool'].includes(kind) ? sortBySlot : byName)
     body += `<h2 id="${kind.toLowerCase().replace(/ /g, '-')}">${kind}</h2>`
     if (kind === 'Tool') {
       body += table(['Item', 'Slot', 'Skill', 'Damage per hit'], list.map((i) => [
@@ -509,12 +620,27 @@ wikiPage({ at: '/wiki/modding/', title: 'Modding', category: 'Guide', body: cont
       body += table(['Item', 'Gathered from', 'Stack'], list.map((i) => [
         itemLink(i.id), nodesDropping(i.id).map((n) => link('node', n.id)).join(', '), i.max_stack,
       ]), [2])
-    } else if (kind === 'Other') {
+    } else if (kind === 'Crafted material') {
+      body += table(['Item', 'Made from', 'Stack'], list.map((i) => [
+        itemLink(i.id), recipesMaking(i.id).map(inputsText).join(' or '), i.max_stack,
+      ]), [2])
+    } else if (kind === 'Thrown weapon' || kind === 'Ammunition') {
+      const ammo = kind === 'Ammunition'
+      body += table(['Item', ammo ? 'Fits' : 'Range', 'Damage', 'Effect'], list.map((i) => [
+        itemLink(i.id), ammo ? titleCase(ammoOf(i).weapon) : `${ammoOf(i).range} m`, ammoOf(i).damage || '–', ammoEffect(i) || '–',
+      ]), [2])
+    } else if (kind === 'Enchant or modification') {
+      body += table(['Item', 'Kind', 'Adds'], list.map((i) => [
+        itemLink(i.id), upgradeOf(i).kind === 'enchant' ? 'Enchant' : 'Modification', modifierText(upgradeOf(i).def.modifiers),
+      ])) + `<p>How they work: <a href="${BASE}/wiki/upgrades/">Enchants and modifications</a>.</p>`
+    } else if (kind === 'Other' || kind === 'Crafting station') {
       body += table(['Item', 'Stack'], list.map((i) => [itemLink(i.id), i.max_stack]), [1])
     } else {
-      body += table(['Item', 'Slot', 'Bonuses'], list.map((i) => [itemLink(i.id), slotName(slotOf(i)), bonusText(i) || '–']))
+      body += table(['Item', 'Slot', 'Bonuses', 'Material', 'Weight'], list.map((i) => [
+        itemLink(i.id), slotName(slotOf(i)), bonusText(i) || '–', materialOf(i) ? esc(nameOf(materialOf(i))) : '–', weightOf(i) === undefined ? '–' : `${weightOf(i)} kg`,
+      ]), [4])
     }
-    if (kind === 'Weapon') body += `<p class="note">Combat is an early test: the fight uses the club you hold with <kbd>F1</kbd> (left click to swing), so worn weapon items do not take part in fighting yet.</p>`
+    if (kind === 'Weapon') body += WEAPON_NOTE
   }
   body += `<h2>Equipment slots</h2><p>The character has these slots: ${SLOT_ORDER.map((s) => slotName(s).toLowerCase()).join(', ')}. There are two ring, two earring and two trinket slots. Pickaxe, axe and sickle have slots of their own, so gathering tools never take the place of a weapon.</p>`
   wikiPage({ at: '/wiki/items/', title: 'Items', category: 'Category', body })
@@ -529,6 +655,13 @@ wikiPage({ at: '/wiki/modding/', title: 'Modding', category: 'Guide', body: cont
       tool && ['Skill', link('skill', tool.skill)],
       tool && ['Damage per hit', tool.damage],
       bonusText(i) && ['Bonuses', bonusText(i)],
+      weaponOf(i) && ['Weapon', `${weaponOf(i).base_damage} damage, ${weaponOf(i).range} m, ${weaponOf(i).attack_speed} a second`],
+      ammoOf(i)?.damage && ['Damage', ammoOf(i).damage],
+      ammoOf(i)?.range && ['Range', `${ammoOf(i).range} m`],
+      materialOf(i) && ['Material', esc(nameOf(materialOf(i)))],
+      weightOf(i) !== undefined && ['Weight', `${weightOf(i)} kg`],
+      i.components?.mod_slots?.length && ['Room for', i.components.mod_slots.map(esc).join(', ')],
+      slot && capacityOf(i) > 0 && ['Enchant capacity', capacityOf(i)],
       ['Stack size', i.max_stack],
       ['ID', `<code>${esc(i.id)}</code>`],
     ])
@@ -542,19 +675,42 @@ wikiPage({ at: '/wiki/modding/', title: 'Modding', category: 'Guide', body: cont
           link('node', n.id), n.health, hits(n, tool.damage), heartyHits(n, tool.damage),
         ]), [1, 2, 3])}`
       }
+    } else if (ammoOf(i)) {
+      const a = ammoOf(i)
+      body += `<p class="lead">${esc(t(i.description_key))}</p>`
+      body +=
+        a.weapon === 'thrown'
+          ? `<p>Put <strong>${name}</strong> on the action bar from the list under <kbd>P</kbd>, and press its number to throw one at the crosshair. ${a.hold_to_aim ? 'Hold the key to see where it will land; let go to throw, or right-click to cancel. ' : ''}It flies in an arc, up to ${a.range} m.</p>`
+          : `<p><strong>${name}</strong> is ammunition for the ${esc(a.weapon)}. Put it on the action bar from the list under <kbd>P</kbd>, hold the ${esc(a.weapon)} (<kbd>${a.weapon === 'bow' ? 'F4' : 'F2'}</kbd>) and press its number: each press fires one.</p>`
+      if (ammoEffect(i)) body += `<p>${ammoEffect(i)}.</p>`
+      if (bonusText(i)) body += `<p>Worn in the ${esc(slotName(slot).toLowerCase())} slot it gives ${bonusText(i)}.</p>`
+    } else if (upgradeOf(i)) {
+      const u = upgradeOf(i)
+      body +=
+        u.kind === 'enchant'
+          ? `<p><strong>${name}</strong> puts the enchant ${esc(nameOf(u.def))} on an item: ${modifierText(u.def.modifiers)} while the item is worn. Its power is ${u.def.power}, so the item's material needs at least that much enchant capacity left.</p>`
+          : `<p><strong>${name}</strong> is fitted to an item with room for a ${esc(u.def.socket)}: ${modifierText(u.def.modifiers)} while the item is worn. It changes the item's weight by ${signed(u.def.weight_change)} kg.</p>`
+      body += `<p>Drag it onto the item, in the bag or worn. It is used up. See <a href="${BASE}/wiki/upgrades/">Enchants and modifications</a>.</p>`
+    } else if (stationOf(i)) {
+      body += `<p><strong>${name}</strong> is a crafting station. Right-click it in the inventory to set it down in front of you, and press <kbd>E</kbd> next to it to use it. "Pick up" in its window takes it back. See <a href="${BASE}/wiki/crafting/">Crafting</a>.</p>`
     } else if (slot) {
       body += `<p><strong>${name}</strong> is worn in the ${esc(slotName(slot).toLowerCase())} slot.${bonusText(i) ? ` While it is worn it gives ${bonusText(i)}.` : ''}</p>`
       if (skillBonusesOf(i).length) {
         body += `<p>A skill bonus adds levels while the item is worn. They count towards powers that need a skill level, but are not trained levels and go away when the item comes off.</p>`
       }
-      if (kind === 'Weapon') body += `<p class="note">Combat is an early test: the fight uses the club you hold with <kbd>F1</kbd> (left click to swing), so worn weapon items do not take part in fighting yet.</p>`
+      if (kind === 'Weapon') body += WEAPON_NOTE
       if (i.max_stack > 1) body += `<p>Up to ${i.max_stack} stack in one slot.</p>`
     } else if (kind === 'Gathered material') {
       body += `<p><strong>${name}</strong> is gathered with ${nodesDropping(i.id).map((n) => `${link('skill', n.skill)} from ${link('node', n.id)}`).join(' and ')}. Up to ${i.max_stack} stack in one slot.</p>`
-      body += `<p class="note planned">Crafting is planned but not in the game yet, so materials have no use so far.</p>`
+    } else if (kind === 'Crafted material') {
+      body += `<p><strong>${name}</strong> is made by crafting. Up to ${i.max_stack} stack in one slot.${recipesUsing(i.id).length ? '' : ' Nothing is made from it yet.'}</p>`
     } else {
-      body += `<p><strong>${name}</strong> stacks up to ${i.max_stack}. It has no use in the game yet.</p>`
+      body += `<p><strong>${name}</strong> stacks up to ${i.max_stack}. It has no use of its own in the game yet.</p>`
     }
+    if (recipesUsing(i.id).length) {
+      body += `<h2>Used for</h2>${table(['Makes', 'From', 'At'], recipesUsing(i.id).map((r) => [itemLink(r.output.item), inputsText(r), `<a href="${BASE}/wiki/crafting/">${esc(nameOf(stationById.get(r.station)))}</a>`]))}`
+    }
+    if (growthWorth(i)) body += `<p>Fed to a <a href="${BASE}/wiki/islands/">floating island</a>, one is worth ${growthWorth(i)} growth.</p>`
     const src = sources(i)
     if (src.length) body += `<h2>How to get it</h2><ul>${src.map((s) => `<li>${s}</li>`).join('')}</ul>`
     wikiPage({
@@ -569,49 +725,82 @@ wikiPage({ at: '/wiki/modding/', title: 'Modding', category: 'Guide', body: cont
 
 // ── Wiki: skills ────────────────────────────────────────────────────────────
 
+const skillCategory = (s) => t(`basegame:skill_category.${s.category}`, titleCase(s.category))
+// What a skill is trained on
+const trainedOn = (s) => {
+  if (nodesForSkill(s.id).length) return nodesForSkill(s.id).map((n) => link('node', n.id)).join(', ')
+  if (recipesForSkill(s.id).length) return `Making ${recipesForSkill(s.id).map((r) => link('item', r.output.item)).join(', ')}`
+  if (movement.roll_skill === s.id) return 'Rolling'
+  return '–'
+}
 {
-  const rows = skills.map((s) => {
-    const list = nodesForSkill(s.id)
-    return [
-      link('skill', s.id),
-      esc(titleCase(toolWord(s.id))),
-      list.map((n) => link('node', n.id)).join(', '),
-      s.max_level,
-    ]
-  })
-  let body = `<p class="lead">Skills are trained by doing. Right now the three gathering skills exist; each is raised by using up resource nodes with the right tool.</p>
-${table(['Skill', 'Tool', 'Trained on', 'Max level'], rows, [3])}
-<h2>How skills rise</h2>
-<p>Hit a node with the tool for its skill until its health runs out. When it is used up, the skill rises by the node's skill points: 1 for the easiest nodes and up to 5 for the hardest. A worn item can add levels on top (the ${link('item', 'basegame:silver_ring')} adds 5 Mining); those count towards powers but are not trained.</p>
-<h2>Unlocks</h2>
-${table(['Skill', 'Level', 'Power'], powers.filter((p) => p.unlock).sort((a, b) => a.unlock.skill.localeCompare(b.unlock.skill) || a.unlock.level - b.unlock.level).map((p) => [link('skill', p.unlock.skill), p.unlock.level, link('power', p.id)]), [1])}
-<p class="note">Skill levels go into the save file (<kbd>Ctrl</kbd>+<kbd>S</kbd>, and when the game closes) and come back with <kbd>Ctrl</kbd>+<kbd>L</kbd>. Combat and crafting skills are planned (the skill system is generic, so they are just more data).</p>`
+  const ranks = progression.ranks
+  const src = progression.source_rank
+  const percent = (n) => `${n * 100}%`
+  const sorted = skills.slice().sort((a, b) => a.category.localeCompare(b.category) || nameOf(a).localeCompare(nameOf(b)))
+  const body = `<p class="lead">Skills are trained by doing. Using one earns experience, experience gives levels from 0 to ${progression.max_level}, and levels give ranks from ${rankName(ranks[0].id)} up to ${rankName(ranks.at(-1).id)}.</p>
+${table(['Skill', 'Category', 'Trained on'], sorted.map((s) => [link('skill', s.id), esc(skillCategory(s)), trainedOn(s)]))}
+<p>Every skill belongs to one of five categories: Arcane, Warfare, Crafting, Adventure or Divinity. The first skills are all Adventure and Crafting.</p>
+<h2 id="ranks">Levels and ranks</h2>
+<p>Each level costs at least as much experience as the one before. Below level ${ranks[0].level} a skill has no rank yet.</p>
+${table(['Rank', 'From level', 'Experience in all'], ranks.map((r) => [esc(rankName(r.id)), r.level, number(xpTotals[r.level])]), [1, 2])}
+<p>Level ${progression.max_level} takes ${number(xpTotals[progression.max_level])} experience.</p>
+<h2>Experience depends on rank</h2>
+<p>Everything you train on has a rank too, such as a copper vein (H) or forging a platinum blade (D). How it compares with the rank of your skill decides how much of its experience you get:</p>
+${table(['What you train on is', 'You get'], [
+    ['one or more ranks above your skill', percent(src.higher)],
+    ['the same rank', percent(src.same)],
+    ['one rank below', percent(src.one_lower)],
+    ['two or more ranks below', src.two_or_more_lower ? percent(src.two_or_more_lower) : 'nothing'],
+  ], [1])}
+<p>So harder work always pays best, and easy work stops paying once you have outgrown it. A worn item can add levels on top (the ${link('item', 'basegame:silver_ring')} adds 5 Mining); those count towards powers but are not trained.</p>
+<h2>Powers by rank</h2>
+${table(['Skill', 'Rank', 'Level', 'Power'], powers.filter((p) => p.unlock).sort((a, b) => a.unlock.skill.localeCompare(b.unlock.skill) || unlockLevel(a) - unlockLevel(b)).map((p) => [link('skill', p.unlock.skill), p.unlock.rank ? esc(rankName(p.unlock.rank)) : '–', unlockLevel(p), link('power', p.id)]), [2])}
+<p class="note">Experience goes into the save file (<kbd>Ctrl</kbd>+<kbd>S</kbd>, and when the game closes) and comes back with <kbd>Ctrl</kbd>+<kbd>L</kbd>.</p>
+<p class="note planned">Powers for the higher ranks, experience from fighting, and skills in Arcane, Warfare and Divinity are planned.</p>`
   wikiPage({ at: '/wiki/skills/', title: 'Skills', category: 'Category', body })
 
   for (const s of skills) {
     const list = nodesForSkill(s.id)
+    const made = recipesForSkill(s.id)
     const tools = toolsForSkill(s.id)
-    const unlocks = powers.filter((p) => p.unlock?.skill === s.id).sort((a, b) => a.unlock.level - b.unlock.level)
+    const unlocks = powers.filter((p) => p.unlock?.skill === s.id).sort((a, b) => unlockLevel(a) - unlockLevel(b))
     const boosts = items.filter((i) => skillBonusesOf(i).some((b) => b.skill === s.id))
-    let body = infobox(esc(nameOf(s)), '', [
+    const station = made.length ? stationById.get(made[0].station) : null
+    const name = esc(nameOf(s))
+    let body = infobox(name, '', [
+      ['Category', esc(skillCategory(s))],
       ['Max level', s.max_level],
-      ['Tool', esc(titleCase(toolWord(s.id)))],
-      ['Nodes', list.length],
+      list.length && ['Tool', esc(titleCase(toolWord(s.id)))],
+      list.length && ['Nodes', list.length],
+      station && ['Station', esc(nameOf(station))],
+      station && ['Recipes', made.length],
       ['ID', `<code>${esc(s.id)}</code>`],
     ])
-    body += `<p><strong>${esc(nameOf(s))}</strong> is a gathering skill. Wear a ${esc(toolWord(s.id))}, walk up to a node and press <kbd>E</kbd> to hit it. Every 20 health knocks an item loose and the last hit gives one more. When the node is used up, ${esc(nameOf(s))} rises by the node's skill points. Nodes come back after a minute.</p>`
-    body += `<h2>Nodes</h2>${table(['Node', 'Gives', 'Skill points', 'Health', 'Items'], list.map((n) => [
-      link('node', n.id), itemLink(n.item), signed(n.skill_points), n.health, nodeYield(n),
-    ]), [2, 3, 4])}`
+    if (list.length) {
+      body += `<p><strong>${name}</strong> is a gathering skill. Wear ${/^[aeiou]/i.test(toolWord(s.id)) ? 'an' : 'a'} ${esc(toolWord(s.id))}, walk up to a node and press <kbd>E</kbd> to hit it. Every 20 health knocks an item loose and the last hit gives one more. When the node is used up, ${name} earns the node's experience. Nodes come back after a minute.</p>`
+      body += `<h2>Nodes</h2>${table(['Node', 'Gives', 'Rank', 'Experience', 'Health', 'Items'], list.map((n) => [
+        link('node', n.id), itemLink(n.item), esc(rankName(n.rank)), n.xp, n.health, nodeYield(n),
+      ]), [3, 4, 5])}`
+    }
+    if (station) {
+      body += `<p><strong>${name}</strong> is a crafting skill. It is trained at the <a href="${BASE}/wiki/crafting/">${esc(nameOf(station).toLowerCase())}</a>: every success earns the recipe's experience.</p>`
+      body += `<h2>Recipes</h2>${table(['Makes', 'From', 'Rank', 'Experience'], made.map((r) => [itemLink(r.output.item), inputsText(r), esc(rankName(r.rank)), r.xp]), [3])}`
+    }
+    if (movement.roll_skill === s.id) {
+      const winded = statusEffects.find((x) => x.id === movement.roll_debuff)
+      body += `<p><strong>${name}</strong> is trained by rolling: press the same direction twice, quickly, to roll that way. Each roll is rank ${esc(rankName(movement.roll_rank))} and worth ${movement.roll_xp} experience. It leaves you ${esc(nameOf(winded))} for ${secs(winded.duration_seconds)}, which blocks the next roll.</p>`
+    }
+    body += `<p class="note">The experience shown is for a skill of the same rank. Higher-ranked work gives double, and work two ranks below gives nothing. See <a href="${BASE}/wiki/skills/#ranks">Levels and ranks</a>.</p>`
     if (tools.length) {
       body += `<h2>Tools</h2>${table(['Tool', 'Damage', ...list.map((n) => `Hits: ${esc(nameOf(n))}`)], tools.map((i) => [
         itemLink(i.id), toolOf(i).damage, ...list.map((n) => hits(n, toolOf(i).damage)),
       ]), [1, ...list.map((_, k) => k + 2)])}`
     }
     if (unlocks.length) {
-      body += `<h2>Powers</h2>${table(['Level', 'Power', 'Effect'], unlocks.map((p) => [
-        p.unlock.level, link('power', p.id), esc(t(p.description_key)),
-      ]), [0])}<p>An unlocked power goes into the first free action bar slot. It locks again if the level drops below what it needs (for example when an item that adds levels comes off).</p>`
+      body += `<h2>Powers</h2>${table(['Rank', 'Level', 'Power', 'Effect'], unlocks.map((p) => [
+        p.unlock.rank ? esc(rankName(p.unlock.rank)) : '–', unlockLevel(p), link('power', p.id), esc(t(p.description_key)),
+      ]), [1])}<p>An unlocked power goes into the first free action bar slot. It locks again if the level drops below what it needs (for example when an item that adds levels comes off).</p>`
     }
     if (boosts.length) {
       body += `<h2>Items that add to it</h2><ul>${boosts.map((i) => `<li>${itemLink(i.id)}: ${skillBonusesOf(i).filter((b) => b.skill === s.id).map((b) => signed(b.value)).join(', ')}</li>`).join('')}</ul>`
@@ -624,25 +813,24 @@ ${table(['Skill', 'Level', 'Power'], powers.filter((p) => p.unlock).sort((a, b) 
 
 const categoryOf = (p) =>
   p.category_key ? t(p.category_key, 'Other') : p.unlock?.skill || p.effect?.skill ? nameOf(byId.get(p.unlock?.skill ?? p.effect.skill)) : 'Other'
-const effectName = { speed: 'Speed', jump: 'Jump', recall: 'Recall', reveal: 'Reveal', harvest: 'Harvest' }
-const secs = (n) => (n >= 60 && n % 60 === 0 ? plural(n / 60, 'minute', 'minutes') : plural(n, 'second', 'seconds'))
+const effectName = { speed: 'Speed', jump: 'Jump', recall: 'Recall', reveal: 'Reveal', harvest: 'Harvest', xp_boost: 'Experience' }
 {
   const rows = powers
     .slice()
-    .sort((a, b) => (a.unlock ? 1 : 0) - (b.unlock ? 1 : 0) || (a.unlock?.level ?? 0) - (b.unlock?.level ?? 0) || nameOf(a).localeCompare(nameOf(b)))
+    .sort((a, b) => (a.unlock ? 1 : 0) - (b.unlock ? 1 : 0) || unlockLevel(a) - unlockLevel(b) || nameOf(a).localeCompare(nameOf(b)))
     .map((p) => [
       `${icon(p.icon_color, 'round')}${link('power', p.id)}`,
       esc(categoryOf(p)),
       esc(t(p.description_key)),
       secs(p.cooldown_seconds),
-      p.unlock ? `${esc(nameOf(byId.get(p.unlock.skill)))} ${p.unlock.level}` : 'From the start',
+      p.unlock ? `${esc(nameOf(byId.get(p.unlock.skill)))}, ${unlockText(p)}` : 'From the start',
     ])
   const body = `<p class="lead">Powers are the game's abilities (its spells). Put them on the action bar and press <kbd>1</kbd>–<kbd>9</kbd> to use them. <kbd>P</kbd> lists every power you know, with a tab per category.</p>
 ${table(['Power', 'Category', 'Effect', 'Cooldown', 'Unlocked by'], rows)}
 <h2>Using powers</h2>
 <ul>
 <li>The action bar along the bottom has 9 slots. Drag a power from the powers list (<kbd>P</kbd>) onto a slot, drag between slots, and right-click a slot to empty it.</li>
-<li>A power that needs a skill level unlocks by itself and goes into the first free slot.</li>
+<li>A power that needs a skill rank unlocks by itself and goes into the first free slot.</li>
 <li>Cooldowns count from when the power is used.</li>
 <li>Running effects are listed left of the minimap with the time left and a shrinking bar.</li>
 </ul>
@@ -654,6 +842,7 @@ ${table(['Type', 'What it does'], [
     ['Recall', 'Takes the character back to the starting point.'],
     ['Reveal', "Shows one skill's nodes on the minimap for a while."],
     ['Harvest', "Multiplies one skill's tool damage for a while."],
+    ['Experience', 'Multiplies the experience one skill earns for a while.'],
   ])}
 <p class="note planned">Combat spells (damage, healing, buffs and debuffs on others) are planned with the combat phase.</p>`
   wikiPage({ at: '/wiki/powers/', title: 'Powers (spells)', category: 'Category', body })
@@ -667,13 +856,13 @@ ${table(['Type', 'What it does'], [
       e.duration_seconds && ['Lasts', secs(e.duration_seconds)],
       ['Cooldown', secs(p.cooldown_seconds)],
       e.skill && ['Skill', link('skill', e.skill)],
-      ['Unlocked by', p.unlock ? `${link('skill', p.unlock.skill)} ${p.unlock.level}` : 'Known from the start'],
-      p.short_name_key && ['Short name', esc(t(p.short_name_key))],
+      ['Unlocked by', p.unlock ? `${link('skill', p.unlock.skill)}, ${unlockText(p)}` : 'Known from the start'],
+      t(p.short_name_key) && ['Short name', esc(t(p.short_name_key))],
       ['ID', `<code>${esc(p.id)}</code>`],
     ])
     body += `<p class="lead">${esc(t(p.description_key))}</p>`
     if (p.unlock) {
-      body += `<p><strong>${esc(nameOf(p))}</strong> unlocks when ${link('skill', p.unlock.skill)} reaches ${p.unlock.level}, and then goes into the first free slot on the action bar. Levels from worn items count.</p>`
+      body += `<p><strong>${esc(nameOf(p))}</strong> unlocks when ${link('skill', p.unlock.skill)} reaches ${unlockText(p)}, and then goes into the first free slot on the action bar. Levels from worn items count.</p>`
     } else {
       body += `<p>The character knows <strong>${esc(nameOf(p))}</strong> from the start.${player.action_bar.includes(p.id) ? ` It starts in slot ${player.action_bar.indexOf(p.id) + 1} of the action bar.` : ' Drag it from the powers list (<kbd>P</kbd>) onto the action bar to use it.'}</p>`
     }
@@ -682,6 +871,9 @@ ${table(['Type', 'What it does'], [
     }
     if (e.type === 'harvest') {
       body += `<p>While it runs, every ${esc(toolWord(e.skill))} hit does ${e.multiplier} times its damage, so nodes are used up in fewer hits. See the hit counts on the ${link('skill', e.skill)} page.</p>`
+    }
+    if (e.type === 'xp_boost') {
+      body += `<p>While it runs, everything you make with ${link('skill', e.skill)} earns ${e.multiplier} times the experience.</p>`
     }
     wikiPage({ at: `/wiki/powers/${slug(p.id)}/`, title: nameOf(p), crumbs: [['Powers', '/wiki/powers/']], category: 'Power', body })
   }
@@ -694,8 +886,8 @@ ${table(['Type', 'What it does'], [
   const body = `<p class="lead">Every character has these stats. They are shown in the character panel (<kbd>C</kbd>).</p>
 ${table(['Stat', 'Base value', 'Items that add to it'], stats.map((s) => [link('stat', s.id), s.base, givers(s.id).length]), [1, 2])}
 <h2>How a stat is worked out</h2>
-<p>Value = (base + bonuses from worn items and mods) × multipliers from items and mods, kept within the stat's lowest and highest value. Additions always come before multipliers.</p>
-<p class="note planned">The first combat test does not use stats yet: everyone has 100 hit points and the club always hits for the same damage. Mods can already read and change every stat (see <a href="${BASE}/wiki/modding/">Modding</a>).</p>`
+<p>Value = (base + bonuses from worn items, their enchants and modifications, and mods) × multipliers from items and mods, kept within the stat's lowest and highest value. Additions always come before multipliers.</p>
+<p class="note planned">The first combat test does not use stats yet, the resistances included: everyone has 100 hit points and the club always hits for the same damage. Mods can already read and change every stat (see <a href="${BASE}/wiki/modding/">Modding</a>).</p>`
   wikiPage({ at: '/wiki/stats/', title: 'Stats', category: 'Category', body })
 
   for (const s of stats) {
@@ -714,7 +906,11 @@ ${table(['Stat', 'Base value', 'Items that add to it'], stats.map((s) => [link('
         .map((i) => [itemLink(i.id), slotName(slotOf(i)), modifiersOf(i).filter((m) => m.stat === s.id).map((m) => (m.operation === 'add' ? signed(m.value) : `×${m.value}`)).join(', ')]), [2])}
 <p class="muted small">All of them together add ${signed(total)}, but some share a slot, so not all can be worn at once.</p>`
     } else {
-      body += `<p>No item adds to it yet.</p>`
+      body += `<p>No item adds to it by itself.</p>`
+    }
+    const upgrades = items.filter((i) => upgradeOf(i)?.def.modifiers.some((m) => m.stat === s.id))
+    if (upgrades.length) {
+      body += `<h2>Enchants and modifications that add to it</h2><ul>${upgrades.map((i) => `<li>${itemLink(i.id)}: ${upgradeOf(i).def.modifiers.filter((m) => m.stat === s.id).map((m) => signed(m.value)).join(', ')}</li>`).join('')}</ul>`
     }
     wikiPage({ at: `/wiki/stats/${slug(s.id)}/`, title: nameOf(s), crumbs: [['Stats', '/wiki/stats/']], category: 'Stat', body })
   }
@@ -728,14 +924,14 @@ ${table(['Stat', 'Base value', 'Items that add to it'], stats.map((s) => [link('
 <ul>
 <li>Wear the right tool (pickaxe, axe or sickle; each has its own slot) and press <kbd>E</kbd> near the node. Without the tool nothing happens.</li>
 <li>Every hit takes the tool's damage from the node's health. Every 20 health lost knocks one item loose, and the last hit gives one extra.</li>
-<li>When its health is gone the node is used up and the skill rises by its skill points. It comes back after its respawn time, but not while you stand on its spot.</li>
+<li>When its health is gone the node is used up and the skill earns its experience, more or less depending on <a href="${BASE}/wiki/skills/#ranks">rank</a>. It comes back after its respawn time, but not while you stand on its spot.</li>
 <li>A hit whose items would not fit in the inventory is refused.</li>
 <li>Spots pick a random node type each time they spawn, avoiding types already standing at the other spots of their group.</li>
 </ul>`
-  for (const s of skills) {
-    body += `<h2>${esc(nameOf(s))}</h2>${table(['Node', 'Gives', 'Skill points', 'Health', 'Items', 'Respawn'], nodesForSkill(s.id).map((n) => [
-      `${icon(n.color)}${link('node', n.id)}`, itemLink(n.item), signed(n.skill_points), n.health, nodeYield(n), secs(n.respawn_seconds),
-    ]), [2, 3, 4])}`
+  for (const s of gatheringSkills) {
+    body += `<h2>${esc(nameOf(s))}</h2>${table(['Node', 'Gives', 'Rank', 'Experience', 'Health', 'Items', 'Respawn'], nodesForSkill(s.id).map((n) => [
+      `${icon(n.color)}${link('node', n.id)}`, itemLink(n.item), esc(rankName(n.rank)), n.xp, n.health, nodeYield(n), secs(n.respawn_seconds),
+    ]), [3, 4, 5])}`
   }
   wikiPage({ at: '/wiki/resources/', title: 'Resources', category: 'Category', body })
 
@@ -748,12 +944,13 @@ ${table(['Stat', 'Base value', 'Items that add to it'], stats.map((s) => [link('
       ['Gives', itemLink(n.item)],
       ['Health', n.health],
       ['Items', nodeYield(n)],
-      ['Skill points', signed(n.skill_points)],
+      ['Rank', esc(rankName(n.rank))],
+      ['Experience', n.xp],
       ['Respawn', secs(n.respawn_seconds)],
       ['Reach', `${n.reach} m`],
       ['ID', `<code>${esc(n.id)}</code>`],
     ])
-    body += `<p><strong>${esc(nameOf(n))}</strong> is gathered with ${link('skill', n.skill)}. ${esc(t(n.action_key, 'Hit'))} it with a ${esc(t(n.tool_key, 'tool'))} (<kbd>E</kbd> within ${n.reach} m). It has ${n.health} health and gives ${nodeYield(n)} ${link('item', n.item)} in all: one per ${n.health_per_item ?? 20} health and ${n.bonus_yield ?? 1} more when it is used up. Then ${esc(nameOf(byId.get(n.skill)))} rises by ${n.skill_points}.</p>`
+    body += `<p><strong>${esc(nameOf(n))}</strong> is gathered with ${link('skill', n.skill)}. ${esc(t(n.action_key, 'Hit'))} it with a ${esc(t(n.tool_key, 'tool'))} (<kbd>E</kbd> within ${n.reach} m). It has ${n.health} health and gives ${nodeYield(n)} ${link('item', n.item)} in all: one per ${n.health_per_item ?? 20} health and ${n.bonus_yield ?? 1} more when it is used up. It is rank ${esc(rankName(n.rank))}, and using it up is worth ${n.xp} ${esc(nameOf(byId.get(n.skill)))} experience at that <a href="${BASE}/wiki/skills/#ranks">rank</a>.</p>`
     if (n.solid_radius === 0) body += `<p>It is not solid: you can walk through it.</p>`
     if (tools.length) {
       body += `<h2>Hits needed</h2>${table(['Tool', 'Damage', 'Hits', 'With Hearty Harvesting'], tools.map((i) => [
@@ -764,6 +961,98 @@ ${table(['Stat', 'Base value', 'Items that add to it'], stats.map((s) => [link('
     if (where.length) body += `<h2>Where</h2><p>Can spawn in: ${where.map((a) => `<a href="${url.map(a.id)}">${esc(nameOf(a))}</a>`).join(', ')}.</p>`
     wikiPage({ at: `/wiki/resources/${slug(n.id)}/`, title: nameOf(n), crumbs: [['Resources', '/wiki/resources/']], category: 'Resource', body })
   }
+}
+
+// ── Wiki: crafting ──────────────────────────────────────────────────────────
+
+{
+  const game = {
+    heat: 'Keep the heat inside the moving zone for 8 seconds, with <kbd>Space</kbd>.',
+    strike: 'Strike five times with <kbd>Space</kbd>, each time when the marker is in the middle.',
+  }
+  // The smelter first: the anvil uses what it makes
+  const crafting = ['heat', 'strike'].flatMap((g) => stations.filter((s) => s.minigame === g))
+  let body = `<p class="lead">Smelt ore into ingots and forge the ingots into blades, with a small test of skill each time.</p>
+<h2>How it works</h2>
+<ul>
+<li>The character carries a smelter and an anvil from the start. Right-click one in the inventory to set it down, and press <kbd>E</kbd> next to it to open it. "Pick up" in its window takes it back.</li>
+<li>Pick a recipe and play its minigame. While it runs the character stands still and takes no damage.</li>
+<li>A score under half fails and uses up the materials. Giving up or closing the window costs nothing.</li>
+<li>A success earns experience in the recipe's skill, more or less depending on <a href="${BASE}/wiki/skills/#ranks">rank</a>.</li>
+</ul>`
+  for (const s of crafting) {
+    const list = recipes.filter((r) => r.station === s.id).sort((a, b) => a.xp - b.xp)
+    body += `<h2>${esc(nameOf(s))}</h2><p>${game[s.minigame]} Trains ${link('skill', list[0].skill)}.</p>${table(['Makes', 'From', 'Rank', 'Experience'], list.map((r) => [itemLink(r.output.item), inputsText(r), esc(rankName(r.rank)), r.xp]), [3])}`
+  }
+  body += `<p class="note planned">Nothing is made from the blades yet. Recipes that take any fitting material, and results whose quality depends on material, minigame and skill, are planned.</p>`
+  wikiPage({ at: '/wiki/crafting/', title: 'Crafting', category: 'Category', body })
+}
+
+// ── Wiki: enchants and modifications ────────────────────────────────────────
+
+{
+  const carrier = (def) => items.find((i) => upgradeOf(i)?.def === def)
+  const room = (socket) => items.filter((i) => i.components?.mod_slots?.includes(socket)).map((i) => itemLink(i.id)).join(', ')
+  const sockets = [...new Set(itemMods.map((m) => m.socket))]
+  const byCapacity = materials.slice().sort((a, b) => b.properties.enchant_capacity - a.properties.enchant_capacity || nameOf(a).localeCompare(nameOf(b)))
+  wikiPage({
+    at: '/wiki/upgrades/',
+    title: 'Enchants and modifications',
+    category: 'Category',
+    body: `<p class="lead">An item can be changed after it is made: enchants add magic to it, modifications add something physical. Both count while the item is worn, and both are saved with the character.</p>
+<p>Drag a scroll, plate, lining or coating onto another item, in the bag or worn. It is used up, or the game says why it does not fit.</p>
+<h2>Enchants</h2>
+${table(['Scroll', 'Adds', 'Power'], enchants.map((e) => [itemLink(carrier(e).id), modifierText(e.modifiers), e.power]), [2])}
+<p>What an item can hold depends on its material. The powers of its enchants may add up to the material's capacity, the same enchant cannot be put on twice, and an enchant cannot be taken off again.</p>
+<h2>Modifications</h2>
+${table(['Modification', 'Goes in', 'Adds', 'Weight'], itemMods.map((m) => [itemLink(carrier(m).id), esc(titleCase(m.socket)), modifierText(m.modifiers), `${signed(m.weight_change)} kg`]), [3])}
+<p>These items have room, for one of each kind at most:</p>
+<ul>${sockets.map((x) => `<li><strong>${esc(titleCase(x))}:</strong> ${room(x) || 'no item yet'}</li>`).join('')}</ul>
+<h2 id="materials">Materials</h2>
+<p>Most items are made of a material. It decides how much enchanting the item can take, and what it is worth when it is fed to a <a href="${BASE}/wiki/islands/">floating island</a>.</p>
+${table(['Material', 'Enchant capacity', 'Growth per kg'], byCapacity.map((m) => [esc(nameOf(m)), m.properties.enchant_capacity || 'Cannot be enchanted', m.properties.growth_value]), [1, 2])}
+<p class="note planned">Fire, cold and acid resistance are shown on the character panel, but nothing uses them yet. Taking a modification out again, and items that wear out, are not in the game yet.</p>`,
+  })
+}
+
+// ── Wiki: floating islands ──────────────────────────────────────────────────
+
+{
+  const islands = areas.filter((a) => a.island)
+  const start = islands[0]
+  const { radius, growth_percent: percent, base_cost: cost } = start.island
+  // The same sums as island_growth.gd: the cost follows the island's area
+  const growths = [0, 1, 2, 3, 4, 5].map((n) => {
+    const scale = (1 + percent / 100) ** n
+    return [n, `${(radius * scale).toFixed(1)} m`, Math.round(cost * scale ** 2)]
+  })
+  const feed = ['copper_ore', 'iron_ore', 'iron_ingot', 'mithril_ore', 'platinum_ingot', 'oak_log']
+    .map((x) => byId.get(`basegame:${x}`))
+    .filter(Boolean)
+  wikiPage({
+    at: '/wiki/islands/',
+    title: 'Floating islands',
+    category: 'Guide',
+    body: `<p class="lead">The game starts on an island in the sky. You can make it grow, and step through a portal to the next one.</p>
+<p>An island has a flat, round top over a cone of rock. There is nothing below: walk off the rim and you fall, and start over at the island's starting point.</p>
+<h2>Making an island grow</h2>
+<ul>
+<li>Near the starting point stands the Growth Engine. Press <kbd>E</kbd> next to it to open its window.</li>
+<li>Drag an item from the bag onto it to feed it the whole stack, or right-click one in the inventory to feed a single one.</li>
+<li>An item is worth its weight times the growth value of its <a href="${BASE}/wiki/upgrades/#materials">material</a>. Enchanted and modified items are never taken, and an item without a material is worth nothing.</li>
+<li>When the bar is full the island's radius grows by ${percent}%. What is left over counts towards the next time, so one big feed can grow it more than once.</li>
+</ul>
+${table(['Times grown', 'Radius', 'Cost of the next'], growths, [0, 1, 2])}
+<p>The cost follows the island's area, so every step costs more than the one before. The table is for ${esc(nameOf(start))}, which begins with a radius of ${radius} m.</p>
+<h2>What things are worth</h2>
+${table(['Item', 'Growth for one'], feed.map((i) => [itemLink(i.id), growthWorth(i)]), [1])}
+<h2>Portals</h2>
+<p>A violet ring is a portal. Press <kbd>E</kbd> within 2.5 m of it to travel. You take along what you carry, your skills, what you hold and your health.</p>
+<p class="note">The island you leave does not remember its growth, resource nodes or placed stations when you travel. A save (<kbd>Ctrl</kbd>+<kbd>S</kbd>) does keep the size of the island you are on.</p>
+<h2>The islands</h2>
+<ul>${islands.map((a) => `<li><a href="${url.map(a.id)}">${esc(nameOf(a))}</a>: radius ${a.island.radius} m</li>`).join('')}</ul>
+<p>Each can be seen in the sky from the other, but only reached through the portal.</p>`,
+  })
 }
 
 // ── Wiki: storage boxes ─────────────────────────────────────────────────────
@@ -780,7 +1069,8 @@ ${table(['Box', 'Slots'], containers.sort((a, b) => a.slots - b.slots).map((c) =
 <li>Drag stacks between the box and the inventory, or right-click a stack to move it across. A worn item is taken off into the inventory first.</li>
 </ul>
 <p class="note">Box contents are not saved yet: the boxes are empty every time the game starts.</p>
-<p>The <a href="${BASE}/wiki/maps/test-yard/">Test yard</a> has one of each, on the ground beside the platform.</p>`,
+<h2>Where</h2>
+<ul>${areas.filter((a) => a.containers?.length).map((a) => `<li><a href="${url.map(a.id)}">${esc(nameOf(a))}</a>: ${a.containers.map((c) => esc(nameOf(byId.get(c.container)))).join(', ')}</li>`).join('')}</ul>`,
 })
 
 // ── Wiki: characters ────────────────────────────────────────────────────────
@@ -797,7 +1087,7 @@ const npc = (() => {
 })()
 const hostile = (() => {
   const num = constants('ai', 'hostile_spawn_point.gd')
-  return { min: num('MIN_INTERVAL'), max: num('MAX_INTERVAL'), cap: num('MAX_HOSTILES'), near: num('ANCHOR_MIN'), far: num('ANCHOR_MAX') }
+  return { cap: num('MAX_HOSTILES'), near: num('ANCHOR_MIN'), far: num('ANCHOR_MAX') }
 })()
 const hp = constants('combat', 'hit_points.gd')('DEFAULT_MAX')
 
@@ -808,14 +1098,15 @@ wikiPage({
   body: `<p class="lead">The people and creatures of Urworld. So far there is the player character and two kinds of test creature.</p>
 <div class="cat-grid">
 <a class="card" href="${BASE}/wiki/characters/player/"><h3>The player character</h3><p>Your character: stats, starting gear, skills, powers and how it moves.</p></a>
-<a class="card" href="${BASE}/wiki/characters/hostile/"><h3>Hostile</h3><p>A copy of the player that attacks you with a club.</p></a>
-<a class="card" href="${BASE}/wiki/characters/red-blob/"><h3>Red blob</h3><p>A test creature that wanders around the yard.</p></a>
+<a class="card" href="${BASE}/wiki/characters/hostile/"><h3>Hostile</h3><p>An enemy with a club, which you call up yourself.</p></a>
+<a class="card" href="${BASE}/wiki/characters/red-blob/"><h3>Red blob</h3><p>A test creature that wanders around.</p></a>
 </div>
-<p class="note planned">Animated characters on a shared skeleton, creature types defined as data, and AI with senses and goals are planned.</p>`,
+<p class="note planned">Animated creatures, creature types defined as data, and AI with senses and goals are planned.</p>`,
 })
 
 {
   const m = movement
+  const st = moveStates
   const body = `${infobox('Player character', icon('#d8a13a', 'big round'), [
     hp && ['Hit points', hp],
     ['Inventory', `${player.inventory_slots} slots`],
@@ -824,9 +1115,9 @@ wikiPage({
     ['Powers', player.powers.length],
     ['Height', `${m.stand_height} m`],
   ])}
-<p>The character you play. In the test build it is drawn as a simple capsule with an arm that holds the current weapon (<kbd>F1</kbd> club, <kbd>F2</kbd> revolver, <kbd>F3</kbd> nothing).</p>
+<p>The character you play. It is an animated test model, built on the skeleton that all humanoid characters will share, and it swings a pickaxe when you mine. <kbd>F1</kbd> holds the club, <kbd>F2</kbd> the revolver, <kbd>F3</kbd> nothing and <kbd>F4</kbd> the bow.</p>
 <h2>Fighting</h2>
-<p>Hold the club (<kbd>F1</kbd>) and left-click to swing. The character has ${hp ?? 100} hit points; at 0 it starts over at the beginning of the yard. See <a href="${BASE}/wiki/characters/hostile/">Hostile</a>.</p>
+<p>Left-click to swing the club, or to shoot the revolver or bow at the crosshair. Special ammunition, thrown weapons and grenades are used from the action bar. The character has ${hp ?? 100} hit points; at 0 it starts over at the area's starting point. See <a href="${BASE}/wiki/characters/hostile/">Hostile</a>.</p>
 <h2>Stats</h2>
 ${table(['Stat', 'Base value'], player.stats.map((id) => [link('stat', id), byId.get(id)?.base ?? '']), [1])}
 <h2>Starting equipment</h2>
@@ -835,17 +1126,19 @@ ${table(['Item', 'Slot'], player.equipped.map((id) => [itemLink(id), slotName(sl
 <ul class="columns">${player.inventory.map((e) => `<li>${itemLink(e.item)}${e.count > 1 ? ` ×${e.count}` : ''}</li>`).join('')}</ul>
 <h2>Skills and powers</h2>
 <p>Skills: ${player.skills.map((id) => link('skill', id)).join(', ')}, all starting at 0.</p>
-<p>Powers: ${player.powers.map((id) => link('power', id)).join(', ')}. ${player.action_bar.map((id) => link('power', id)).join(' and ')} start on the action bar; the rest unlock with skill levels.</p>
+<p>Powers: ${player.powers.map((id) => link('power', id)).join(', ')}. ${player.action_bar.filter((id) => powers.some((p) => p.id === id)).map((id) => link('power', id)).join(' and ')} start on the action bar, together with ${player.action_bar.filter((id) => items.some((i) => i.id === id)).map((id) => link('item', id)).join(', ')}. ${powers.filter((p) => !p.unlock).length} powers are known from the start; the rest unlock with skill ranks.</p>
 <h2>Movement</h2>
 ${table(['', 'Speed', 'Height'], [
-    ['Walk', `${m.walk_speed} m/s`, `${m.stand_height} m`],
-    ['Run (<kbd>Shift</kbd>)', `${m.run_speed} m/s`, `${m.stand_height} m`],
-    ['Sneak (<kbd>Ctrl</kbd>)', `${m.sneak_speed} m/s`, `${m.sneak_height} m`],
-    ['Crawl (<kbd>Z</kbd>)', `${m.crawl_speed} m/s`, `${m.crawl_height} m`],
-    ['Climb onto a ledge', `${m.climb_speed} m/s`, `up to ${m.climb_reach} m above the feet`],
+    ['Walk', `${st.walk.speed} m/s`, `${st.walk.height} m`],
+    ['Run (<kbd>Shift</kbd>)', `${st.run.speed} m/s`, `${st.run.height} m`],
+    ['Sneak (<kbd>Ctrl</kbd>)', `${st.sneak_walk.speed} m/s`, `${st.sneak_walk.height} m`],
+    ['Crawl (<kbd>Z</kbd>)', `${st.crawl_move.speed} m/s`, `${st.crawl_move.height} m`],
+    ['Roll (a direction twice)', `${st.roll.speed} m/s for ${st.roll.duration} s`, `${st.roll.height} m`],
+    ['Climb onto a ledge', `${st.climb_up.speed} m/s`, `up to ${m.climb_reach} m above the feet`],
   ])}
 <p>Jumping (<kbd>Space</kbd>) works only while standing. In the air you can still steer a little. Moving towards a flat top no higher than ${m.climb_reach} m above your feet (about your middle) while falling or at the top of a jump grabs the edge and climbs up. You can only stand up from sneaking or crawling where there is room.</p>
-<p class="muted small">All of these numbers come from the movement profile <code>${esc(m.id)}</code>, so a mod can change them.</p>`
+<p class="muted small">All of these numbers come from the movement profile <code>${esc(m.id)}</code> and its movement states, so a mod can change them or add new ways to move.</p>
+<p class="note planned">Climbing walls and ladders, and flying, work in the movement system, but no area has anything to climb yet and there is no key for flying.</p>`
   wikiPage({ at: '/wiki/characters/player/', title: 'The player character', crumbs: [['Characters', '/wiki/characters/']], category: 'Character', body })
 }
 
@@ -860,11 +1153,11 @@ wikiPage({
     hostile.cap && ['At most', `${hostile.cap} at a time`],
     ['Hostile', 'Yes'],
   ])}
-<p>The first enemy: a copy of the player's capsule that carries a club. One appears ${hostile.near && hostile.far ? `${hostile.near}–${hostile.far} m from the start` : 'near the start'} as soon as the game begins${hostile.min && hostile.max ? `, and another every ${hostile.min}–${hostile.max} seconds` : ''}${hostile.cap ? `, up to ${hostile.cap}` : ''}.</p>
+<p>The first enemy: a capsule figure that carries a club. None appear by themselves. Press <kbd>H</kbd>, or choose Spawn enemy in the <kbd>Esc</kbd> menu, and one appears ${hostile.near && hostile.far ? `${+hostile.near}–${+hostile.far} m from the start` : 'near the start'}${hostile.cap ? `, up to ${hostile.cap} at a time` : ''}.</p>
 <p>A hostile notices you within 10 m, runs up to club reach and swings for as long as you stay close. For now most of its strikes miss. It moves by the same rules as you do and has the same ${hp ?? 100} hit points. When its hit points run out it disappears.</p>
 <h2>Fighting back</h2>
-<p>Hold the club with <kbd>F1</kbd> and left-click to swing (the mouse must be captured). A hit does 20 damage, so five hits take a hostile down. If your own hit points run out, you start over at the beginning of the yard.</p>
-<p class="note planned">This is a first test of melee fighting. The full damage pipeline, with damage types, resistances from stats, ranged and magic attacks, and status effects, is planned.</p>`,
+<p>Hold the club with <kbd>F1</kbd> and left-click to swing (the mouse must be captured). A hit does 20 damage, so five hits take a hostile down. The revolver (<kbd>F2</kbd>), the bow (<kbd>F4</kbd>), thrown weapons and grenades work too; see <a href="${BASE}/wiki/controls/">Controls</a>. If your own hit points run out, you start over at the area's starting point.</p>
+<p class="note planned">This is a first test of fighting. The full damage pipeline, with resistances from stats, the numbers on the weapons and magic attacks, is planned, and so is experience for winning.</p>`,
 })
 
 wikiPage({
@@ -877,7 +1170,7 @@ wikiPage({
     npc.cap && ['At most', `${npc.cap} at a time`],
     ['Hostile', 'No'],
   ])}
-<p>A red ball that wanders around the yard. It is the first test of creatures in the game: one appears near you as soon as the game starts${npc.min && npc.max ? `, and another every ${npc.min}–${npc.max} seconds` : ', and more appear over time'}${npc.cap ? `, up to ${npc.cap}` : ''}.</p>
+<p>A red ball that wanders around near the start. It is the first test of creatures in the game: one appears near you as soon as the game starts${npc.min && npc.max ? `, and another every ${npc.min}–${npc.max} seconds` : ', and more appear over time'}${npc.cap ? `, up to ${npc.cap}` : ''}.</p>
 <p>Each blob picks a random direction now and then and walks. It bumps into walls, obstacles and you, but does nothing else: no goals, no fighting, no talking. For an enemy that fights back, see <a href="${BASE}/wiki/characters/hostile/">Hostile</a>.</p>
 <p class="note planned">Real creature types, with senses, goals and combat, are planned for later phases.</p>`,
 })
@@ -901,10 +1194,33 @@ const OBSTACLE_NOTES = {
   beam_post_right: 'Beam post',
   boulder: 'Boulder',
   block_far: 'Big block',
+  stone_a: 'Standing stone',
+  stone_b: 'Standing stone',
+}
+
+const obstacleNote = (o) => OBSTACLE_NOTES[o.name.replace(/^start_/, '')] ?? titleCase(o.name)
+
+// The words on each area's page
+const AREA_TEXT = {
+  start: {
+    intro: `<p>The floating island where the game starts. The Growth Engine beside the starting point makes it bigger, and the portal near the rim leads to <a href="${BASE}/wiki/maps/next/">Next</a>. See <a href="${BASE}/wiki/islands/">Floating islands</a>.</p>`,
+    obstacles: '<p>Mind the rim: there is nothing below it.</p>',
+    spots: 'Up the ramp, the blue platform has three rows of spots: ore, flowers and trees.',
+  },
+  next: {
+    intro: `<p>A smaller, rockier island, reached through the portal on <a href="${BASE}/wiki/maps/start/">Start</a>. The portal here leads back. Its ore is of the better kinds: iron, mithril and platinum. There is no Growth Engine on it.</p>`,
+    spots: 'There is a row of ore on one side and a row of trees on the other.',
+  },
+  test_yard: {
+    intro: '<p>A flat, grassy yard with obstacles for trying out movement, and a raised platform with resource nodes for trying out gathering. The game started here at first; now it opens only when the game is run with <code>-- --area=basegame:test_yard</code>.</p>',
+    obstacles: '<p>The red tunnel can only be passed crawling (<kbd>Z</kbd>) and the beam on two posts only sneaking (<kbd>Ctrl</kbd>). The crates and the platform edge are good for practising climbing onto ledges.</p>',
+    spots: 'Up the ramp, the blue platform has three rows of spots.',
+  },
 }
 
 function mapSvg(area) {
-  const size = area.chunk_size_m * Math.max(area.size_chunks.x, area.size_chunks.z)
+  // An island may reach past its chunks: make room for its whole circle
+  const size = area.island ? 2 * area.island.radius + 4 : area.chunk_size_m * Math.max(area.size_chunks.x, area.size_chunks.z)
   const h = size / 2
   const shapes = (area.obstacles ?? [])
     .map((o) => {
@@ -913,12 +1229,13 @@ function mapSvg(area) {
       const tilt = o.rotation_deg?.[0] ?? 0
       const depth = d * Math.cos((tilt * Math.PI) / 180)
       const yaw = o.rotation_deg?.[1] ?? 0
-      return `<rect x="${x - w / 2}" y="${z - depth / 2}" width="${w}" height="${depth}" fill="${o.color}" stroke="#081428" stroke-width="0.15"${yaw ? ` transform="rotate(${-yaw} ${x} ${z})"` : ''}><title>${esc(OBSTACLE_NOTES[o.name] ?? titleCase(o.name))}</title></rect>`
+      return `<rect x="${x - w / 2}" y="${z - depth / 2}" width="${w}" height="${depth}" fill="${o.color}" stroke="#081428" stroke-width="0.15"${yaw ? ` transform="rotate(${-yaw} ${x} ${z})"` : ''}><title>${esc(obstacleNote(o))}</title></rect>`
     })
     .join('')
-  const groupColors = ['#d07a3a', '#5fa04e', '#c468b8', '#4fc3f7']
+  // Ore, trees and flowers, by the skill of what can stand there
+  const spotColor = (g) => ({ mining: '#d07a3a', woodcutting: '#5fa04e', herbalism: '#c468b8' })[short(byId.get(g.pool[0].node).skill)] ?? '#4fc3f7'
   const spots = (area.resource_groups ?? [])
-    .flatMap((g, gi) => g.spots.map(([x, , z]) => `<circle cx="${x}" cy="${z}" r="0.8" fill="${groupColors[gi % groupColors.length]}" stroke="#081428" stroke-width="0.2"><title>Resource spot</title></circle>`))
+    .flatMap((g) => g.spots.map(([x, , z]) => `<circle cx="${x}" cy="${z}" r="0.8" fill="${spotColor(g)}" stroke="#081428" stroke-width="0.2"><title>Resource spot</title></circle>`))
     .join('')
   const boxes = (area.containers ?? [])
     .map((c) => {
@@ -927,26 +1244,32 @@ function mapSvg(area) {
       return `<rect x="${x - 0.55}" y="${z - 0.4}" width="1.1" height="0.8" fill="${def?.color ?? '#888'}" stroke="#e0c79d" stroke-width="0.12"><title>${esc(def ? nameOf(def) : c.container)}</title></rect>`
     })
     .join('')
+  const machines = (area.stations ?? [])
+    .map(({ station, position: [x, , z] }) => `<rect x="${x - 0.8}" y="${z - 0.8}" width="1.6" height="1.6" fill="#4ff0f0" stroke="#081428" stroke-width="0.2"><title>${esc(nameOf(stationById.get(station)))}</title></rect>`)
+    .join('')
+  const portals = (area.portals ?? [])
+    .map(({ target, position: [x, , z] }) => `<circle cx="${x}" cy="${z}" r="1.1" fill="none" stroke="#d58cff" stroke-width="0.6"><title>Portal to ${esc(nameOf(areas.find((a) => a.id === target)))}</title></circle>`)
+    .join('')
   const [sx, , sz] = area.spawn ?? [0, 0, 0]
   const grid = []
   for (let v = -h; v <= h; v += area.chunk_size_m / 4) {
     grid.push(`<line x1="${v}" y1="${-h}" x2="${v}" y2="${h}"/><line x1="${-h}" y1="${v}" x2="${h}" y2="${v}"/>`)
   }
-  return `<figure class="screenshot" style="max-width:34rem"><svg viewBox="${-h} ${-h} ${size} ${size}" role="img" aria-label="Top-down map of ${esc(nameOf(area))}" style="display:block;background:#2f5d34">
-<g stroke="#3d7043" stroke-width="0.08">${grid.join('')}</g>${shapes}${spots}${boxes}
+  return `<figure class="screenshot" style="max-width:34rem"><svg viewBox="${-h} ${-h} ${size} ${size}" role="img" aria-label="Top-down map of ${esc(nameOf(area))}" style="display:block;background:${area.island ? '#0a1a3a' : '#2f5d34'}">
+${area.island ? `<circle r="${area.island.radius}" fill="${esc(area.island.top_color ?? '#2f5d34')}"/>` : `<g stroke="#3d7043" stroke-width="0.08">${grid.join('')}</g>`}${shapes}${spots}${boxes}${machines}${portals}
 <path d="M${sx} ${sz - 1.4} l1 2.2 h-2 z" fill="#d8a13a" stroke="#081428" stroke-width="0.15"><title>Start</title></path>
-</svg><figcaption>Seen from above, ${size} × ${size} m. Yellow arrow: start. Dots: resource spots (orange ore, green trees, pink flowers). Small framed boxes: storage boxes. Hover a shape for its name.</figcaption></figure>`
+</svg><figcaption>Seen from above, ${area.island ? `${2 * area.island.radius} m across` : `${size} × ${size} m`}. Yellow arrow: start. Dots: resource spots (orange ore, green trees, pink flowers). Small framed boxes: storage boxes.${portals ? ' Violet ring: portal.' : ''}${machines ? ' Cyan square: the Growth Engine.' : ''} Hover a shape for its name.</figcaption></figure>`
 }
 
 {
   const cards = areas
-    .map((a) => `<a class="card" href="${url.map(a.id)}"><h3>${esc(nameOf(a))}</h3><p>${a.chunk_size_m * a.size_chunks.x} × ${a.chunk_size_m * a.size_chunks.z} m</p></a>`)
+    .map((a) => `<a class="card" href="${url.map(a.id)}"><h3>${esc(nameOf(a))}</h3><p>${a.island ? `A floating island, ${2 * a.island.radius} m across` : `A flat yard, ${a.chunk_size_m * a.size_chunks.x} × ${a.chunk_size_m * a.size_chunks.z} m`}</p></a>`)
     .join('')
   wikiPage({
     at: '/wiki/maps/',
     title: 'Maps',
     category: 'Category',
-    body: `<p class="lead">The world of Urworld is made of areas. Right now there is one: the test yard where everything is tried out.</p>
+    body: `<p class="lead">The world of Urworld is made of areas. Right now there are two floating islands joined by portals, and the test yard where everything was tried out first.</p>
 <div class="cat-grid">${cards}</div>
 <p class="note planned">The plan is a world made of areas split into chunks that stream in around players, zones with their own rules, terrain, and instanced dungeons (fixed or generated from a recipe and a seed). Changes to the world will be saved as a log on top of the authored area.</p>`,
   })
@@ -958,26 +1281,26 @@ function mapSvg(area) {
     ])
     const seen = new Set()
     const obstacleRows = (a.obstacles ?? [])
-      .map((o) => OBSTACLE_NOTES[o.name] ?? titleCase(o.name))
+      .map(obstacleNote)
       .filter((n) => (seen.has(n) ? false : seen.add(n)))
     const body = `${infobox(esc(nameOf(a)), '', [
-      ['Size', `${a.chunk_size_m * a.size_chunks.x} × ${a.chunk_size_m * a.size_chunks.z} m`],
+      a.island ? ['Radius', `${a.island.radius} m`] : ['Size', `${a.chunk_size_m * a.size_chunks.x} × ${a.chunk_size_m * a.size_chunks.z} m`],
       ['Chunks', `${a.size_chunks.x} × ${a.size_chunks.z} of ${a.chunk_size_m} m`],
       ['Obstacles', (a.obstacles ?? []).length],
       ['Resource spots', (a.resource_groups ?? []).reduce((n, g) => n + g.spots.length, 0)],
       ['Storage boxes', (a.containers ?? []).length],
       ['ID', `<code>${esc(a.id)}</code>`],
     ])}
-<p>A flat, grassy yard with obstacles for trying out movement, and a raised platform with resource nodes for trying out gathering. The game starts here.</p>
+${AREA_TEXT[short(a.id)]?.intro ?? ''}
 ${mapSvg(a)}
 <h2>What is there</h2>
 <ul class="columns">${obstacleRows.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
-<p>The red tunnel can only be passed crawling (<kbd>Z</kbd>) and the beam on two posts only sneaking (<kbd>Ctrl</kbd>). The crates and the platform edge are good for practising climbing onto ledges.</p>
+${AREA_TEXT[short(a.id)]?.obstacles ?? ''}
 <h2>Resource spots</h2>
-<p>Up the ramp, the blue platform has three rows of spots. Each spot picks a random type from its row's list every time it spawns.</p>
+<p>${AREA_TEXT[short(a.id)]?.spots ?? ''} Each spot picks a random type from its row's list every time it spawns.</p>
 ${table(['Spots', 'Can be'], groups, [0])}
 <h2>Storage boxes</h2>
-<p>${(a.containers ?? []).map((c) => `${esc(nameOf(byId.get(c.container)))} (${byId.get(c.container)?.slots} slots)`).join(', ')}, on the ground beside the platform. See <a href="${BASE}/wiki/storage/">Storage boxes</a>.</p>`
+<p>${(a.containers ?? []).map((c) => `${esc(nameOf(byId.get(c.container)))} (${byId.get(c.container)?.slots} slots)`).join(', ')}. See <a href="${BASE}/wiki/storage/">Storage boxes</a>.</p>`
     wikiPage({ at: `/wiki/maps/${slug(a.id)}/`, title: nameOf(a), crumbs: [['Maps', '/wiki/maps/']], category: 'Map', body })
   }
 }
