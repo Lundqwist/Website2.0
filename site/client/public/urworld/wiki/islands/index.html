@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Floating islands · Urworld</title>
+  <meta name="description" content="Urworld: a moddable multiplayer 3D RPG built with Godot.">
+  <meta name="theme-color" content="#0e2147">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/raleway-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/urworld.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#0e2147" stroke="#c9a36b" stroke-width="1.5"/><path d="M3.5 19.5 10 12l4.5 5 4-4 10 6.5" fill="none" stroke="#7fb069" stroke-width="1.6" stroke-linejoin="round"/><circle cx="21.5" cy="9" r="2.3" fill="#c9a36b"/></svg>Urworld</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/about/">About</a>
+        <a href="/wiki/" aria-current="page">Wiki</a>
+        <a href="/status/">Current status</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wiki">
+      <div class="wiki-side" id="wiki-side">
+        <div class="wiki-search">
+          <label class="muted small" for="wiki-q">Search the wiki</label>
+          <input id="wiki-q" type="search" placeholder="Copper, Mining, Sprint…" autocomplete="off">
+          <ul class="search-results" id="wiki-results"></ul>
+        </div>
+        <button class="wiki-menu-toggle" type="button" aria-expanded="false" aria-controls="wiki-side">Wiki menu</button>
+        <nav aria-label="Wiki"><h2>Start</h2><ul><li><a href="/wiki/">Main page</a></li><li><a href="/wiki/how-it-works/">How the game works</a></li><li><a href="/wiki/controls/">Controls</a></li></ul><h2>Game</h2><ul><li><a href="/wiki/items/">Items</a></li><li><a href="/wiki/upgrades/">Enchants and modifications</a></li><li><a href="/wiki/skills/">Skills</a></li><li><a href="/wiki/powers/">Powers (spells)</a></li><li><a href="/wiki/stats/">Stats</a></li><li><a href="/wiki/resources/">Resources</a></li><li><a href="/wiki/crafting/">Crafting</a></li><li><a href="/wiki/storage/">Storage boxes</a></li></ul><h2>World</h2><ul><li><a href="/wiki/characters/">Characters</a></li><li><a href="/wiki/maps/">Maps</a></li><li><a href="/wiki/islands/" aria-current="page">Floating islands</a></li></ul><h2>Making mods</h2><ul><li><a href="/wiki/modding/">Modding</a></li></ul></nav>
+      </div>
+      <article class="wiki-article">
+        <div class="breadcrumb"><a href="/wiki/">Wiki</a></div>
+        <h1>Floating islands</h1>
+<p class="lead">The game starts on an island in the sky. You can make it grow, and step through a portal to the next one.</p>
+<p>An island has a flat, round top over a cone of rock. There is nothing below: walk off the rim and you fall, and start over at the island's starting point.</p>
+<h2>Making an island grow</h2>
+<ul>
+<li>Near the starting point stands the Growth Engine. Press <kbd>E</kbd> next to it to open its window.</li>
+<li>Drag an item from the bag onto it to feed it the whole stack, or right-click one in the inventory to feed a single one.</li>
+<li>An item is worth its weight times the growth value of its <a href="/wiki/upgrades/#materials">material</a>. Enchanted and modified items are never taken, and an item without a material is worth nothing.</li>
+<li>When the bar is full the island's radius grows by 20%. What is left over counts towards the next time, so one big feed can grow it more than once.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th class="num">Times grown</th><th class="num">Radius</th><th class="num">Cost of the next</th></tr></thead><tbody>
+<tr><td class="num">0</td><td class="num">34.0 m</td><td class="num">100</td></tr>
+<tr><td class="num">1</td><td class="num">40.8 m</td><td class="num">144</td></tr>
+<tr><td class="num">2</td><td class="num">49.0 m</td><td class="num">207</td></tr>
+<tr><td class="num">3</td><td class="num">58.8 m</td><td class="num">299</td></tr>
+<tr><td class="num">4</td><td class="num">70.5 m</td><td class="num">430</td></tr>
+<tr><td class="num">5</td><td class="num">84.6 m</td><td class="num">619</td></tr>
+</tbody></table></div>
+<p>The cost follows the island's area, so every step costs more than the one before. The table is for Start, which begins with a radius of 34 m.</p>
+<h2>What things are worth</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th class="num">Growth for one</th></tr></thead><tbody>
+<tr><td><span class="icon " style="background:#d07a3a" aria-hidden="true"></span><a href="/wiki/items/copper-ore/">Copper Ore</a></td><td class="num">16</td></tr>
+<tr><td><span class="icon " style="background:#8c3b2a" aria-hidden="true"></span><a href="/wiki/items/iron-ore/">Iron Ore</a></td><td class="num">30</td></tr>
+<tr><td><span class="icon " style="background:#9aa0a8" aria-hidden="true"></span><a href="/wiki/items/iron-ingot/">Iron Ingot</a></td><td class="num">20</td></tr>
+<tr><td><span class="icon " style="background:#4fc3f7" aria-hidden="true"></span><a href="/wiki/items/mithril-ore/">Mithril Ore</a></td><td class="num">180</td></tr>
+<tr><td><span class="icon " style="background:#e4e6ea" aria-hidden="true"></span><a href="/wiki/items/platinum-ingot/">Platinum Ingot</a></td><td class="num">120</td></tr>
+<tr><td><span class="icon " style="background:#4f8f2f" aria-hidden="true"></span><a href="/wiki/items/oak-log/">Oak Log</a></td><td class="num">20</td></tr>
+</tbody></table></div>
+<h2>Portals</h2>
+<p>A violet ring is a portal. Press <kbd>E</kbd> within 2.5 m of it to travel. You take along what you carry, your skills, what you hold and your health.</p>
+<p class="note">The island you leave does not remember its growth, resource nodes or placed stations when you travel. A save (<kbd>Ctrl</kbd>+<kbd>S</kbd>) does keep the size of the island you are on.</p>
+<h2>The islands</h2>
+<ul><li><a href="/wiki/maps/start/">Start</a>: radius 34 m</li><li><a href="/wiki/maps/next/">Next</a>: radius 24 m</li></ul>
+<p>Each can be seen in the sky from the other, but only reached through the portal.</p>
+      </article>
+    </div>
+    <script src="/wiki.js" defer></script>
+  </main>
+  <footer class="site-footer">
+    <a href="mailto:bjarne@lundqwist.se"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>bjarne@lundqwist.se</a>
+    <a class="home-link" href="https://lundqwist.se/">Lundqwist.se</a>
+  </footer>
+</body>
+</html>
