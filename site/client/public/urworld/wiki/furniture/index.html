@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Furniture · Urworld</title>
+  <meta name="description" content="Urworld: a moddable multiplayer 3D RPG built with Godot.">
+  <meta name="theme-color" content="#0e2147">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/raleway-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/urworld.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#0e2147" stroke="#c9a36b" stroke-width="1.5"/><path d="M3.5 19.5 10 12l4.5 5 4-4 10 6.5" fill="none" stroke="#7fb069" stroke-width="1.6" stroke-linejoin="round"/><circle cx="21.5" cy="9" r="2.3" fill="#c9a36b"/></svg>Urworld</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/about/">About</a>
+        <a href="/wiki/" aria-current="page">Wiki</a>
+        <a href="/status/">Current status</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wiki">
+      <div class="wiki-side" id="wiki-side">
+        <div class="wiki-search">
+          <label class="muted small" for="wiki-q">Search the wiki</label>
+          <input id="wiki-q" type="search" placeholder="Copper, Mining, Sprint…" autocomplete="off">
+          <ul class="search-results" id="wiki-results"></ul>
+        </div>
+        <button class="wiki-menu-toggle" type="button" aria-expanded="false" aria-controls="wiki-side">Wiki menu</button>
+        <nav aria-label="Wiki"><h2>Start</h2><ul><li><a href="/wiki/">Main page</a></li><li><a href="/wiki/how-it-works/">How the game works</a></li><li><a href="/wiki/controls/">Controls</a></li></ul><h2>Game</h2><ul><li><a href="/wiki/items/">Items</a></li><li><a href="/wiki/upgrades/">Enchants and modifications</a></li><li><a href="/wiki/skills/">Skills</a></li><li><a href="/wiki/powers/">Powers (spells)</a></li><li><a href="/wiki/stats/">Stats</a></li><li><a href="/wiki/resources/">Resources</a></li><li><a href="/wiki/crafting/">Crafting</a></li><li><a href="/wiki/storage/">Storage boxes</a></li></ul><h2>Building</h2><ul><li><a href="/wiki/building/">Building</a></li><li><a href="/wiki/furniture/" aria-current="page">Furniture</a></li></ul><h2>World</h2><ul><li><a href="/wiki/characters/">Characters</a></li><li><a href="/wiki/creatures/">Animals</a></li><li><a href="/wiki/maps/">Maps</a></li><li><a href="/wiki/islands/">Floating islands</a></li></ul><h2>Making mods</h2><ul><li><a href="/wiki/modding/">Modding</a></li></ul></nav>
+      </div>
+      <article class="wiki-article">
+        <div class="breadcrumb"><a href="/wiki/">Wiki</a></div>
+        <h1>Furniture</h1>
+<p class="lead">Beds, tables, chairs, bookcases, rugs and small things like candles and books can be set down anywhere, inside a house or out in the open, on every island.</p>
+<h2>Setting it down</h2>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>B</kbd></td><td>Open the menu (furniture is listed with the building parts); pick a piece</td></tr>
+<tr><td><kbd>Q</kbd></td><td>Turn it 15 degrees</td></tr>
+<tr><td>Left click</td><td>Set it down where the see-through preview is: green where it fits, red where not</td></tr>
+<tr><td><kbd>X</kbd></td><td>Take back the piece under the crosshair</td></tr>
+<tr><td>Right click</td><td>Leave</td></tr>
+</tbody></table></div>
+<p>A piece rests on the ground, on a building part or on another piece, within 8 m. Small things also stand on the tops of tables, shelves and the like. Wall pieces, such as curtains, hang flat against the wall you aim at. Taking a piece back takes back everything standing on it. An island holds at most 200 pieces, and they are kept with it in the save.</p>
+<h2>Pieces</h2>
+<div class="table-wrap"><table><thead><tr><th>Piece</th><th>Stands</th><th>Items</th></tr></thead><tbody>
+<tr><td>Bed</td><td>On a floor</td><td><img class="pic " src="/images/items/heartwood-bed.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-bed/">Heartwood Bed</a>, <img class="pic " src="/images/items/oak-bed.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-bed/">Oak Bed</a>, <img class="pic " src="/images/items/yew-bed.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-bed/">Yew Bed</a></td></tr>
+<tr><td>Bench</td><td>On a floor</td><td><img class="pic " src="/images/items/heartwood-bench.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-bench/">Heartwood Bench</a>, <img class="pic " src="/images/items/oak-bench.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-bench/">Oak Bench</a>, <img class="pic " src="/images/items/yew-bench.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-bench/">Yew Bench</a></td></tr>
+<tr><td>Bookcase</td><td>On a floor</td><td><img class="pic " src="/images/items/heartwood-bookcase.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-bookcase/">Heartwood Bookcase</a>, <img class="pic " src="/images/items/oak-bookcase.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-bookcase/">Oak Bookcase</a>, <img class="pic " src="/images/items/yew-bookcase.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-bookcase/">Yew Bookcase</a></td></tr>
+<tr><td>Cabinet</td><td>On a floor</td><td><img class="pic " src="/images/items/heartwood-cabinet.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-cabinet/">Heartwood Cabinet</a>, <img class="pic " src="/images/items/oak-cabinet.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-cabinet/">Oak Cabinet</a>, <img class="pic " src="/images/items/yew-cabinet.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-cabinet/">Yew Cabinet</a></td></tr>
+<tr><td>Chair</td><td>On a floor</td><td><img class="pic " src="/images/items/heartwood-chair.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-chair/">Heartwood Chair</a>, <img class="pic " src="/images/items/oak-chair.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-chair/">Oak Chair</a>, <img class="pic " src="/images/items/yew-chair.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-chair/">Yew Chair</a></td></tr>
+<tr><td>Curtain</td><td>On a wall</td><td><img class="pic " src="/images/items/linen-curtain.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/linen-curtain/">Linen Curtain</a>, <img class="pic " src="/images/items/silk-curtain.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/silk-curtain/">Silk Curtain</a>, <img class="pic " src="/images/items/wool-curtain.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/wool-curtain/">Wool Curtain</a></td></tr>
+<tr><td>Desk</td><td>On a floor</td><td><img class="pic " src="/images/items/heartwood-desk.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-desk/">Heartwood Desk</a>, <img class="pic " src="/images/items/oak-desk.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-desk/">Oak Desk</a>, <img class="pic " src="/images/items/yew-desk.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-desk/">Yew Desk</a></td></tr>
+<tr><td>Rug</td><td>On a floor</td><td><img class="pic " src="/images/items/linen-rug.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/linen-rug/">Linen Rug</a>, <img class="pic " src="/images/items/silk-rug.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/silk-rug/">Silk Rug</a>, <img class="pic " src="/images/items/wool-rug.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/wool-rug/">Wool Rug</a></td></tr>
+<tr><td>Shelf</td><td>On a wall</td><td><img class="pic " src="/images/items/heartwood-shelf.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-shelf/">Heartwood Shelf</a>, <img class="pic " src="/images/items/oak-shelf.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-shelf/">Oak Shelf</a>, <img class="pic " src="/images/items/yew-shelf.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-shelf/">Yew Shelf</a></td></tr>
+<tr><td>Stool</td><td>On a floor</td><td><img class="pic " src="/images/items/heartwood-stool.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-stool/">Heartwood Stool</a>, <img class="pic " src="/images/items/oak-stool.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-stool/">Oak Stool</a>, <img class="pic " src="/images/items/yew-stool.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-stool/">Yew Stool</a></td></tr>
+<tr><td>Table</td><td>On a floor</td><td><img class="pic " src="/images/items/heartwood-table.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-table/">Heartwood Table</a>, <img class="pic " src="/images/items/oak-table.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-table/">Oak Table</a>, <img class="pic " src="/images/items/yew-table.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-table/">Yew Table</a></td></tr>
+<tr><td>Wardrobe</td><td>On a floor</td><td><img class="pic " src="/images/items/heartwood-wardrobe.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/heartwood-wardrobe/">Heartwood Wardrobe</a>, <img class="pic " src="/images/items/oak-wardrobe.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/oak-wardrobe/">Oak Wardrobe</a>, <img class="pic " src="/images/items/yew-wardrobe.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/yew-wardrobe/">Yew Wardrobe</a></td></tr>
+<tr><td>Blanket</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/blanket.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/blanket/">Folded Blanket</a></td></tr>
+<tr><td>Book stack</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/book-stack.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/book-stack/">Stack of Books</a></td></tr>
+<tr><td>Books</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/books.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/books/">Row of Books</a></td></tr>
+<tr><td>Bottles</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/bottles.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/bottles/">Bottles</a></td></tr>
+<tr><td>Bread</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/bread.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/bread/">Bread Plate</a></td></tr>
+<tr><td>Candle</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/candle.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/candle/">Candle</a></td></tr>
+<tr><td>Cup</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/cup.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/cup/">Mug</a></td></tr>
+<tr><td>Globe</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/globe.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/globe/">Globe</a></td></tr>
+<tr><td>Hide</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/hide.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/hide/">Folded Hide</a></td></tr>
+<tr><td>Inkwell</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/inkwell.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/inkwell/">Inkwell and Quill</a></td></tr>
+<tr><td>Jug</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/jug.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/jug/">Jug</a></td></tr>
+<tr><td>Knife</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/knife.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/knife/">Table Knife</a></td></tr>
+<tr><td>Letter</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/letter.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/letter/">Letter</a></td></tr>
+<tr><td>Rope coil</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/rope-coil.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/rope-coil/">Coil of Rope</a></td></tr>
+<tr><td>Runner</td><td>Flat, on a floor or a surface</td><td><img class="pic " src="/images/items/runner.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/runner/">Table Runner</a></td></tr>
+<tr><td>Scrolls</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/scrolls.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/scrolls/">Scrolls</a></td></tr>
+<tr><td>Small box</td><td>On a floor or a surface</td><td><img class="pic " src="/images/items/small-box.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/small-box/">Small Box</a></td></tr>
+</tbody></table></div>
+      </article>
+    </div>
+    <script src="/wiki.js" defer></script>
+  </main>
+  <footer class="site-footer">
+    <a href="mailto:bjarne@lundqwist.se"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>bjarne@lundqwist.se</a>
+    <a class="home-link" href="https://lundqwist.se/">Lundqwist.se</a>
+  </footer>
+</body>
+</html>

@@ -113,7 +113,7 @@ const itemMods = load('item_mods')
 const stations = load('stations')
 const recipes = load('recipes')
 const statusEffects = load('status_effects')
-const creatures = load('creatures')
+const creatures = load('creatures').sort((a, b) => a.xp - b.xp)
 const areas = fs
   .readdirSync(path.join(PACK, 'areas'))
   .filter((f) => f.endsWith('.json') && !f.startsWith('example_'))
@@ -124,7 +124,7 @@ const areas = fs
 const materialById = new Map(materials.map((m) => [m.id, m]))
 // Stations share their IDs with the items that place them, so they have a map of their own
 const stationById = new Map(stations.map((s) => [s.id, s]))
-const byId = new Map([...items, ...skills, ...stats, ...powers, ...nodes, ...containers].map((o) => [o.id, o]))
+const byId = new Map([...items, ...skills, ...stats, ...powers, ...nodes, ...containers, ...creatures].map((o) => [o.id, o]))
 
 const url = {
   item: (id) => `${BASE}/wiki/items/${slug(id)}/`,
@@ -133,6 +133,7 @@ const url = {
   power: (id) => `${BASE}/wiki/powers/${slug(id)}/`,
   node: (id) => `${BASE}/wiki/resources/${slug(id)}/`,
   map: (id) => `${BASE}/wiki/maps/${slug(id)}/`,
+  creature: (id) => `${BASE}/wiki/creatures/${slug(id)}/`,
 }
 
 const link = (kind, id) => {
@@ -280,7 +281,7 @@ function sources(item) {
   for (const r of recipesMaking(item.id)) list.push(`Made at the <a href="${BASE}/wiki/crafting/">${esc(nameOf(stationById.get(r.station)).toLowerCase())}</a> from ${inputsText(r)}`)
   for (const [c, h, y] of yieldsOf(item.id)) {
     const n = y.min === y.max ? y.min : `${y.min}–${y.max}`
-    list.push(`${h.skill.endsWith(':skinning') ? 'Skinned' : 'Butchered'} from a dead ${esc(nameOf(c).toLowerCase())} with a ${esc(t(h.tool_key, 'tool'))}: ${n}${y.chance < 1 ? `, ${Math.round(y.chance * 100)}% of the time` : ''} (${link('skill', h.skill)})`)
+    list.push(`${h.skill.endsWith(':skinning') ? 'Skinned' : 'Butchered'} from a dead <a href="${url.creature(c.id)}">${esc(nameOf(c).toLowerCase())}</a> with a ${esc(t(h.tool_key, 'tool'))}: ${n}${y.chance < 1 ? `, ${Math.round(y.chance * 100)}% of the time` : ''} (${link('skill', h.skill)})`)
   }
   for (const s of stations.filter((x) => x.hand_out && item.tags?.includes(x.hand_out.tag))) {
     const where = areas.filter((a) => a.stations?.some((x) => x.station === s.id))
@@ -453,8 +454,13 @@ const WIKI_NAV = [
     ['Crafting', '/wiki/crafting/'],
     ['Storage boxes', '/wiki/storage/'],
   ]],
+  ['Building', [
+    ['Building', '/wiki/building/'],
+    ['Furniture', '/wiki/furniture/'],
+  ]],
   ['World', [
     ['Characters', '/wiki/characters/'],
+    ['Animals', '/wiki/creatures/'],
     ['Maps', '/wiki/maps/'],
     ['Floating islands', '/wiki/islands/'],
   ]],
@@ -626,6 +632,9 @@ wikiPage({
     recipes: String(recipes.length),
     upgrades: String(enchants.length + itemMods.length),
     maps: String(areas.length),
+    creatures: String(creatures.length),
+    parts: String(new Set(items.filter(buildableOf).map((i) => buildableOf(i).part)).size),
+    furniture: String(new Set(items.filter(furnishingOf).map((i) => furnishingOf(i).piece)).size),
   }),
 })
 wikiPage({ at: '/wiki/how-it-works/', title: 'How the game works', category: 'Guide', body: content('how-it-works') })
@@ -634,7 +643,7 @@ wikiPage({ at: '/wiki/modding/', title: 'Modding', category: 'Guide', body: cont
 
 // ── Wiki: items ─────────────────────────────────────────────────────────────
 
-const WEAPON_NOTE = `<p class="note">Combat is an early test: you fight with the club, revolver or bow you hold with <kbd>F1</kbd>, <kbd>F2</kbd> and <kbd>F4</kbd>, so a weapon worn on the character panel only adds its bonuses. The damage, reach and speed on a weapon are shown but not used yet.</p>`
+const WEAPON_NOTE = `<p class="note">Combat is an early test: you fight with the club, revolver or bow you hold with <kbd>F1</kbd>, <kbd>F2</kbd> and <kbd>F4</kbd>. A weapon worn on the character panel shows on the character and adds its bonuses, but the damage, reach and speed on it are not used yet.</p>`
 
 // What ammunition and thrown items do besides their damage
 function ammoEffect(i) {
@@ -670,7 +679,7 @@ function ammoEffect(i) {
       ]), [2])
     } else if (kind === 'Animal part') {
       body += table(['Item', 'From', 'Rank', 'Stack'], list.map((i) => [
-        itemLink(i.id), [...new Set(yieldsOf(i.id).map(([c]) => esc(nameOf(c))))].join(', '), esc(rankName(i.rank)), i.max_stack,
+        itemLink(i.id), [...new Set(yieldsOf(i.id).map(([c]) => link('creature', c.id)))].join(', '), esc(rankName(i.rank)), i.max_stack,
       ]), [3])
     } else if (kind === 'Building part') {
       body += table(['Item', 'Part', 'Rank', 'Stack'], list.map((i) => [itemLink(i.id), titleCase(partWord(i)), esc(rankName(i.rank)), i.max_stack]), [3])
@@ -729,7 +738,7 @@ function ammoEffect(i) {
       const verb = tool.skill.endsWith(':skinning') ? 'skin' : 'butcher'
       body += `<p><strong>${name}</strong> is a ${esc(toolWord(tool.skill))} for ${link('skill', tool.skill)}. Wear it in the ${esc(slotName(slot).toLowerCase())} slot and press <kbd>E</kbd> at a dead animal to ${verb} it.</p>`
       body += `<h2>What it gives</h2>${table(['Animal', 'Gives'], creatureHarvests(tool.skill).sort((a, b) => a.xp - b.xp).map((c) => [
-        esc(nameOf(c)), c.harvests.find((h) => h.skill === tool.skill).yields.map((y) => `${y.min === y.max ? y.min : `${y.min}–${y.max}`} × ${itemLink(y.item)}${y.chance < 1 ? ` (${Math.round(y.chance * 100)}%)` : ''}`).join(', '),
+        link('creature', c.id), c.harvests.find((h) => h.skill === tool.skill).yields.map((y) => `${y.min === y.max ? y.min : `${y.min}–${y.max}`} × ${itemLink(y.item)}${y.chance < 1 ? ` (${Math.round(y.chance * 100)}%)` : ''}`).join(', '),
       ]))}`
     } else if (tool) {
       body += `<p><strong>${name}</strong> is a ${esc(toolWord(tool.skill))} for ${link('skill', tool.skill)}. Wear it in the ${esc(slotName(slot).toLowerCase())} slot and press <kbd>E</kbd> by a node to hit it for ${tool.damage} damage.</p>`
@@ -769,13 +778,13 @@ function ammoEffect(i) {
     } else if (kind === 'Crafted material') {
       body += `<p><strong>${name}</strong> is made by crafting. Up to ${i.max_stack} stack in one slot.${recipesUsing(i.id).length ? '' : ' Nothing is made from it yet.'}</p>`
     } else if (kind === 'Building part') {
-      body += `<p><strong>${name}</strong> is a ${esc(partWord(i))} for building. Building is allowed only where an island allows it, at first only on the building island: press <kbd>B</kbd> for the building menu, pick the part and left-click to place it. Up to ${i.max_stack} stack in one slot, and any number fit in the building inventory.</p>`
+      body += `<p><strong>${name}</strong> is a ${esc(partWord(i))} for building. Building is allowed only where an island allows it, at first only on the building island: press <kbd>B</kbd> for the building menu, pick the part and left-click to place it. Up to ${i.max_stack} stack in one slot, and any number fit in the building inventory. See <a href="${BASE}/wiki/building/">Building</a>.</p>`
     } else if (kind === 'Furniture') {
-      body += `<p><strong>${name}</strong> is furniture. Press <kbd>B</kbd> for the menu, pick it, turn it with <kbd>Q</kbd> and left-click to set it down; <kbd>X</kbd> takes it back. Up to ${i.max_stack} stack in one slot.</p>`
+      body += `<p><strong>${name}</strong> is furniture. Press <kbd>B</kbd> for the menu, pick it, turn it with <kbd>Q</kbd> and left-click to set it down; <kbd>X</kbd> takes it back. Up to ${i.max_stack} stack in one slot. See <a href="${BASE}/wiki/furniture/">Furniture</a>.</p>`
     } else if (kind === 'Spell') {
       body += `<p><strong>${name}</strong> is a rank ${esc(rankName(i.rank))} spell. Spells have no use of their own in the game yet.</p>`
     } else if (kind === 'Animal part') {
-      body += `<p><strong>${name}</strong> comes from hunting. Up to ${i.max_stack} stack in one slot.${recipesUsing(i.id).length ? '' : ' Nothing is made from it yet.'}</p>`
+      body += `<p><strong>${name}</strong> comes from <a href="${BASE}/wiki/creatures/">hunting</a>. Up to ${i.max_stack} stack in one slot.${recipesUsing(i.id).length ? '' : ' Nothing is made from it yet.'}</p>`
     } else {
       body += `<p><strong>${name}</strong> stacks up to ${i.max_stack}. It has no use of its own in the game yet.</p>`
     }
@@ -1167,13 +1176,14 @@ wikiPage({
   at: '/wiki/characters/',
   title: 'Characters',
   category: 'Category',
-  body: `<p class="lead">The people and creatures of Urworld. So far there is the player character and two kinds of test creature.</p>
+  body: `<p class="lead">The people and creatures of Urworld: the player character, a test enemy, a wanderer and ${plural(creatures.length, 'kind', 'kinds')} of animal.</p>
 <div class="cat-grid">
 <a class="card" href="${BASE}/wiki/characters/player/"><h3>The player character</h3><p>Your character: stats, starting gear, skills, powers and how it moves.</p></a>
+<a class="card" href="${BASE}/wiki/creatures/"><h3>Animals</h3><p>${plural(creatures.length, 'animal', 'animals')} to hunt, from the hare to the dragon, and what their bodies give.</p></a>
 <a class="card" href="${BASE}/wiki/characters/hostile/"><h3>Hostile</h3><p>An enemy with a club, which you call up yourself.</p></a>
-<a class="card" href="${BASE}/wiki/characters/red-blob/"><h3>Red blob</h3><p>A test creature that wanders around.</p></a>
+<a class="card" href="${BASE}/wiki/characters/red-blob/"><h3>Red blob</h3><p>A small wanderer that does nothing else.</p></a>
 </div>
-<p class="note planned">Animated creatures, creature types defined as data, and AI with senses and goals are planned.</p>`,
+<p class="note planned">AI with senses and goals, and more kinds of people and monsters, are planned.</p>`,
 })
 
 {
@@ -1187,9 +1197,10 @@ wikiPage({
     ['Powers', player.powers.length],
     ['Height', `${m.stand_height} m`],
   ])}
-<p>The character you play. It is an animated test model, built on the skeleton that all humanoid characters will share, and it swings a pickaxe when you mine. <kbd>F1</kbd> holds the club, <kbd>F2</kbd> the revolver, <kbd>F3</kbd> nothing and <kbd>F4</kbd> the bow.</p>
+<p>The character you play: an animated model on the skeleton that all humanoid characters share. Walking, running, jumping, rolling, sneaking, climbing onto ledges, chopping and harvesting are recorded animations. Worn weapons, tools, armour and clothes show on it. <kbd>F1</kbd> holds the club, <kbd>F2</kbd> the revolver, <kbd>F3</kbd> nothing and <kbd>F4</kbd> the bow. Below ${Math.round((movement.wounded_below ?? 0.3) * 100)}% of its hit points it limps.</p>
 <h2>Fighting</h2>
-<p>Left-click to swing the club, or to shoot the revolver or bow at the crosshair. Special ammunition, thrown weapons and grenades are used from the action bar. The character has ${hp ?? 100} hit points; at 0 it starts over at the area's starting point. See <a href="${BASE}/wiki/characters/hostile/">Hostile</a>.</p>
+<p>Left-click to swing the club, or to shoot the revolver or bow at the crosshair; hold the right mouse button to aim first. Special ammunition, thrown weapons and grenades are used from the action bar. The character has ${hp ?? 100} hit points${player.healing ? ` and heals ${player.healing.per_second} a second once it has not been hurt for ${secs(player.healing.delay_seconds)}` : ''}. At 0 the screen says "You died" and the character starts over at the area's starting point. See <a href="${BASE}/wiki/characters/hostile/">Hostile</a> and <a href="${BASE}/wiki/creatures/">Animals</a>.</p>
+${player.kill_skills ? `<p>Killing an animal gives its experience to ${link('skill', player.kill_skills.melee)} or ${link('skill', player.kill_skills.ranged)}, by what hit it last. Both are learned on the first kill.</p>` : ''}
 <h2>Stats</h2>
 ${table(['Stat', 'Base value'], player.stats.map((id) => [link('stat', id), byId.get(id)?.base ?? '']), [1])}
 <h2>Starting equipment</h2>
@@ -1225,11 +1236,11 @@ wikiPage({
     hostile.cap && ['At most', `${hostile.cap} at a time`],
     ['Hostile', 'Yes'],
   ])}
-<p>The first enemy: a capsule figure that carries a club. None appear by themselves. Press <kbd>H</kbd>, or choose Spawn enemy in the <kbd>Esc</kbd> menu, and one appears ${hostile.near && hostile.far ? `${+hostile.near}–${+hostile.far} m from the start` : 'near the start'}${hostile.cap ? `, up to ${hostile.cap} at a time` : ''}.</p>
-<p>A hostile notices you within 10 m, runs up to club reach and swings for as long as you stay close. For now most of its strikes miss. It moves by the same rules as you do and has the same ${hp ?? 100} hit points. When its hit points run out it disappears.</p>
+<p>The first enemy: the character model in red, with a club in its hand. None appear by themselves. Press <kbd>H</kbd>, or choose Spawn enemy in the <kbd>Esc</kbd> menu, and one appears ${hostile.near && hostile.far ? `${+hostile.near}–${+hostile.far} m from the start` : 'near the start'}${hostile.cap ? `, up to ${hostile.cap} at a time` : ''}.</p>
+<p>A hostile notices you within 10 m, runs up to club reach and swings for as long as you stay close. For now most of its strikes miss. It moves by the same rules as you do and has the same ${hp ?? 100} hit points, but does not heal. When its hit points run out it falls, lies a moment and is gone. It gives no experience.</p>
 <h2>Fighting back</h2>
 <p>Hold the club with <kbd>F1</kbd> and left-click to swing (the mouse must be captured). A hit does 20 damage, so five hits take a hostile down. The revolver (<kbd>F2</kbd>), the bow (<kbd>F4</kbd>), thrown weapons and grenades work too; see <a href="${BASE}/wiki/controls/">Controls</a>. If your own hit points run out, you start over at the area's starting point.</p>
-<p class="note planned">This is a first test of fighting. The full damage pipeline, with resistances from stats, the numbers on the weapons and magic attacks, is planned, and so is experience for winning.</p>`,
+<p class="note planned">This is a first test of fighting. The full damage pipeline, with resistances from stats, the numbers on the weapons and magic attacks, is planned, and so are enemies that appear by themselves.</p>`,
 })
 
 wikiPage({
@@ -1242,10 +1253,147 @@ wikiPage({
     npc.cap && ['At most', `${npc.cap} at a time`],
     ['Hostile', 'No'],
   ])}
-<p>A red ball that wanders around near the start. It is the first test of creatures in the game: one appears near you as soon as the game starts${npc.min && npc.max ? `, and another every ${npc.min}–${npc.max} seconds` : ', and more appear over time'}${npc.cap ? `, up to ${npc.cap}` : ''}.</p>
+<p>A small red creature that wanders around near the start. It was the first test of creatures in the game: one appears near you as soon as the game starts${npc.min && npc.max ? `, and another every ${npc.min}–${npc.max} seconds` : ', and more appear over time'}${npc.cap ? `, up to ${npc.cap}` : ''}.</p>
 <p>Each blob picks a random direction now and then and walks. It bumps into walls, obstacles and you, but does nothing else: no goals, no fighting, no talking. For an enemy that fights back, see <a href="${BASE}/wiki/characters/hostile/">Hostile</a>.</p>
-<p class="note planned">Real creature types, with senses, goals and combat, are planned for later phases.</p>`,
+<p>For creatures that can be hunted, see <a href="${BASE}/wiki/creatures/">Animals</a>.</p>`,
 })
+
+// ── Wiki: animals ───────────────────────────────────────────────────────────
+
+const homesOf = (c) => areas.filter((a) => a.beasts?.some((b) => b.creature === c.id))
+const yieldText = (y) => `${y.min === y.max ? y.min : `${y.min}–${y.max}`} × ${itemLink(y.item)}${y.chance < 1 ? ` (${Math.round(y.chance * 100)}% of the time)` : ''}`
+const manner = (c) =>
+  c.aggressive ? 'Attacks on sight' : c.damage ? 'Fights back when hurt' : 'Harmless'
+
+wikiPage({
+  at: '/wiki/creatures/',
+  title: 'Animals',
+  category: 'Category',
+  body: `<p class="lead">${plural(creatures.length, 'kind', 'kinds')} of animal live on the islands, one rank each from E to Legendary. They are hunted with the weapons you fight with, and their bodies are skinned and butchered for hides, meat and more.</p>
+${table(['Animal', 'Rank', 'Hit points', 'Damage', 'Behaviour', 'Lives on', 'Experience'], creatures.map((c) => [
+    `${icon(c.shape?.color, 'round')}${link('creature', c.id)}`, esc(rankName(c.rank)), c.hit_points, c.damage || '–', manner(c),
+    homesOf(c).map((a) => `<a href="${url.map(a.id)}">${esc(nameOf(a))}</a>`).join(', ') || '–', c.xp,
+  ]), [2, 3, 6])}
+<h2>Hunting</h2>
+<p>Animals are hit by the club, shots and thrown items like any enemy. A calm animal only notices you once it is hurt. One that is far from its spot (its leash) gives up and walks home. Those that graze wander about and stop now and then to eat. A dead animal is back at its spot after its respawn time.</p>
+<p>A kill gives no items by itself, but it does give the animal's experience to ${player.kill_skills ? `${link('skill', player.kill_skills.melee)} or ${link('skill', player.kill_skills.ranged)}` : 'Melee or Ranged'}, by what hit it last.</p>
+<h2>Skinning and butchering</h2>
+<p>The body stays where it fell for ${secs(creatures[0].corpse_seconds ?? 300)}. Press <kbd>E</kbd> at it to take the next part: first skin it with a skinning knife worn in its slot (pelt, hide or scale), then butcher it with a cleaver (meat, and a chance of a bone, tooth, claw, tusk or fang). Each step trains ${link('skill', 'basegame:skinning')} or ${link('skill', 'basegame:butchering')} and gives the animal's experience. You need room in the bags for the most it can give. After the last step the body is gone.</p>
+<p>Hides, pelts and scales are tanned into leather at the workbench, then cut into sword grips or sewn into leather caps and bracers; see <a href="${BASE}/wiki/crafting/">Crafting</a>.</p>`,
+})
+
+for (const c of creatures) {
+  const homes = homesOf(c)
+  let body = infobox(esc(nameOf(c)), icon(c.shape?.color, 'big round'), [
+    ['Rank', esc(rankName(c.rank))],
+    ['Hit points', c.hit_points],
+    ['Damage', c.damage || '–'],
+    c.damage && ['Misses', `${Math.round(c.miss_chance * 100)}% of its strikes`],
+    ['Behaviour', manner(c)],
+    c.aggressive && ['Notices you', `within ${c.detect_radius} m`],
+    ['Leash', `${c.leash_radius} m`],
+    ['Back after', secs(c.respawn_seconds)],
+    ['Experience', c.xp],
+    ['ID', `<code>${esc(c.id)}</code>`],
+  ])
+  const name = esc(nameOf(c))
+  body += `<p>The <strong>${name.toLowerCase()}</strong> is a rank ${esc(rankName(c.rank))} animal${homes.length ? ` on ${homes.map((a) => `<a href="${url.map(a.id)}">${esc(nameOf(a))}</a>`).join(' and ')}` : ''}. `
+  body += c.aggressive
+    ? `It attacks anyone who comes within ${c.detect_radius} m, for ${c.damage} damage a strike, and chases no further than ${c.leash_radius} m from its spot.`
+    : c.damage
+      ? `It leaves you alone until it is hurt; then it fights back for ${c.damage} damage a strike, no further than ${c.leash_radius} m from its spot.`
+      : 'It never attacks.'
+  if (c.grazes) body += ' When nothing troubles it, it wanders about and grazes.'
+  body += `</p><p>It has ${c.hit_points} hit points and is back at its spot ${secs(c.respawn_seconds)} after it dies. A kill gives ${c.xp} experience in Melee or Ranged.</p>`
+  if (c.harvests?.length) {
+    body += `<h2>Its body</h2><p>Press <kbd>E</kbd> at the body, within ${secs(c.corpse_seconds ?? 300)}, for each step in turn:</p>`
+    body += table(['Step', 'Tool', 'Skill', 'Gives', 'Experience'], c.harvests.map((h) => [
+      esc(t(h.action_key, titleCase(short(h.skill)))), esc(t(h.tool_key, 'tool')), link('skill', h.skill), h.yields.map(yieldText).join(', '), h.xp,
+    ]), [4])
+  }
+  if (c.drops?.length) body += `<p>A kill also puts ${c.drops.map((d) => itemLink(d.item)).join(', ')} straight into the bags.</p>`
+  wikiPage({ at: `/wiki/creatures/${slug(c.id)}/`, title: nameOf(c), crumbs: [['Animals', '/wiki/creatures/']], category: 'Animal', body })
+}
+
+// ── Wiki: building and furniture ────────────────────────────────────────────
+
+{
+  const parts = load('building_parts')
+  const madeBy = (partId) => items.filter((i) => buildableOf(i)?.part === partId).sort((a, b) => rankOf(a.rank).level - rankOf(b.rank).level)
+  const SLOT_TEXT = {
+    foundation: 'Fills a cell; its top, at 0.6 m, is the floor of level 0',
+    floor: 'Fills a cell on levels 1–4',
+    wall: 'Stands on the edge between two cells, on levels 0–3',
+    stairs: 'Runs over two cells and climbs one storey',
+    roof: 'Fills a cell on levels 1–4',
+    ground: 'Fills a cell flush with the ground; needs no support',
+  }
+  const order = ['foundation', 'floor', 'wall', 'stairs', 'roof', 'ground']
+  const partName = (p) => titleCase(short(p.id))
+  const rows = parts
+    .filter((p) => madeBy(p.id).length)
+    .sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot) || partName(a).localeCompare(partName(b)))
+    .map((p) => [esc(partName(p)), SLOT_TEXT[p.slot] ?? titleCase(p.slot), madeBy(p.id).map((i) => itemLink(i.id)).join(', ')])
+  const where = areas.filter((a) => a.building)
+  wikiPage({
+    at: '/wiki/building/',
+    title: 'Building',
+    category: 'Guide',
+    body: `<p class="lead">Houses are built from parts on a grid: foundations, floors, walls, windows, doors, stairs and roofs: ${plural(items.filter(buildableOf).length, 'building item', 'building items')} in woods and stones of every rank. Ground tiles and roads are laid the same way.</p>
+<p>Building is allowed only on islands that allow it${where.length ? `: ${where.map((a) => `<a href="${url.map(a.id)}">${esc(nameOf(a))}</a>`).join(', ')}, through the portal on the start island. A box there holds the first parts` : ''}.</p>
+<h2>Build mode</h2>
+${table(['Key', 'Action'], [
+    ['<kbd>B</kbd>', 'Open the building menu with the parts you carry; pick one'],
+    ['Left click', 'Place the part where the see-through preview is: green where it fits, red where not'],
+    ['<kbd>Q</kbd>', 'Turn the part'],
+    ['<kbd>T</kbd> / <kbd>G</kbd>', 'Move the preview a storey up / down (it starts on the storey you stand on)'],
+    ['<kbd>X</kbd>', 'Take down the part under the crosshair; it goes back to the bags'],
+    ['Right click', 'Leave build mode'],
+    ['<kbd>E</kbd> at a door', 'Open or close it'],
+  ])}
+<h2>The grid</h2>
+<p>Cells are 2 m and storeys 3 m. A part must be within 8 m, over the ground and free of characters, machines and obstacles.</p>
+<ul>
+<li>A wall needs a foundation or floor on one side.</li>
+<li>A floor or roof needs a wall under one of its sides, or a neighbouring floor or roof that has one.</li>
+<li>Stairs need a foundation or floor in both cells, with no floor above them and no wall across them.</li>
+<li>A part that holds another up, or has furniture on it, cannot be taken down.</li>
+<li>A ground tile shares its cell with a foundation, so a cell has one or the other. Roads join up by themselves: straight, bend, T or crossing.</li>
+</ul>
+<p>An open door does not block the way, and it will not close on anyone. What is built, and whether doors are open, is kept with the island in the save.</p>
+<h2>Building inventory</h2>
+<p>Parts are heavy, so the character has a second inventory just for them, with no limit. Right-click a part in the bags and choose <em>Add to building inventory</em> to move the whole stack. Building takes from the bags first, then from the building inventory, and the building menu can take parts back out.</p>
+<h2>Parts</h2>
+${table(['Part', 'Where it goes', 'Built with'], rows)}`,
+  })
+}
+
+{
+  const pieces = load('furnishings')
+  const madeBy = (pieceId) => items.filter((i) => furnishingOf(i)?.piece === pieceId)
+  const placed = (p) => (p.mount === 'wall' ? 'On a wall' : p.small ? (p.flat ? 'Flat, on a floor or a surface' : 'On a floor or a surface') : 'On a floor')
+  const limit = areas.find((a) => a.furnishing_limit)?.furnishing_limit ?? 200
+  wikiPage({
+    at: '/wiki/furniture/',
+    title: 'Furniture',
+    category: 'Guide',
+    body: `<p class="lead">Beds, tables, chairs, bookcases, rugs and small things like candles and books can be set down anywhere, inside a house or out in the open, on every island.</p>
+<h2>Setting it down</h2>
+${table(['Key', 'Action'], [
+    ['<kbd>B</kbd>', 'Open the menu (furniture is listed with the building parts); pick a piece'],
+    ['<kbd>Q</kbd>', 'Turn it 15 degrees'],
+    ['Left click', 'Set it down where the see-through preview is: green where it fits, red where not'],
+    ['<kbd>X</kbd>', 'Take back the piece under the crosshair'],
+    ['Right click', 'Leave'],
+  ])}
+<p>A piece rests on the ground, on a building part or on another piece, within 8 m. Small things also stand on the tops of tables, shelves and the like. Wall pieces, such as curtains, hang flat against the wall you aim at. Taking a piece back takes back everything standing on it. An island holds at most ${limit} pieces, and they are kept with it in the save.</p>
+<h2>Pieces</h2>
+${table(['Piece', 'Stands', 'Items'], pieces
+    .filter((p) => madeBy(p.id).length)
+    .sort((a, b) => !!a.small - !!b.small || short(a.id).localeCompare(short(b.id)))
+    .map((p) => [esc(titleCase(short(p.id))), placed(p), madeBy(p.id).map((i) => itemLink(i.id)).join(', ')]))}`,
+  })
+}
 
 // ── Wiki: maps ──────────────────────────────────────────────────────────────
 
