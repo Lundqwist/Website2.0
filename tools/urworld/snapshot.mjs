@@ -8,7 +8,8 @@
 // https://urworld.lundqwist.se/<name>/. Links are changed to stay inside the
 // copy, and every page gets a banner that leads back to the current site. The
 // stylesheet, script and images are copied too, so later changes to the design
-// do not touch the snapshot; only the fonts and the favicon are shared.
+// do not touch the snapshot; only the fonts, the favicon and links to other
+// snapshots are shared.
 // build.mjs leaves snapshots alone, and an existing one is never overwritten.
 
 import fs from 'node:fs'
@@ -38,8 +39,14 @@ const banner = `  <div role="note" style="background:#c9a36b;color:#081428;paddi
     <a href="/" style="color:#081428;font-weight:500;text-decoration:underline">Go to the current site</a>
   </div>
 `
-// Addresses from the root of the site, except the shared files
-const inside = (html) => html.replace(/\b(href|src)="\/(?!\/|fonts\/|favicon\.svg)/g, `$1="/${name}/`)
+// Earlier snapshots: links to them stay as they are
+const others = fs
+  .readdirSync(SITE, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && d.name !== name && !PARTS.includes(d.name) && fs.existsSync(path.join(SITE, d.name, 'index.html')))
+  .map((d) => d.name)
+// Addresses from the root of the site, except the shared files and the other snapshots
+const shared = ['/', 'fonts\\/', 'favicon\\.svg', ...others.map((o) => `${o}\\/`)].join('|')
+const inside = (html) => html.replace(new RegExp(`\\b(href|src)="\\/(?!${shared})`, 'g'), `$1="/${name}/`)
 
 let pages = 0
 for (const file of fs.readdirSync(OUT, { recursive: true }).map((f) => path.join(OUT, f))) {

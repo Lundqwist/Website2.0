@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About · Urworld (18 December 2026)</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="What Urworld is and the ideas it is built on.">
+  <meta name="theme-color" content="#0e2147">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/raleway-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/2026-12-18/urworld.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div role="note" style="background:#c9a36b;color:#081428;padding:.6rem 1rem;text-align:center">
+    18 December 2026 (15–18 December 2026): these pages are kept as they were.
+    <a href="/" style="color:#081428;font-weight:500;text-decoration:underline">Go to the current site</a>
+  </div>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/2026-12-18/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#0e2147" stroke="#c9a36b" stroke-width="1.5"/><path d="M3.5 19.5 10 12l4.5 5 4-4 10 6.5" fill="none" stroke="#7fb069" stroke-width="1.6" stroke-linejoin="round"/><circle cx="21.5" cy="9" r="2.3" fill="#c9a36b"/></svg>Urworld</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/2026-12-18/about/" aria-current="page">About</a>
+        <a href="/2026-12-18/wiki/">Wiki</a>
+        <a href="/2026-12-18/status/">Current status</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <h1>About Urworld</h1>
+    <p class="lead">
+      Urworld is a 3D role-playing game for many players, made to be changed. Items, skills, powers,
+      creatures, quests and whole areas are plain data files, and mods written in Lua can add new ones
+      or change the ones that are there.
+    </p>
+
+    <h2>The game</h2>
+    <p>
+      You explore a world, gather what grows and lies in it, train skills by doing, and grow stronger
+      through what you wear and what you learn. Skills unlock powers; gear raises your stats. You craft with what you gather. Later
+      on you will take on quests and enter dungeons, together with other players on a shared server.
+    </p>
+    <p>
+      Today the game is a first playable test: two floating islands where you can walk, run, sneak,
+      crawl, roll, jump and climb onto ledges, mine ore, cut down trees, pick flowers, smelt ingots and
+      forge blades, raise six skills through their ranks, unlock powers for your action bar, enchant and
+      modify your gear, feed an island to make it grow, travel through a portal, fight hostiles with
+      club, revolver, bow and grenades, save your progress, and try out mods.
+      The <a href="/2026-12-18/wiki/how-it-works/">wiki</a> describes it all, and
+      <a href="/2026-12-18/status/">Current status</a> shows how far each part has come.
+    </p>
+
+    <h2>Made to be modded</h2>
+    <div class="cards" style="margin-top:1rem">
+      <div class="card">
+        <h3>Everything is data</h3>
+        <p>Every item, skill, power, stat and area is a file with an ID such as <code>basegame:iron_pickaxe</code>. No part of the game's code names a specific item or skill.</p>
+      </div>
+      <div class="card">
+        <h3>The base game is a mod</h3>
+        <p>The game's own content is a pack like any other, so mods can do everything the base game does.</p>
+      </div>
+      <div class="card">
+        <h3>Lua mods</h3>
+        <p>Mods are data plus Lua scripts that run in a sandbox and can read and change every stat and skill, follow game events and open their own windows.</p>
+      </div>
+      <div class="card">
+        <h3>The server decides</h3>
+        <p>Players send what they want to do; the server decides what happens. Single-player runs the same rules through the same path as multiplayer.</p>
+      </div>
+    </div>
+
+    <h2>How it is built</h2>
+    <ul>
+      <li><strong>Engine:</strong> Godot 4, with typed GDScript for the game itself.</li>
+      <li><strong>Mods:</strong> Lua 5.4, one sandbox per mod, with limits on time and memory.</li>
+      <li><strong>Content:</strong> JSON files, each type checked against its own JSON Schema.</li>
+      <li><strong>One program, three ways to run:</strong> as a client, as a dedicated server without graphics, or as single-player with client and server in one process.</li>
+      <li><strong>Shared engines:</strong> one pipeline for stats and modifiers, one for damage, one system for buffs and debuffs, and one generic skill system.</li>
+      <li><strong>Tested:</strong> movement, animation, inventory, gathering, crafting, skills, powers, islands, mods, storage and the UI each have their own automated test, and they all run on GitHub for every change.</li>
+    </ul>
+
+    <h2>Who makes it</h2>
+    <p>
+      Urworld is created by Bjarne Lundqwist and Andreas Johansson. Questions, ideas and feedback are
+      welcome at <a href="mailto:bjarne@lundqwist.se">bjarne@lundqwist.se</a>.
+    </p>
+
+  </main>
+  <footer class="site-footer">
+    <a href="mailto:bjarne@lundqwist.se"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>bjarne@lundqwist.se</a>
+    <a class="home-link" href="https://lundqwist.se/">Lundqwist.se</a>
+  </footer>
+</body>
+</html>
