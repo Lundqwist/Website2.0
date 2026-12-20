@@ -36,22 +36,21 @@
       <article class="wiki-article">
         <div class="breadcrumb"><a href="/wiki/">Wiki</a></div>
         <h1>Floating islands</h1>
-<p class="lead">The game starts on an island in the sky. You can make it grow, and step through a portal to the next one.</p>
-<p>An island has a flat, round top over a cone of rock. There is nothing below: walk off the rim and you fall, and start over at the island's starting point.</p>
+<p class="lead">The game starts on an island in the sky, with portals to 4 others. You can make an island grow by sacrificing items to it.</p>
+<p>An island has a grassy top with rocks round the edge, over a cone of earth and rock with vines hanging from it, under a starry sky. There is nothing below: fall more than 5 m below the lowest island and you start over at the island's starting point.</p>
 <h2>Making an island grow</h2>
 <ul>
 <li>Near the starting point stands the Growth Engine. Press <kbd>E</kbd> next to it to open its window.</li>
-<li>Drag an item from the bag onto it to feed it the whole stack, or right-click one in the inventory to feed a single one.</li>
-<li>An item is worth its weight times the growth value of its <a href="/wiki/upgrades/#materials">material</a>. Enchanted and modified items are never taken, and an item without a material is worth nothing.</li>
-<li>When the bar is full the island's radius grows by 20%. What is left over counts towards the next time, so one big feed can grow it more than once.</li>
+<li>Drag items from the bags into its 10 slots, or right-click them in the inventory. Right-click a slot to take an item back. Then press <strong>Sacrifice</strong>: everything in the slots is used up.</li>
+<li>An item is worth its weight times the growth value of its <a href="/wiki/upgrades/#materials">material</a>. Enchanted and modified items cannot be placed, and neither can an item worth nothing.</li>
+<li>When the bar is full the island's radius grows by 20%. What is left over counts towards the next time, so one big sacrifice can grow it more than once, up to 3 times. A fully grown island takes nothing more.</li>
+<li>What is left in the slots when you close the window stays there, and is kept in the save.</li>
 </ul>
 <div class="table-wrap"><table><thead><tr><th class="num">Times grown</th><th class="num">Radius</th><th class="num">Cost of the next</th></tr></thead><tbody>
 <tr><td class="num">0</td><td class="num">34.0 m</td><td class="num">100</td></tr>
 <tr><td class="num">1</td><td class="num">40.8 m</td><td class="num">144</td></tr>
 <tr><td class="num">2</td><td class="num">49.0 m</td><td class="num">207</td></tr>
-<tr><td class="num">3</td><td class="num">58.8 m</td><td class="num">299</td></tr>
-<tr><td class="num">4</td><td class="num">70.5 m</td><td class="num">430</td></tr>
-<tr><td class="num">5</td><td class="num">84.6 m</td><td class="num">619</td></tr>
+<tr><td class="num">3</td><td class="num">58.8 m</td><td class="num">Fully grown</td></tr>
 </tbody></table></div>
 <p>The cost follows the island's area, so every step costs more than the one before. The table is for Start, which begins with a radius of 34 m.</p>
 <h2>What things are worth</h2>
@@ -65,10 +64,29 @@
 </tbody></table></div>
 <h2>Portals</h2>
 <p>A violet ring is a portal. Press <kbd>E</kbd> within 2.5 m of it to travel. You take along what you carry, your skills, what you hold and your health.</p>
-<p class="note">The island you leave does not remember its growth, resource nodes or placed stations when you travel. A save (<kbd>Ctrl</kbd>+<kbd>S</kbd>) does keep the size of the island you are on.</p>
+<p>An island you leave keeps its size, its resource nodes, its animals, the stations set down on it and what is in its boxes, and the save keeps them too. Enemies you called up are not kept.</p>
+<h2>Jumping between islands</h2>
+<p>The islands you can see from the one you are on are solid. A running jump that lands on one takes you there, at the same spot, though most are too far apart for that.</p>
 <h2>The islands</h2>
-<ul><li><a href="/wiki/maps/start/">Start</a>: radius 34 m</li><li><a href="/wiki/maps/arcane-library/">Arcane Library</a>: radius 16 m</li><li><a href="/wiki/maps/building-island/">Building Island</a>: radius 30 m</li><li><a href="/wiki/maps/highlands/">Highlands</a>: radius 24 m</li><li><a href="/wiki/maps/next/">Next</a>: radius 24 m</li></ul>
-<p>Each can be seen in the sky from the other, but only reached through the portal.</p>
+<div class="table-wrap"><table><thead><tr><th>Island</th><th class="num">Radius</th><th>Grows</th><th>What is there</th></tr></thead><tbody>
+<tr><td><a href="/wiki/maps/start/">Start</a></td><td class="num">34 m</td><td>20%, up to 3 times</td><td>Where the game starts: the Growth Engine, a workbench, hares, boars and wolves, the showcase chests, and portals to every other island</td></tr>
+<tr><td><a href="/wiki/maps/arcane-library/">Arcane Library</a></td><td class="num">16 m</td><td>30%, up to 5 times</td><td>A library that grows a rank with each size, the scribing desk and the librarian</td></tr>
+<tr><td><a href="/wiki/maps/building-island/">Building Island</a></td><td class="num">30 m</td><td>–</td><td>An empty island where building is allowed, with a box of parts</td></tr>
+<tr><td><a href="/wiki/maps/highlands/">Highlands</a></td><td class="num">24 m</td><td>–</td><td>Ranks B to Legendary: the rarest ore, stone, trees and flowers, bears to dragons, and a smelter, anvil and workbench</td></tr>
+<tr><td><a href="/wiki/maps/next/">Next</a></td><td class="num">24 m</td><td>–</td><td>Iron, mithril, platinum and silver ore, and trees; no Growth Engine</td></tr>
+</tbody></table></div>
+<p>Building Island and Highlands cannot be seen from the other islands; the way there is the portal.</p>
+<h2 id="library">Arcane Library</h2>
+<p>The library island grows by its own rules. Its Growth Engine takes only scrolls and spells, and each size gives the island a rank and a bigger library:</p>
+<div class="table-wrap"><table><thead><tr><th class="num">Times grown</th><th class="num">Radius</th><th>Rank</th></tr></thead><tbody>
+<tr><td class="num">0</td><td class="num">16.0 m</td><td>E</td></tr>
+<tr><td class="num">1</td><td class="num">20.8 m</td><td>D</td></tr>
+<tr><td class="num">2</td><td class="num">27.0 m</td><td>C</td></tr>
+<tr><td class="num">3</td><td class="num">35.2 m</td><td>B</td></tr>
+<tr><td class="num">4</td><td class="num">45.7 m</td><td>A</td></tr>
+<tr><td class="num">5</td><td class="num">59.4 m</td><td>S</td></tr>
+</tbody></table></div>
+<p>The scribing desk turns flowers into scrolls, to feed it with. From rank C the librarian stands there: press <kbd>E</kbd> by it and it gives you a spell of the island's rank or lower, one each time you ask. See <img class="pic " src="/images/items/spell-of-frost.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/spell-of-frost/">Spell of Frost</a>, <img class="pic " src="/images/items/spell-of-mending.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/spell-of-mending/">Spell of Mending</a>, <img class="pic " src="/images/items/spell-of-phoenix.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/spell-of-phoenix/">Spell of the Phoenix</a>, <img class="pic " src="/images/items/spell-of-spark.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/spell-of-spark/">Spell of Spark</a>, <img class="pic " src="/images/items/spell-of-stars.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/spell-of-stars/">Spell of the Stars</a>, <img class="pic " src="/images/items/spell-of-storm.webp" alt="" width="96" height="96" loading="lazy"><a href="/wiki/items/spell-of-storm/">Spell of Storm</a>.</p>
       </article>
     </div>
     <script src="/wiki.js" defer></script>
