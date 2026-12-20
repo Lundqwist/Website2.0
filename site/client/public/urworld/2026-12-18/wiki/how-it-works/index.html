@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the game works · Urworld (18 December 2026)</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Urworld: a moddable multiplayer 3D RPG built with Godot.">
+  <meta name="theme-color" content="#0e2147">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/raleway-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/2026-12-18/urworld.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div role="note" style="background:#c9a36b;color:#081428;padding:.6rem 1rem;text-align:center">
+    18 December 2026 (15–18 December 2026): these pages are kept as they were.
+    <a href="/" style="color:#081428;font-weight:500;text-decoration:underline">Go to the current site</a>
+  </div>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/2026-12-18/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#0e2147" stroke="#c9a36b" stroke-width="1.5"/><path d="M3.5 19.5 10 12l4.5 5 4-4 10 6.5" fill="none" stroke="#7fb069" stroke-width="1.6" stroke-linejoin="round"/><circle cx="21.5" cy="9" r="2.3" fill="#c9a36b"/></svg>Urworld</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/2026-12-18/about/">About</a>
+        <a href="/2026-12-18/wiki/" aria-current="page">Wiki</a>
+        <a href="/2026-12-18/status/">Current status</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wiki">
+      <div class="wiki-side" id="wiki-side">
+        <div class="wiki-search">
+          <label class="muted small" for="wiki-q">Search the wiki</label>
+          <input id="wiki-q" type="search" placeholder="Copper, Mining, Sprint…" autocomplete="off">
+          <ul class="search-results" id="wiki-results"></ul>
+        </div>
+        <button class="wiki-menu-toggle" type="button" aria-expanded="false" aria-controls="wiki-side">Wiki menu</button>
+        <nav aria-label="Wiki"><h2>Start</h2><ul><li><a href="/2026-12-18/wiki/">Main page</a></li><li><a href="/2026-12-18/wiki/how-it-works/" aria-current="page">How the game works</a></li><li><a href="/2026-12-18/wiki/controls/">Controls</a></li></ul><h2>Game</h2><ul><li><a href="/2026-12-18/wiki/items/">Items</a></li><li><a href="/2026-12-18/wiki/upgrades/">Enchants and modifications</a></li><li><a href="/2026-12-18/wiki/skills/">Skills</a></li><li><a href="/2026-12-18/wiki/powers/">Powers (spells)</a></li><li><a href="/2026-12-18/wiki/stats/">Stats</a></li><li><a href="/2026-12-18/wiki/resources/">Resources</a></li><li><a href="/2026-12-18/wiki/crafting/">Crafting</a></li><li><a href="/2026-12-18/wiki/storage/">Storage boxes</a></li></ul><h2>World</h2><ul><li><a href="/2026-12-18/wiki/characters/">Characters</a></li><li><a href="/2026-12-18/wiki/maps/">Maps</a></li><li><a href="/2026-12-18/wiki/islands/">Floating islands</a></li></ul><h2>Making mods</h2><ul><li><a href="/2026-12-18/wiki/modding/">Modding</a></li></ul></nav>
+      </div>
+      <article class="wiki-article">
+        <div class="breadcrumb"><a href="/2026-12-18/wiki/">Wiki</a></div>
+        <h1>How the game works</h1>
+        <p class="lead">A tour of the game as it is today: what you can do, what is on the screen and how the parts fit together.</p>
+
+        <h2>Starting out</h2>
+        <p>
+          The game starts on a <a href="/2026-12-18/wiki/maps/start/">floating island</a>. Your
+          <a href="/2026-12-18/wiki/characters/player/">character</a> already wears a padded tunic, linen
+          trousers, sturdy boots, a copper ring, a training sword and a copper pickaxe, and carries a bag of
+          other gear, tools, ammunition, ore, scrolls and apples. Open the character panel with <kbd>C</kbd> to see it all.
+          A <a href="/2026-12-18/wiki/characters/red-blob/">red blob</a> appears nearby and wanders around.
+          Less friendly company, a <a href="/2026-12-18/wiki/characters/hostile/">hostile</a> with a club, comes only
+          when you call it with <kbd>H</kbd>.
+        </p>
+
+        <h2>Moving</h2>
+        <p>
+          Walk, run with <kbd>Shift</kbd>, jump with <kbd>Space</kbd>, sneak with <kbd>Ctrl</kbd> and crawl
+          with <kbd>Z</kbd>. Sneaking and crawling make you lower, so you fit under things. Press a direction
+          twice, quickly, to roll that way; it leaves you Winded for a moment. Jump or fall towards a ledge no higher than your middle and you grab it and climb up.
+          <kbd>R</kbd> puts you back at the start, and so does falling off the island. All speeds and heights are listed on the
+          <a href="/2026-12-18/wiki/characters/player/">player character</a> page.
+        </p>
+
+        <h2>The islands</h2>
+        <p>
+          Press <kbd>E</kbd> at the Growth Engine near the start and feed it materials to make the island
+          grow. The violet ring is a portal to the next island. See
+          <a href="/2026-12-18/wiki/islands/">Floating islands</a>.
+        </p>
+
+        <h2>Items and equipment</h2>
+        <p>
+          The inventory has 64 slots. Drag items around, or right-click to put something on or take it off.
+          Worn <a href="/2026-12-18/wiki/items/">items</a> add to your <a href="/2026-12-18/wiki/stats/">stats</a>
+          and sometimes to your skills. The gathering tools (pickaxe, axe and sickle) have slots of their own.
+          Stacks merge up to their size; items cannot be split, dropped or destroyed yet.
+          <a href="/2026-12-18/wiki/storage/">Storage boxes</a> give you more room. Scrolls, plates, linings and
+          coatings are dragged onto other items to make them better: see
+          <a href="/2026-12-18/wiki/upgrades/">Enchants and modifications</a>.
+        </p>
+
+        <h2>Gathering and skills</h2>
+        <p>
+          Up the ramp, the blue platform holds ore veins, trees and flower patches. Wear the right tool, walk
+          up to one and press <kbd>E</kbd> to hit it. Each hit takes the tool's damage from the node's
+          health; every 20 health knocks an item loose, and the last hit gives one more. When a node is used
+          up, its <a href="/2026-12-18/wiki/skills/">skill</a> (Mining, Woodcutting or Herbalism) earns experience, and
+          the node grows back after a minute. Harder nodes take more hits but give more items and experience.
+          See <a href="/2026-12-18/wiki/resources/">Resources</a> for every node.
+        </p>
+        <p>
+          Experience raises a skill's level, up to 100, and levels give it a rank, from H at level 20 to
+          Legendary at 99. Work of a higher rank than your skill pays double, and work far below it
+          pays nothing.
+        </p>
+
+        <h2>Crafting</h2>
+        <p>
+          Set down the smelter and the anvil you carry (right-click them in the inventory) and press
+          <kbd>E</kbd> to use them. The smelter turns ore into ingots and the anvil turns ingots into blades,
+          each through a short minigame with <kbd>Space</kbd>. See <a href="/2026-12-18/wiki/crafting/">Crafting</a>.
+        </p>
+
+        <h2>Powers</h2>
+        <p>
+          <a href="/2026-12-18/wiki/powers/">Powers</a> are used from the action bar at the bottom with
+          <kbd>1</kbd>–<kbd>9</kbd>. You start with Sprint and High Jump on the bar and Recall in the powers
+          list (<kbd>P</kbd>). The others unlock as your skills reach new ranks: at rank H a gathering skill
+          gives a Find power that shows its nodes on the minimap, and at G, F and E stronger and stronger
+          harvesting powers. Smelting, smithing and rolling have powers of their own. Running effects are listed beside the minimap with their time left.
+        </p>
+
+        <h2>Fighting</h2>
+        <p>
+          Combat is in its first test. Hold the club (<kbd>F1</kbd>), the revolver (<kbd>F2</kbd>) or the bow
+          (<kbd>F4</kbd>) and left-click to strike or shoot at the crosshair. Fire and light ammunition,
+          daggers, shuriken, throwing knives and grenades are used from the action bar. Hostiles notice you within 10 m, run up and swing back, though most of their strikes miss
+          for now. You and they have 100 hit points; at 0 a hostile disappears and you start over at the
+          beginning. The weapons on the character panel and your stats do not take part yet.
+        </p>
+
+        <h2>Saving</h2>
+        <p>
+          <kbd>Ctrl</kbd>+<kbd>S</kbd> saves and <kbd>Ctrl</kbd>+<kbd>L</kbd> loads; closing the game saves
+          too. The save holds where you stand, your inventory with its enchants and modifications, your
+          skills, the stations you have set down, how big the island is, the resource nodes and the creatures. Storage boxes are not in it yet. Your screen layout and mod choices are kept on their own.
+        </p>
+
+        <h2>On the screen</h2>
+        <ul>
+          <li><strong>Top left:</strong> your movement state, speed and held item, and a short key list.</li>
+          <li><strong>Top right:</strong> the round minimap. It shows what is around you at your own height: solid shapes block you, outlines are above you (with room to crawl under), faded shapes are below. Resource nodes only show while a Find power runs.</li>
+          <li><strong>Bottom:</strong> the action bar.</li>
+          <li><strong>Esc menu:</strong> Return to game, Edit (drag the parts of the screen where you want them), Mods, Settings (picture, sound and keys), Login (sign in to the Urworld account server, a first step towards playing online), About, Spawn enemy, Reload (start over and read changed packs and mods again) and Exit game. The game does not pause while the menu is up.</li>
+        </ul>
+
+        <h2>Mods</h2>
+        <p>
+          Everything in the game is data, and the base game is itself a mod. Your own mods go in the
+          <code>mods</code> folder and can add content and run Lua scripts that change stats and skills, react
+          to events and show their own windows. The Mods menu switches them on and off. See
+          <a href="/2026-12-18/wiki/modding/">Modding</a>.
+        </p>
+
+        <h2>Not in the game yet</h2>
+        <p class="note planned">
+          Quests, dungeons, multiplayer over the network, the full combat system and a larger world
+          beyond the two islands. The
+          <a href="/2026-12-18/status/">Current status</a> page shows the plan.
+        </p>
+
+      </article>
+    </div>
+    <script src="/2026-12-18/wiki.js" defer></script>
+  </main>
+  <footer class="site-footer">
+    <a href="mailto:bjarne@lundqwist.se"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>bjarne@lundqwist.se</a>
+    <a class="home-link" href="https://lundqwist.se/">Lundqwist.se</a>
+  </footer>
+</body>
+</html>
