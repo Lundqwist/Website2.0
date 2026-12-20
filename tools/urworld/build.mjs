@@ -1489,6 +1489,7 @@ const OBSTACLE_NOTES = {
   block_far: 'Big block',
   stone_a: 'Standing stone',
   stone_b: 'Standing stone',
+  climbing_wall: 'Climbing wall',
 }
 
 const LIBRARY_PARTS = { back: 'Library wall', side: 'Library wall', front: 'Library wall', shelf: 'Bookshelf', books: 'Books' }
