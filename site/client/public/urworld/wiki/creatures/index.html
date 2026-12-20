@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animals · Urworld</title>
+  <meta name="description" content="Urworld: a moddable multiplayer 3D RPG built with Godot.">
+  <meta name="theme-color" content="#0e2147">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/raleway-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/urworld.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#0e2147" stroke="#c9a36b" stroke-width="1.5"/><path d="M3.5 19.5 10 12l4.5 5 4-4 10 6.5" fill="none" stroke="#7fb069" stroke-width="1.6" stroke-linejoin="round"/><circle cx="21.5" cy="9" r="2.3" fill="#c9a36b"/></svg>Urworld</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/about/">About</a>
+        <a href="/wiki/" aria-current="page">Wiki</a>
+        <a href="/status/">Current status</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wiki">
+      <div class="wiki-side" id="wiki-side">
+        <div class="wiki-search">
+          <label class="muted small" for="wiki-q">Search the wiki</label>
+          <input id="wiki-q" type="search" placeholder="Copper, Mining, Sprint…" autocomplete="off">
+          <ul class="search-results" id="wiki-results"></ul>
+        </div>
+        <button class="wiki-menu-toggle" type="button" aria-expanded="false" aria-controls="wiki-side">Wiki menu</button>
+        <nav aria-label="Wiki"><h2>Start</h2><ul><li><a href="/wiki/">Main page</a></li><li><a href="/wiki/how-it-works/">How the game works</a></li><li><a href="/wiki/controls/">Controls</a></li></ul><h2>Game</h2><ul><li><a href="/wiki/items/">Items</a></li><li><a href="/wiki/upgrades/">Enchants and modifications</a></li><li><a href="/wiki/skills/">Skills</a></li><li><a href="/wiki/powers/">Powers (spells)</a></li><li><a href="/wiki/stats/">Stats</a></li><li><a href="/wiki/resources/">Resources</a></li><li><a href="/wiki/crafting/">Crafting</a></li><li><a href="/wiki/storage/">Storage boxes</a></li></ul><h2>Building</h2><ul><li><a href="/wiki/building/">Building</a></li><li><a href="/wiki/furniture/">Furniture</a></li></ul><h2>World</h2><ul><li><a href="/wiki/characters/">Characters</a></li><li><a href="/wiki/creatures/" aria-current="page">Animals</a></li><li><a href="/wiki/maps/">Maps</a></li><li><a href="/wiki/islands/">Floating islands</a></li></ul><h2>Making mods</h2><ul><li><a href="/wiki/modding/">Modding</a></li></ul></nav>
+      </div>
+      <article class="wiki-article">
+        <div class="breadcrumb"><a href="/wiki/">Wiki</a></div>
+        <h1>Animals</h1>
+<p class="lead">8 kinds of animal live on the islands, one rank each from E to Legendary. They are hunted with the weapons you fight with, and their bodies are skinned and butchered for hides, meat and more.</p>
+<div class="table-wrap"><table><thead><tr><th>Animal</th><th>Rank</th><th class="num">Hit points</th><th class="num">Damage</th><th>Behaviour</th><th>Lives on</th><th class="num">Experience</th></tr></thead><tbody>
+<tr><td><span class="icon round" style="background:#b8a088" aria-hidden="true"></span><a href="/wiki/creatures/hare/">Hare</a></td><td>E</td><td class="num">40</td><td class="num">–</td><td>Harmless</td><td><a href="/wiki/maps/start/">Start</a></td><td class="num">5</td></tr>
+<tr><td><span class="icon round" style="background:#6e4f3c" aria-hidden="true"></span><a href="/wiki/creatures/boar/">Boar</a></td><td>D</td><td class="num">60</td><td class="num">5</td><td>Fights back when hurt</td><td><a href="/wiki/maps/start/">Start</a></td><td class="num">10</td></tr>
+<tr><td><span class="icon round" style="background:#8b8d93" aria-hidden="true"></span><a href="/wiki/creatures/wolf/">Wolf</a></td><td>C</td><td class="num">100</td><td class="num">8</td><td>Attacks on sight</td><td><a href="/wiki/maps/start/">Start</a></td><td class="num">12</td></tr>
+<tr><td><span class="icon round" style="background:#5a3a28" aria-hidden="true"></span><a href="/wiki/creatures/bear/">Bear</a></td><td>B</td><td class="num">160</td><td class="num">11</td><td>Attacks on sight</td><td><a href="/wiki/maps/highlands/">Highlands</a></td><td class="num">18</td></tr>
+<tr><td><span class="icon round" style="background:#4f6b35" aria-hidden="true"></span><a href="/wiki/creatures/basilisk/">Basilisk</a></td><td>A</td><td class="num">240</td><td class="num">14</td><td>Attacks on sight</td><td><a href="/wiki/maps/highlands/">Highlands</a></td><td class="num">28</td></tr>
+<tr><td><span class="icon round" style="background:#6b4a33" aria-hidden="true"></span><a href="/wiki/creatures/mammoth/">Mammoth</a></td><td>S</td><td class="num">360</td><td class="num">18</td><td>Fights back when hurt</td><td><a href="/wiki/maps/highlands/">Highlands</a></td><td class="num">42</td></tr>
+<tr><td><span class="icon round" style="background:#3f6470" aria-hidden="true"></span><a href="/wiki/creatures/wyvern/">Wyvern</a></td><td>SS</td><td class="num">480</td><td class="num">22</td><td>Attacks on sight</td><td><a href="/wiki/maps/highlands/">Highlands</a></td><td class="num">63</td></tr>
+<tr><td><span class="icon round" style="background:#8a2320" aria-hidden="true"></span><a href="/wiki/creatures/dragon/">Dragon</a></td><td>Legendary</td><td class="num">700</td><td class="num">28</td><td>Attacks on sight</td><td><a href="/wiki/maps/highlands/">Highlands</a></td><td class="num">95</td></tr>
+</tbody></table></div>
+<h2>Hunting</h2>
+<p>Animals are hit by the club, shots and thrown items like any enemy. A calm animal only notices you once it is hurt. One that is far from its spot (its leash) gives up and walks home. Those that graze wander about and stop now and then to eat. A dead animal is back at its spot after its respawn time.</p>
+<p>A kill gives no items by itself, but it does give the animal's experience to <a href="/wiki/skills/melee/">Melee</a> or <a href="/wiki/skills/ranged/">Ranged</a>, by what hit it last.</p>
+<h2>Skinning and butchering</h2>
+<p>The body stays where it fell for 5 minutes. Press <kbd>E</kbd> at it to take the next part: first skin it with a skinning knife worn in its slot (pelt, hide or scale), then butcher it with a cleaver (meat, and a chance of a bone, tooth, claw, tusk or fang). Each step trains <a href="/wiki/skills/skinning/">Skinning</a> or <a href="/wiki/skills/butchering/">Butchering</a> and gives the animal's experience. You need room in the bags for the most it can give. After the last step the body is gone.</p>
+<p>Hides, pelts and scales are tanned into leather at the workbench, then cut into sword grips or sewn into leather caps and bracers; see <a href="/wiki/crafting/">Crafting</a>.</p>
+      </article>
+    </div>
+    <script src="/wiki.js" defer></script>
+  </main>
+  <footer class="site-footer">
+    <a href="mailto:bjarne@lundqwist.se"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>bjarne@lundqwist.se</a>
+    <a class="home-link" href="https://lundqwist.se/">Lundqwist.se</a>
+  </footer>
+</body>
+</html>
