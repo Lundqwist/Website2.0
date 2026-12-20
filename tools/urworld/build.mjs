@@ -72,6 +72,14 @@ const signed = (n) => (n >= 0 ? `+${n}` : `${n}`)
 const icon = (color, extra = '') =>
   `<span class="icon ${extra}" style="background:${esc(color ?? '#555')}" aria-hidden="true"></span>`
 
+// An item's rendered picture (made by icons.py), or its colour where there is none
+const picture = (item, extra = '') => {
+  const file = `images/items/${slug(item.id)}.webp`
+  return fs.existsSync(path.join(OUT, file))
+    ? `<img class="pic ${extra}" src="${BASE}/${file}" alt="" width="96" height="96"${extra ? '' : ' loading="lazy"'}>`
+    : icon(item.icon_color, extra)
+}
+
 function table(headers, rows, numeric = []) {
   const th = headers.map((h, i) => `<th${numeric.includes(i) ? ' class="num"' : ''}>${h}</th>`).join('')
   const body = rows
@@ -105,6 +113,7 @@ const itemMods = load('item_mods')
 const stations = load('stations')
 const recipes = load('recipes')
 const statusEffects = load('status_effects')
+const creatures = load('creatures')
 const areas = fs
   .readdirSync(path.join(PACK, 'areas'))
   .filter((f) => f.endsWith('.json') && !f.startsWith('example_'))
@@ -132,13 +141,13 @@ const link = (kind, id) => {
 }
 const itemLink = (id) => {
   const o = byId.get(id)
-  return o ? `${icon(o.icon_color)}<a href="${url.item(id)}">${esc(nameOf(o))}</a>` : esc(id)
+  return o ? `${picture(o)}<a href="${url.item(id)}">${esc(nameOf(o))}</a>` : esc(id)
 }
 
 // Equipment slots in the order the character panel uses
 const SLOT_ORDER = [
   'head', 'necklace', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'belt', 'legs', 'boots', 'ring', 'earring',
-  'trinket', 'melee_weapon', 'ranged_weapon', 'thrown_weapon', 'pickaxe', 'axe', 'sickle',
+  'trinket', 'melee_weapon', 'ranged_weapon', 'thrown_weapon', 'pickaxe', 'axe', 'sickle', 'skinning_knife', 'cleaver',
 ]
 const slotOf = (item) => item.components?.equippable?.slot
 const slotName = (slot) => titleCase(slot)
@@ -153,9 +162,13 @@ const recipesForSkill = (skillId) => recipes.filter((r) => r.skill === skillId).
 const gatheringSkills = skills.filter((s) => nodesForSkill(s.id).length)
 const toolsForSkill = (skillId) =>
   items.filter((i) => toolOf(i)?.skill === skillId).sort((a, b) => toolOf(a).damage - toolOf(b).damage)
+// What creatures give when skinned or butchered: [creature, harvest step, yield]
+const harvestYields = creatures.flatMap((c) => (c.harvests ?? []).flatMap((h) => h.yields.map((y) => [c, h, y])))
+const creatureHarvests = (skillId) => creatures.filter((c) => c.harvests?.some((h) => h.skill === skillId))
 const toolWord = (skillId) => {
   const n = nodes.find((x) => x.skill === skillId)
-  return n ? t(n.tool_key, 'tool') : 'tool'
+  const h = creatures.flatMap((c) => c.harvests ?? []).find((x) => x.skill === skillId)
+  return t((n ?? h)?.tool_key, 'tool')
 }
 
 // Items a node gives when used up, worked out the same way as the game
@@ -164,7 +177,7 @@ const nodeYield = (n) => Math.floor(n.health / (n.health_per_item ?? 20)) + (n.b
 const hits = (n, damage) => Math.ceil(n.health / damage)
 // The multiplier of the Hearty Harvesting power for a skill (1 if there is none)
 const hearty = (skillId) =>
-  powers.find((p) => p.effect?.type === 'harvest' && p.effect.skill === skillId)?.effect.multiplier ?? 1
+  powers.find((p) => short(p.id).startsWith('hearty_') && p.effect?.type === 'harvest' && p.effect.skill === skillId)?.effect.multiplier ?? 1
 const heartyHits = (n, damage) => hits(n, Math.round(damage * hearty(n.skill)))
 
 // ── Skill progression: the same sums as skill_progression.gd ────────────────
@@ -212,6 +225,11 @@ const inputsText = (r) => r.inputs.map((i) => `${i.count} × ${itemLink(i.item)}
 const modifierText = (list) =>
   list.map((m) => (m.operation === 'add' ? `${signed(m.value)} ${link('stat', m.stat)}` : `×${m.value} ${link('stat', m.stat)}`)).join(', ')
 
+const buildableOf = (item) => item.components?.buildable
+const furnishingOf = (item) => item.components?.furnishing
+const isSpell = (item) => item.tags?.includes('basegame:spell')
+const yieldsOf = (itemId) => harvestYields.filter(([, , y]) => y.item === itemId)
+
 function itemKind(item) {
   if (toolOf(item)) return 'Tool'
   if (ammoOf(item)) return ammoOf(item).weapon === 'thrown' ? 'Thrown weapon' : 'Ammunition'
@@ -220,9 +238,30 @@ function itemKind(item) {
   const slot = slotOf(item)
   if (slot?.endsWith('_weapon')) return 'Weapon'
   if (slot) return ['necklace', 'ring', 'earring', 'trinket'].includes(slot) ? 'Jewellery' : 'Armour'
+  if (buildableOf(item)) return 'Building part'
+  if (furnishingOf(item)) return 'Furniture'
+  if (isSpell(item)) return 'Spell'
   if (nodesDropping(item.id).length) return 'Gathered material'
+  if (yieldsOf(item.id).length) return 'Animal part'
   if (recipesMaking(item.id).length) return 'Crafted material'
   return 'Other'
+}
+
+// Islands with a box of every item to try out (the showcase chests)
+const showcases = areas.filter((a) => new Set((a.containers ?? []).flatMap((c) => (c.items ?? []).map((x) => x.item))).size >= items.length * 0.9)
+
+// The building part an item places, and what kind of part it is
+const partOf = (item) => {
+  const id = buildableOf(item)?.part
+  return id && readJson(path.join(PACK, 'data', 'building_parts', `${short(id)}.json`))
+}
+const PART_WORDS = { foundation: 'foundation', floor: 'floor', wall: 'wall', stairs: 'stairs', roof: 'roof', ground: 'ground tile or road' }
+const partWord = (item) => {
+  const p = partOf(item)
+  if (!p) return 'part'
+  if (p.door) return 'door'
+  if (/window/.test(short(p.id))) return 'window'
+  return PART_WORDS[p.slot] ?? p.slot
 }
 
 function bonusText(item) {
@@ -239,6 +278,21 @@ function sources(item) {
   if (inv) list.push(`In the starting inventory${inv.count > 1 ? ` (${inv.count})` : ''}`)
   for (const n of nodesDropping(item.id)) list.push(`Gathered from ${link('node', n.id)}`)
   for (const r of recipesMaking(item.id)) list.push(`Made at the <a href="${BASE}/wiki/crafting/">${esc(nameOf(stationById.get(r.station)).toLowerCase())}</a> from ${inputsText(r)}`)
+  for (const [c, h, y] of yieldsOf(item.id)) {
+    const n = y.min === y.max ? y.min : `${y.min}–${y.max}`
+    list.push(`${h.skill.endsWith(':skinning') ? 'Skinned' : 'Butchered'} from a dead ${esc(nameOf(c).toLowerCase())} with a ${esc(t(h.tool_key, 'tool'))}: ${n}${y.chance < 1 ? `, ${Math.round(y.chance * 100)}% of the time` : ''} (${link('skill', h.skill)})`)
+  }
+  for (const s of stations.filter((x) => x.hand_out && item.tags?.includes(x.hand_out.tag))) {
+    const where = areas.filter((a) => a.stations?.some((x) => x.station === s.id))
+    list.push(`Given by the ${esc(nameOf(s).toLowerCase())}${where.length ? ` on ${where.map((a) => esc(nameOf(a))).join(', ')}` : ''}, one at a time, when the island's rank is ${esc(rankName(item.rank))} or higher`)
+  }
+  // Islands whose boxes hold one of everything (the showcase chests) are named on the items page instead
+  for (const a of areas.filter((x) => !showcases.includes(x))) {
+    for (const c of a.containers ?? []) {
+      const e = (c.items ?? []).find((x) => x.item === item.id)
+      if (e) list.push(`In a box on ${esc(nameOf(a))}${e.count > 1 ? ` (${e.count})` : ''}`)
+    }
+  }
   return list
 }
 
@@ -595,12 +649,13 @@ function ammoEffect(i) {
 }
 
 {
-  const kinds = ['Armour', 'Jewellery', 'Weapon', 'Thrown weapon', 'Ammunition', 'Tool', 'Enchant or modification', 'Gathered material', 'Crafted material', 'Crafting station', 'Other']
+  const kinds = ['Armour', 'Jewellery', 'Weapon', 'Thrown weapon', 'Ammunition', 'Tool', 'Enchant or modification', 'Spell', 'Gathered material', 'Animal part', 'Crafted material', 'Building part', 'Furniture', 'Crafting station', 'Other']
   const byName = (a, b) => nameOf(a).localeCompare(nameOf(b))
   const groups = kinds.map((k) => [k, items.filter((i) => itemKind(i) === k)]).filter(([, l]) => l.length)
   const sortBySlot = (a, b) =>
     SLOT_ORDER.indexOf(slotOf(a)) - SLOT_ORDER.indexOf(slotOf(b)) || nameOf(a).localeCompare(nameOf(b))
-  let body = `<p class="lead">Every item in the base game: ${plural(items.length, 'item', 'items')}. Equipment is worn in a slot on the character panel (<kbd>C</kbd>); everything else sits in the inventory (<kbd>I</kbd>).</p>
+  let body = `<p class="lead">Every item in the base game: ${plural(items.length, 'item', 'items')}. Equipment is worn in a slot on the character panel (<kbd>C</kbd>); everything else sits in the inventory (<kbd>I</kbd>).</p>${showcases.length ? `
+<p>To try them out, the showcase chests on ${showcases.map((a) => esc(nameOf(a))).join(' and ')} hold one of every item.</p>` : ''}
 <ul class="chips">${groups.map(([k]) => `<li><a href="#${k.toLowerCase().replace(/ /g, '-')}">${k}</a></li>`).join('')}</ul>`
   for (const [kind, list] of groups) {
     list.sort(['Armour', 'Jewellery', 'Weapon', 'Tool'].includes(kind) ? sortBySlot : byName)
@@ -613,6 +668,14 @@ function ammoEffect(i) {
       body += table(['Item', 'Gathered from', 'Stack'], list.map((i) => [
         itemLink(i.id), nodesDropping(i.id).map((n) => link('node', n.id)).join(', '), i.max_stack,
       ]), [2])
+    } else if (kind === 'Animal part') {
+      body += table(['Item', 'From', 'Rank', 'Stack'], list.map((i) => [
+        itemLink(i.id), [...new Set(yieldsOf(i.id).map(([c]) => esc(nameOf(c))))].join(', '), esc(rankName(i.rank)), i.max_stack,
+      ]), [3])
+    } else if (kind === 'Building part') {
+      body += table(['Item', 'Part', 'Rank', 'Stack'], list.map((i) => [itemLink(i.id), titleCase(partWord(i)), esc(rankName(i.rank)), i.max_stack]), [3])
+    } else if (kind === 'Spell') {
+      body += table(['Item', 'Rank'], list.map((i) => [itemLink(i.id), esc(rankName(i.rank))]))
     } else if (kind === 'Crafted material') {
       body += table(['Item', 'Made from', 'Stack'], list.map((i) => [
         itemLink(i.id), recipesMaking(i.id).map(inputsText).join(' or '), i.max_stack,
@@ -626,7 +689,7 @@ function ammoEffect(i) {
       body += table(['Item', 'Kind', 'Adds'], list.map((i) => [
         itemLink(i.id), upgradeOf(i).kind === 'enchant' ? 'Enchant' : 'Modification', modifierText(upgradeOf(i).def.modifiers),
       ])) + `<p>How they work: <a href="${BASE}/wiki/upgrades/">Enchants and modifications</a>.</p>`
-    } else if (kind === 'Other' || kind === 'Crafting station') {
+    } else if (kind === 'Other' || kind === 'Crafting station' || kind === 'Furniture') {
       body += table(['Item', 'Stack'], list.map((i) => [itemLink(i.id), i.max_stack]), [1])
     } else {
       body += table(['Item', 'Slot', 'Bonuses', 'Material', 'Weight'], list.map((i) => [
@@ -635,15 +698,17 @@ function ammoEffect(i) {
     }
     if (kind === 'Weapon') body += WEAPON_NOTE
   }
-  body += `<h2>Equipment slots</h2><p>The character has these slots: ${SLOT_ORDER.map((s) => slotName(s).toLowerCase()).join(', ')}. There are two ring, two earring and two trinket slots. Pickaxe, axe and sickle have slots of their own, so gathering tools never take the place of a weapon.</p>`
+  body += `<h2>Equipment slots</h2><p>The character has these slots: ${SLOT_ORDER.map((s) => slotName(s).toLowerCase()).join(', ')}. There are two ring, two earring and two trinket slots. Pickaxe, axe, sickle, skinning knife and cleaver have slots of their own, so tools never take the place of a weapon.</p>`
   wikiPage({ at: '/wiki/items/', title: 'Items', category: 'Category', body })
 
   for (const i of items) {
     const kind = itemKind(i)
     const tool = toolOf(i)
     const slot = slotOf(i)
-    const box = infobox(esc(nameOf(i)), icon(i.icon_color, 'big'), [
+    const box = infobox(esc(nameOf(i)), picture(i, 'big'), [
       ['Type', kind],
+      ['Rank', esc(rankName(i.rank))],
+      buildableOf(i) && ['Part', titleCase(partWord(i))],
       slot && ['Slot', slotName(slot)],
       tool && ['Skill', link('skill', tool.skill)],
       tool && ['Damage per hit', tool.damage],
@@ -660,7 +725,13 @@ function ammoEffect(i) {
     ])
     let body = box
     const name = esc(nameOf(i))
-    if (tool) {
+    if (tool && creatureHarvests(tool.skill).length) {
+      const verb = tool.skill.endsWith(':skinning') ? 'skin' : 'butcher'
+      body += `<p><strong>${name}</strong> is a ${esc(toolWord(tool.skill))} for ${link('skill', tool.skill)}. Wear it in the ${esc(slotName(slot).toLowerCase())} slot and press <kbd>E</kbd> at a dead animal to ${verb} it.</p>`
+      body += `<h2>What it gives</h2>${table(['Animal', 'Gives'], creatureHarvests(tool.skill).sort((a, b) => a.xp - b.xp).map((c) => [
+        esc(nameOf(c)), c.harvests.find((h) => h.skill === tool.skill).yields.map((y) => `${y.min === y.max ? y.min : `${y.min}–${y.max}`} × ${itemLink(y.item)}${y.chance < 1 ? ` (${Math.round(y.chance * 100)}%)` : ''}`).join(', '),
+      ]))}`
+    } else if (tool) {
       body += `<p><strong>${name}</strong> is a ${esc(toolWord(tool.skill))} for ${link('skill', tool.skill)}. Wear it in the ${esc(slotName(slot).toLowerCase())} slot and press <kbd>E</kbd> by a node to hit it for ${tool.damage} damage.</p>`
       const list = nodesForSkill(tool.skill)
       if (list.length) {
@@ -697,6 +768,14 @@ function ammoEffect(i) {
       body += `<p><strong>${name}</strong> is gathered with ${nodesDropping(i.id).map((n) => `${link('skill', n.skill)} from ${link('node', n.id)}`).join(' and ')}. Up to ${i.max_stack} stack in one slot.</p>`
     } else if (kind === 'Crafted material') {
       body += `<p><strong>${name}</strong> is made by crafting. Up to ${i.max_stack} stack in one slot.${recipesUsing(i.id).length ? '' : ' Nothing is made from it yet.'}</p>`
+    } else if (kind === 'Building part') {
+      body += `<p><strong>${name}</strong> is a ${esc(partWord(i))} for building. Building is allowed only where an island allows it, at first only on the building island: press <kbd>B</kbd> for the building menu, pick the part and left-click to place it. Up to ${i.max_stack} stack in one slot, and any number fit in the building inventory.</p>`
+    } else if (kind === 'Furniture') {
+      body += `<p><strong>${name}</strong> is furniture. Press <kbd>B</kbd> for the menu, pick it, turn it with <kbd>Q</kbd> and left-click to set it down; <kbd>X</kbd> takes it back. Up to ${i.max_stack} stack in one slot.</p>`
+    } else if (kind === 'Spell') {
+      body += `<p><strong>${name}</strong> is a rank ${esc(rankName(i.rank))} spell. Spells have no use of their own in the game yet.</p>`
+    } else if (kind === 'Animal part') {
+      body += `<p><strong>${name}</strong> comes from hunting. Up to ${i.max_stack} stack in one slot.${recipesUsing(i.id).length ? '' : ' Nothing is made from it yet.'}</p>`
     } else {
       body += `<p><strong>${name}</strong> stacks up to ${i.max_stack}. It has no use of its own in the game yet.</p>`
     }
