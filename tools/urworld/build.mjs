@@ -66,6 +66,7 @@ const short = (id) => id.split(':')[1]
 const slug = (id) => short(id).replace(/_/g, '-')
 const titleCase = (s) => s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
 const nameOf = (obj) => t(obj.name_key, titleCase(short(obj.id)))
+const article = (word) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${esc(word)}`
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`)
 
@@ -336,7 +337,8 @@ function systemStatuses() {
     .map((f) => {
       const md = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r/g, '')
       const title = (md.match(/^# (.+)$/m)?.[1] ?? f).trim()
-      const para = md.match(/^Status: ([\s\S]*?)(?:\n\n|$(?![\s\S]))/m)?.[1]?.replace(/\n/g, ' ').trim() ?? ''
+      const para = (md.match(/^Status: ([\s\S]*?)(?:\n\n|$(?![\s\S]))/m)?.[1] ?? md.match(/^# .+\n\n([^#\n][\s\S]*?)(?:\n\n|$(?![\s\S]))/)?.[1] ?? '')
+        .replace(/\n/g, ' ').replace(/\*\*/g, '').trim()
       const level = /^not implemented/i.test(para) ? 'planned' : /stub/i.test(para) || PARTLY.includes(f) ? 'partial' : 'built'
       // Two sentences are enough for the table, not counting a bare "first version."
       const note = para.replace(/^first version\. (?=\S)/i, '').split(/(?<=\.) (?=[A-Z`])/).slice(0, 2).join(' ')
@@ -812,6 +814,9 @@ const trainedOn = (s) => {
   if (nodesForSkill(s.id).length) return nodesForSkill(s.id).map((n) => link('node', n.id)).join(', ')
   if (recipesForSkill(s.id).length) return `Making ${recipesForSkill(s.id).map((r) => link('item', r.output.item)).join(', ')}`
   if (movement.roll_skill === s.id) return 'Rolling'
+  const hunted = creatureHarvests(s.id)
+  if (hunted.length) return `${s.id.endsWith(':skinning') ? 'Skinning' : 'Butchering'} dead <a href="${BASE}/wiki/creatures/">animals</a>`
+  if (Object.values(player.kill_skills ?? {}).includes(s.id)) return `Killing <a href="${BASE}/wiki/creatures/">animals</a> with ${s.id === player.kill_skills.melee ? 'melee' : 'shots and thrown items'}`
   return '–'
 }
 {
@@ -821,7 +826,7 @@ const trainedOn = (s) => {
   const sorted = skills.slice().sort((a, b) => a.category.localeCompare(b.category) || nameOf(a).localeCompare(nameOf(b)))
   const body = `<p class="lead">Skills are trained by doing. Using one earns experience, experience gives levels from 0 to ${progression.max_level}, and levels give ranks from ${rankName(ranks[0].id)} up to ${rankName(ranks.at(-1).id)}.</p>
 ${table(['Skill', 'Category', 'Trained on'], sorted.map((s) => [link('skill', s.id), esc(skillCategory(s)), trainedOn(s)]))}
-<p>Every skill belongs to one of five categories: Arcane, Warfare, Crafting, Adventure or Divinity. The first skills are all Adventure and Crafting.</p>
+<p>Every skill belongs to one of five categories: Arcane, Warfare, Crafting, Adventure or Divinity. So far there are skills in ${[...new Set(skills.map(skillCategory))].join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
 <h2 id="ranks">Levels and ranks</h2>
 <p>Each level costs at least as much experience as the one before. Below level ${ranks[0].level} a skill has no rank yet.</p>
 ${table(['Rank', 'From level', 'Experience in all'], ranks.map((r) => [esc(rankName(r.id)), r.level, number(xpTotals[r.level])]), [1, 2])}
@@ -838,7 +843,7 @@ ${table(['What you train on is', 'You get'], [
 <h2>Powers by rank</h2>
 ${table(['Skill', 'Rank', 'Level', 'Power'], powers.filter((p) => p.unlock).sort((a, b) => a.unlock.skill.localeCompare(b.unlock.skill) || unlockLevel(a) - unlockLevel(b)).map((p) => [link('skill', p.unlock.skill), p.unlock.rank ? esc(rankName(p.unlock.rank)) : '–', unlockLevel(p), link('power', p.id)]), [2])}
 <p class="note">Experience goes into the save file (<kbd>Ctrl</kbd>+<kbd>S</kbd>, and when the game closes) and comes back with <kbd>Ctrl</kbd>+<kbd>L</kbd>.</p>
-<p class="note planned">Powers for the higher ranks, experience from fighting, and skills in Arcane, Warfare and Divinity are planned.</p>`
+<p class="note planned">Skills in Arcane and Divinity, and bonuses for each level, are planned.</p>`
   wikiPage({ at: '/wiki/skills/', title: 'Skills', category: 'Category', body })
 
   for (const s of skills) {
@@ -968,7 +973,7 @@ ${table(['Type', 'What it does'], [
 ${table(['Stat', 'Base value', 'Items that add to it'], stats.map((s) => [link('stat', s.id), s.base, givers(s.id).length]), [1, 2])}
 <h2>How a stat is worked out</h2>
 <p>Value = (base + bonuses from worn items, their enchants and modifications, and mods) × multipliers from items and mods, kept within the stat's lowest and highest value. Additions always come before multipliers.</p>
-<p class="note planned">The first combat test does not use stats yet, the resistances included: everyone has 100 hit points and the club always hits for the same damage. Mods can already read and change every stat (see <a href="${BASE}/wiki/modding/">Modding</a>).</p>`
+<p class="note planned">The first combat test does not use stats yet, the resistances included: the player and enemies have 100 hit points, animals their own, and each weapon you hold always hits for the same damage. Mods can already read and change every stat (see <a href="${BASE}/wiki/modding/">Modding</a>).</p>`
   wikiPage({ at: '/wiki/stats/', title: 'Stats', category: 'Category', body })
 
   for (const s of stats) {
@@ -1051,21 +1056,30 @@ ${table(['Stat', 'Base value', 'Items that add to it'], stats.map((s) => [link('
     heat: 'Keep the heat inside the moving zone for 8 seconds, with <kbd>Space</kbd>.',
     strike: 'Strike five times with <kbd>Space</kbd>, each time when the marker is in the middle.',
   }
-  // The smelter first: the anvil uses what it makes
-  const crafting = ['heat', 'strike'].flatMap((g) => stations.filter((s) => s.minigame === g))
-  let body = `<p class="lead">Smelt ore into ingots and forge the ingots into blades, with a small test of skill each time.</p>
+  // In the order things are made: smelter, anvil, workbench, then the scribing desk
+  const ORDER = ['smelter', 'anvil', 'workbench', 'scribing_desk']
+  const crafting = stations
+    .filter((s) => s.minigame && recipes.some((r) => r.station === s.id))
+    .sort((a, b) => (ORDER.indexOf(short(a.id)) + 1 || 99) - (ORDER.indexOf(short(b.id)) + 1 || 99))
+  const standsOn = (s) => areas.filter((a) => a.stations?.some((x) => x.station === s.id))
+  const carried = crafting.filter((s) => player.inventory.some((e) => stationOf(byId.get(e.item))?.id === s.id))
+  const fixed = crafting.filter((s) => standsOn(s).length)
+  let body = `<p class="lead">Smelt ore into ingots, forge blades and heads at the anvil, saw wood, tan and sew leather and put tools and weapons together at the workbench, and turn flowers into scrolls at the scribing desk, with a small test of skill each time.</p>
 <h2>How it works</h2>
 <ul>
-<li>The character carries a smelter and an anvil from the start. Right-click one in the inventory to set it down, and press <kbd>E</kbd> next to it to open it. "Pick up" in its window takes it back.</li>
+${carried.length ? `<li>The character carries ${carried.map((s) => article(nameOf(s).toLowerCase())).join(' and ')} from the start. Right-click one in the inventory to set it down, and press <kbd>E</kbd> next to it to open it. "Pick up" in its window takes it back.</li>` : ''}
+${fixed.map((s) => `<li>${article(nameOf(s).toLowerCase()).replace(/^a/, 'A')} stands on ${standsOn(s).map((a) => `<a href="${url.map(a.id)}">${esc(nameOf(a))}</a>`).join(' and ')}. Press <kbd>E</kbd> next to it to open it.</li>`).join('\n')}
 <li>Pick a recipe and play its minigame. While it runs the character stands still and takes no damage.</li>
 <li>A score under half fails and uses up the materials. Giving up or closing the window costs nothing.</li>
 <li>A success earns experience in the recipe's skill, more or less depending on <a href="${BASE}/wiki/skills/#ranks">rank</a>.</li>
 </ul>`
   for (const s of crafting) {
     const list = recipes.filter((r) => r.station === s.id).sort((a, b) => a.xp - b.xp)
-    body += `<h2>${esc(nameOf(s))}</h2><p>${game[s.minigame]} Trains ${link('skill', list[0].skill)}.</p>${table(['Makes', 'From', 'Rank', 'Experience'], list.map((r) => [itemLink(r.output.item), inputsText(r), esc(rankName(r.rank)), r.xp]), [3])}`
+    const trains = [...new Set(list.map((r) => r.skill))].map((id) => link('skill', id)).join(' and ')
+    body += `<h2>${esc(nameOf(s))}</h2><p>${game[s.minigame]} Trains ${trains}.</p>${table(['Makes', 'From', 'Rank', 'Experience'], list.map((r) => [itemLink(r.output.item), inputsText(r), esc(rankName(r.rank)), r.xp]), [3])}`
   }
-  body += `<p class="note planned">Nothing is made from the blades yet. Recipes that take any fitting material, and results whose quality depends on material, minigame and skill, are planned.</p>`
+  body += `<p>A few recipes make something a rank higher than what goes in, such as bronze from copper and tin.</p>
+<p class="note planned">Recipes that take any fitting material, and results whose quality depends on material, minigame and skill, are planned.</p>`
   wikiPage({ at: '/wiki/crafting/', title: 'Crafting', category: 'Category', body })
 }
 
@@ -1098,15 +1112,56 @@ ${table(['Material', 'Enchant capacity', 'Growth per kg'], byCapacity.map((m) =>
 
 // ── Wiki: floating islands ──────────────────────────────────────────────────
 
+// The words on each area's page
+const AREA_TEXT = {
+  start: {
+    short: 'Where the game starts: the Growth Engine, a workbench, hares, boars and wolves, the showcase chests, and portals to every other island',
+    intro: `<p>The floating island where the game starts. The Growth Engine beside the starting point makes it bigger, and a workbench stands next to it. Hares and boars graze here and wolves hunt; the showcase chests hold one of every item. Portals lead to <a href="${BASE}/wiki/maps/next/">Next</a>, the <a href="${BASE}/wiki/maps/arcane-library/">Arcane Library</a>, the <a href="${BASE}/wiki/maps/highlands/">Highlands</a> and the <a href="${BASE}/wiki/maps/building-island/">Building Island</a>. See <a href="${BASE}/wiki/islands/">Floating islands</a>.</p>`,
+    obstacles: '<p>Mind the rim: there is nothing below it. The climbing wall can be climbed. Loose stones lie about the top; mined, they are gone for good.</p>',
+    spots: 'Up the ramp, the blue platform has rows of spots for ore, stone, trees and flowers.',
+  },
+  next: {
+    short: 'Iron, mithril, platinum and silver ore, and trees; no Growth Engine',
+    intro: `<p>A smaller, rockier island, reached through the portal on <a href="${BASE}/wiki/maps/start/">Start</a>. The portal here leads back. Its ore is of the better kinds: iron, mithril, platinum and silver. There is no Growth Engine on it.</p>`,
+    spots: 'There is a row of ore on one side and a row of trees on the other.',
+  },
+  arcane_library: {
+    short: 'A library that grows a rank with each size, the scribing desk and the librarian',
+    intro: `<p>A small island with a library, reached through a portal on <a href="${BASE}/wiki/maps/start/">Start</a>. Its Growth Engine takes only scrolls and spells, and each time it grows the island moves up a rank and the library gets bigger. The scribing desk makes scrolls from flowers, and from the second growth the librarian hands out spells. See <a href="${BASE}/wiki/islands/#library">Floating islands</a>.</p>`,
+    obstacles: '<p>The map shows the library at the first size.</p>',
+    spots: 'Flower patches for the scribing desk.',
+  },
+  highlands: {
+    short: 'Ranks B to Legendary: the rarest ore, stone, trees and flowers, bears to dragons, and a smelter, anvil and workbench',
+    intro: `<p>The island for ranks B to Legendary, reached through a portal on <a href="${BASE}/wiki/maps/start/">Start</a> and seen from nowhere else. Its resources are the rarest kinds, and Legendary ones appear a tenth as often and come back after 10 minutes. Bears, basilisks, mammoths, wyverns and a dragon live here, and a smelter, an anvil and a workbench stand ready.</p>`,
+    spots: 'Ore, stone, trees and flowers, each of the high ranks.',
+  },
+  building_island: {
+    short: 'An empty island where building is allowed, with a box of parts',
+    intro: `<p>A wide, empty island for <a href="${BASE}/wiki/building/">building</a>, reached through a portal on <a href="${BASE}/wiki/maps/start/">Start</a>. It is the only place where building parts can be placed so far. A box by the portal holds oak and granite parts and ground tiles to begin with.</p>`,
+    spots: '',
+  },
+  test_yard: {
+    intro: '<p>A flat, grassy yard with obstacles for trying out movement, and a raised platform with resource nodes for trying out gathering. The game started here at first; now it opens only when the game is run with <code>-- --area=basegame:test_yard</code>.</p>',
+    obstacles: '<p>The red tunnel can only be passed crawling (<kbd>Z</kbd>) and the beam on two posts only sneaking (<kbd>Ctrl</kbd>). The crates and the platform edge are good for practising climbing onto ledges.</p>',
+    spots: 'Up the ramp, the blue platform has three rows of spots.',
+  },
+}
+
 {
   const islands = areas.filter((a) => a.island)
   const start = islands[0]
-  const { radius, growth_percent: percent, base_cost: cost } = start.island
+  const { radius, growth_percent: percent, base_cost: cost, max_growths: most = 5 } = start.island
   // The same sums as island_growth.gd: the cost follows the island's area
-  const growths = [0, 1, 2, 3, 4, 5].map((n) => {
+  const growths = [...Array(most + 1).keys()].map((n) => {
     const scale = (1 + percent / 100) ** n
-    return [n, `${(radius * scale).toFixed(1)} m`, Math.round(cost * scale ** 2)]
+    return [n, `${(radius * scale).toFixed(1)} m`, n < most ? Math.round(cost * scale ** 2) : 'Fully grown']
   })
+  const library = islands.find((a) => a.island.ranks)
+  const rankRows = library?.island.ranks.map((r, n) => [n, `${(library.island.radius * (1 + library.island.growth_percent / 100) ** n).toFixed(1)} m`, esc(rankName(r))])
+  const librarian = library && stations.find((s) => s.function === 'hand_out' && library.stations?.some((x) => x.station === s.id))
+  const librarianFrom = librarian && library.stations.find((x) => x.station === librarian.id).from_growth
+  const hidden = islands.filter((a) => a !== start && !islands.some((b) => b.islands?.some((i) => i.type === a.id)))
   const feed = ['copper_ore', 'iron_ore', 'iron_ingot', 'mithril_ore', 'platinum_ingot', 'oak_log']
     .map((x) => byId.get(`basegame:${x}`))
     .filter(Boolean)
@@ -1114,14 +1169,15 @@ ${table(['Material', 'Enchant capacity', 'Growth per kg'], byCapacity.map((m) =>
     at: '/wiki/islands/',
     title: 'Floating islands',
     category: 'Guide',
-    body: `<p class="lead">The game starts on an island in the sky. You can make it grow, and step through a portal to the next one.</p>
-<p>An island has a flat, round top over a cone of rock. There is nothing below: walk off the rim and you fall, and start over at the island's starting point.</p>
+    body: `<p class="lead">The game starts on an island in the sky, with portals to ${plural(islands.length - 1, 'other', 'others')}. You can make an island grow by sacrificing items to it.</p>
+<p>An island has a grassy top with rocks round the edge, over a cone of earth and rock with vines hanging from it, under a starry sky. There is nothing below: fall more than 5 m below the lowest island and you start over at the island's starting point.</p>
 <h2>Making an island grow</h2>
 <ul>
 <li>Near the starting point stands the Growth Engine. Press <kbd>E</kbd> next to it to open its window.</li>
-<li>Drag an item from the bag onto it to feed it the whole stack, or right-click one in the inventory to feed a single one.</li>
-<li>An item is worth its weight times the growth value of its <a href="${BASE}/wiki/upgrades/#materials">material</a>. Enchanted and modified items are never taken, and an item without a material is worth nothing.</li>
-<li>When the bar is full the island's radius grows by ${percent}%. What is left over counts towards the next time, so one big feed can grow it more than once.</li>
+<li>Drag items from the bags into its 10 slots, or right-click them in the inventory. Right-click a slot to take an item back. Then press <strong>Sacrifice</strong>: everything in the slots is used up.</li>
+<li>An item is worth its weight times the growth value of its <a href="${BASE}/wiki/upgrades/#materials">material</a>. Enchanted and modified items cannot be placed, and neither can an item worth nothing.</li>
+<li>When the bar is full the island's radius grows by ${percent}%. What is left over counts towards the next time, so one big sacrifice can grow it more than once, up to ${plural(most, 'time', 'times')}. A fully grown island takes nothing more.</li>
+<li>What is left in the slots when you close the window stays there, and is kept in the save.</li>
 </ul>
 ${table(['Times grown', 'Radius', 'Cost of the next'], growths, [0, 1, 2])}
 <p>The cost follows the island's area, so every step costs more than the one before. The table is for ${esc(nameOf(start))}, which begins with a radius of ${radius} m.</p>
@@ -1129,14 +1185,31 @@ ${table(['Times grown', 'Radius', 'Cost of the next'], growths, [0, 1, 2])}
 ${table(['Item', 'Growth for one'], feed.map((i) => [itemLink(i.id), growthWorth(i)]), [1])}
 <h2>Portals</h2>
 <p>A violet ring is a portal. Press <kbd>E</kbd> within 2.5 m of it to travel. You take along what you carry, your skills, what you hold and your health.</p>
-<p class="note">The island you leave does not remember its growth, resource nodes or placed stations when you travel. A save (<kbd>Ctrl</kbd>+<kbd>S</kbd>) does keep the size of the island you are on.</p>
+<p>An island you leave keeps its size, its resource nodes, its animals, the stations set down on it and what is in its boxes, and the save keeps them too. Enemies you called up are not kept.</p>
+<h2>Jumping between islands</h2>
+<p>The islands you can see from the one you are on are solid. A running jump that lands on one takes you there, at the same spot, though most are too far apart for that.</p>
 <h2>The islands</h2>
-<ul>${islands.map((a) => `<li><a href="${url.map(a.id)}">${esc(nameOf(a))}</a>: radius ${a.island.radius} m</li>`).join('')}</ul>
-<p>Each can be seen in the sky from the other, but only reached through the portal.</p>`,
+${table(['Island', 'Radius', 'Grows', 'What is there'], islands.map((a) => [
+    `<a href="${url.map(a.id)}">${esc(nameOf(a))}</a>`, `${a.island.radius} m`,
+    a.island.growth_percent && a.stations?.some((x) => stationById.get(x.station)?.function === 'island_growth') ? `${a.island.growth_percent}%, up to ${a.island.max_growths ?? 'any number of'} times` : '–',
+    AREA_TEXT[short(a.id)]?.short ?? '',
+  ]), [1])}
+${hidden.length ? `<p>${hidden.map((a) => esc(nameOf(a))).join(' and ')} cannot be seen from the other islands; the way there is the portal.</p>` : ''}
+${library ? `<h2 id="library">${esc(nameOf(library))}</h2>
+<p>The library island grows by its own rules. Its Growth Engine takes only scrolls and spells, and each size gives the island a rank and a bigger library:</p>
+${table(['Times grown', 'Radius', 'Rank'], rankRows, [0, 1])}
+<p>The scribing desk turns flowers into scrolls, to feed it with.${librarian ? ` From rank ${esc(rankName(library.island.ranks[librarianFrom ?? 0]))} the ${esc(nameOf(librarian).toLowerCase())} stands there: press <kbd>E</kbd> by it and it gives you a spell of the island's rank or lower, one each time you ask.` : ''} See ${items.filter(isSpell).map((i) => itemLink(i.id)).join(', ')}.</p>` : ''}`,
   })
 }
 
 // ── Wiki: storage boxes ─────────────────────────────────────────────────────
+
+// The boxes on an island, counted by kind
+const boxCount = (a) => {
+  const n = new Map()
+  for (const c of a.containers ?? []) n.set(c.container, (n.get(c.container) ?? 0) + 1)
+  return [...n].map(([id, k]) => `${k > 1 ? `${k} × ` : ''}${esc(nameOf(byId.get(id)))}`).join(', ')
+}
 
 wikiPage({
   at: '/wiki/storage/',
@@ -1149,9 +1222,9 @@ ${table(['Box', 'Slots'], containers.sort((a, b) => a.slots - b.slots).map((c) =
 <li>Press <kbd>E</kbd> near a box to open it together with the inventory. <kbd>E</kbd> again, the X, <kbd>Esc</kbd> or walking away closes it.</li>
 <li>Drag stacks between the box and the inventory, or right-click a stack to move it across. A worn item is taken off into the inventory first.</li>
 </ul>
-<p class="note">Box contents are not saved yet: the boxes are empty every time the game starts.</p>
+<p>What is in a box stays there when you leave the island, and the save keeps it.</p>
 <h2>Where</h2>
-<ul>${areas.filter((a) => a.containers?.length).map((a) => `<li><a href="${url.map(a.id)}">${esc(nameOf(a))}</a>: ${a.containers.map((c) => esc(nameOf(byId.get(c.container)))).join(', ')}</li>`).join('')}</ul>`,
+<ul>${areas.filter((a) => a.containers?.length).map((a) => `<li><a href="${url.map(a.id)}">${esc(nameOf(a))}</a>: ${boxCount(a)}</li>`).join('')}</ul>`,
 })
 
 // ── Wiki: characters ────────────────────────────────────────────────────────
@@ -1221,7 +1294,7 @@ ${table(['', 'Speed', 'Height'], [
   ])}
 <p>Jumping (<kbd>Space</kbd>) works only while standing. In the air you can still steer a little. Moving towards a flat top no higher than ${m.climb_reach} m above your feet (about your middle) while falling or at the top of a jump grabs the edge and climbs up. You can only stand up from sneaking or crawling where there is room.</p>
 <p class="muted small">All of these numbers come from the movement profile <code>${esc(m.id)}</code> and its movement states, so a mod can change them or add new ways to move.</p>
-<p class="note planned">Climbing walls and ladders, and flying, work in the movement system, but no area has anything to climb yet and there is no key for flying.</p>`
+<p class="note">Wall and ladder climbing and flying work in the movement system. The start island has a climbing wall to try climbing on; there is no key for flying yet.</p>`
   wikiPage({ at: '/wiki/characters/player/', title: 'The player character', crumbs: [['Characters', '/wiki/characters/']], category: 'Character', body })
 }
 
@@ -1416,33 +1489,24 @@ const OBSTACLE_NOTES = {
   block_far: 'Big block',
   stone_a: 'Standing stone',
   stone_b: 'Standing stone',
+  climbing_wall: 'Climbing wall',
 }
 
-const obstacleNote = (o) => OBSTACLE_NOTES[o.name.replace(/^start_/, '')] ?? titleCase(o.name)
-
-// The words on each area's page
-const AREA_TEXT = {
-  start: {
-    intro: `<p>The floating island where the game starts. The Growth Engine beside the starting point makes it bigger, and the portal near the rim leads to <a href="${BASE}/wiki/maps/next/">Next</a>. See <a href="${BASE}/wiki/islands/">Floating islands</a>.</p>`,
-    obstacles: '<p>Mind the rim: there is nothing below it.</p>',
-    spots: 'Up the ramp, the blue platform has three rows of spots: ore, flowers and trees.',
-  },
-  next: {
-    intro: `<p>A smaller, rockier island, reached through the portal on <a href="${BASE}/wiki/maps/start/">Start</a>. The portal here leads back. Its ore is of the better kinds: iron, mithril and platinum. There is no Growth Engine on it.</p>`,
-    spots: 'There is a row of ore on one side and a row of trees on the other.',
-  },
-  test_yard: {
-    intro: '<p>A flat, grassy yard with obstacles for trying out movement, and a raised platform with resource nodes for trying out gathering. The game started here at first; now it opens only when the game is run with <code>-- --area=basegame:test_yard</code>.</p>',
-    obstacles: '<p>The red tunnel can only be passed crawling (<kbd>Z</kbd>) and the beam on two posts only sneaking (<kbd>Ctrl</kbd>). The crates and the platform edge are good for practising climbing onto ledges.</p>',
-    spots: 'Up the ramp, the blue platform has three rows of spots.',
-  },
+const LIBRARY_PARTS = { back: 'Library wall', side: 'Library wall', front: 'Library wall', shelf: 'Bookshelf', books: 'Books' }
+const obstacleNote = (o) => {
+  const part = o.name.match(/^library_\d+_([a-z]+)/)?.[1]
+  return (part && LIBRARY_PARTS[part]) ?? OBSTACLE_NOTES[o.name.replace(/^start_/, '')] ?? titleCase(o.name)
 }
+// An island that changes as it grows is shown at its first size
+const atStart = (o) => !(o.from_growth > 0) && !(o.until_growth <= 0)
+
 
 function mapSvg(area) {
   // An island may reach past its chunks: make room for its whole circle
   const size = area.island ? 2 * area.island.radius + 4 : area.chunk_size_m * Math.max(area.size_chunks.x, area.size_chunks.z)
   const h = size / 2
   const shapes = (area.obstacles ?? [])
+    .filter(atStart)
     .map((o) => {
       const [x, , z] = o.position
       const [w, , d] = o.size
@@ -1465,10 +1529,17 @@ function mapSvg(area) {
     })
     .join('')
   const machines = (area.stations ?? [])
+    .filter(atStart)
     .map(({ station, position: [x, , z] }) => `<rect x="${x - 0.8}" y="${z - 0.8}" width="1.6" height="1.6" fill="#4ff0f0" stroke="#081428" stroke-width="0.2"><title>${esc(nameOf(stationById.get(station)))}</title></rect>`)
     .join('')
   const portals = (area.portals ?? [])
     .map(({ target, position: [x, , z] }) => `<circle cx="${x}" cy="${z}" r="1.1" fill="none" stroke="#d58cff" stroke-width="0.6"><title>Portal to ${esc(nameOf(areas.find((a) => a.id === target)))}</title></circle>`)
+    .join('')
+  const animals = (area.beasts ?? [])
+    .map(({ creature, position: [x, , z] }) => {
+      const c = byId.get(creature)
+      return `<circle cx="${x}" cy="${z}" r="1" fill="${esc(c?.shape?.color ?? '#a33')}" stroke="#f4e9d8" stroke-width="0.25"><title>${esc(c ? nameOf(c) : creature)}</title></circle>`
+    })
     .join('')
   const [sx, , sz] = area.spawn ?? [0, 0, 0]
   const grid = []
@@ -1476,9 +1547,9 @@ function mapSvg(area) {
     grid.push(`<line x1="${v}" y1="${-h}" x2="${v}" y2="${h}"/><line x1="${-h}" y1="${v}" x2="${h}" y2="${v}"/>`)
   }
   return `<figure class="screenshot" style="max-width:34rem"><svg viewBox="${-h} ${-h} ${size} ${size}" role="img" aria-label="Top-down map of ${esc(nameOf(area))}" style="display:block;background:${area.island ? '#0a1a3a' : '#2f5d34'}">
-${area.island ? `<circle r="${area.island.radius}" fill="${esc(area.island.top_color ?? '#2f5d34')}"/>` : `<g stroke="#3d7043" stroke-width="0.08">${grid.join('')}</g>`}${shapes}${spots}${boxes}${machines}${portals}
+${area.island ? `<circle r="${area.island.radius}" fill="${esc(area.island.top_color ?? '#2f5d34')}"/>` : `<g stroke="#3d7043" stroke-width="0.08">${grid.join('')}</g>`}${shapes}${spots}${boxes}${machines}${animals}${portals}
 <path d="M${sx} ${sz - 1.4} l1 2.2 h-2 z" fill="#d8a13a" stroke="#081428" stroke-width="0.15"><title>Start</title></path>
-</svg><figcaption>Seen from above, ${area.island ? `${2 * area.island.radius} m across` : `${size} × ${size} m`}. Yellow arrow: start. Dots: resource spots (orange ore, green trees, pink flowers). Small framed boxes: storage boxes.${portals ? ' Violet ring: portal.' : ''}${machines ? ' Cyan square: the Growth Engine.' : ''} Hover a shape for its name.</figcaption></figure>`
+</svg><figcaption>Seen from above, ${area.island ? `${2 * area.island.radius} m across` : `${size} × ${size} m`}. Yellow arrow: start. Dots: resource spots (orange ore, green trees, pink flowers). Small framed boxes: storage boxes.${portals ? ' Violet ring: portal.' : ''}${machines ? ' Cyan square: a machine or crafting station.' : ''}${animals ? ' Light-ringed dots: animals.' : ''} Hover a shape for its name.</figcaption></figure>`
 }
 
 {
@@ -1489,7 +1560,7 @@ ${area.island ? `<circle r="${area.island.radius}" fill="${esc(area.island.top_c
     at: '/wiki/maps/',
     title: 'Maps',
     category: 'Category',
-    body: `<p class="lead">The world of Urworld is made of areas. Right now there are two floating islands joined by portals, and the test yard where everything was tried out first.</p>
+    body: `<p class="lead">The world of Urworld is made of areas. Right now there are ${plural(areas.filter((a) => a.island).length, 'floating island', 'floating islands')} joined by portals, and the test yard where everything was tried out first.</p>
 <div class="cat-grid">${cards}</div>
 <p class="note planned">The plan is a world made of areas split into chunks that stream in around players, zones with their own rules, terrain, and instanced dungeons (fixed or generated from a recipe and a seed). Changes to the world will be saved as a log on top of the authored area.</p>`,
   })
@@ -1501,14 +1572,17 @@ ${area.island ? `<circle r="${area.island.radius}" fill="${esc(area.island.top_c
     ])
     const seen = new Set()
     const obstacleRows = (a.obstacles ?? [])
+      .filter(atStart)
       .map(obstacleNote)
       .filter((n) => (seen.has(n) ? false : seen.add(n)))
     const body = `${infobox(esc(nameOf(a)), '', [
       a.island ? ['Radius', `${a.island.radius} m`] : ['Size', `${a.chunk_size_m * a.size_chunks.x} × ${a.chunk_size_m * a.size_chunks.z} m`],
       ['Chunks', `${a.size_chunks.x} × ${a.size_chunks.z} of ${a.chunk_size_m} m`],
-      ['Obstacles', (a.obstacles ?? []).length],
+      ['Obstacles', (a.obstacles ?? []).filter(atStart).length],
       ['Resource spots', (a.resource_groups ?? []).reduce((n, g) => n + g.spots.length, 0)],
       ['Storage boxes', (a.containers ?? []).length],
+      a.beasts?.length && ['Animals', a.beasts.length],
+      a.building && ['Building', 'Allowed'],
       ['ID', `<code>${esc(a.id)}</code>`],
     ])}
 ${AREA_TEXT[short(a.id)]?.intro ?? ''}
@@ -1516,11 +1590,12 @@ ${mapSvg(a)}
 <h2>What is there</h2>
 <ul class="columns">${obstacleRows.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
 ${AREA_TEXT[short(a.id)]?.obstacles ?? ''}
-<h2>Resource spots</h2>
+${groups.length ? `<h2>Resource spots</h2>
 <p>${AREA_TEXT[short(a.id)]?.spots ?? ''} Each spot picks a random type from its row's list every time it spawns.</p>
-${table(['Spots', 'Can be'], groups, [0])}
-<h2>Storage boxes</h2>
-<p>${(a.containers ?? []).map((c) => `${esc(nameOf(byId.get(c.container)))} (${byId.get(c.container)?.slots} slots)`).join(', ')}. See <a href="${BASE}/wiki/storage/">Storage boxes</a>.</p>`
+${table(['Spots', 'Can be'], groups, [0])}` : ''}
+${a.beasts?.length ? `<h2>Animals</h2><p>${[...new Set(a.beasts.map((b) => b.creature))].map((id) => link('creature', id)).join(', ')}. See <a href="${BASE}/wiki/creatures/">Animals</a>.</p>` : ''}
+${a.containers?.length ? `<h2>Storage boxes</h2>
+<p>${boxCount(a)}. See <a href="${BASE}/wiki/storage/">Storage boxes</a>.</p>` : ''}`
     wikiPage({ at: `/wiki/maps/${slug(a.id)}/`, title: nameOf(a), crumbs: [['Maps', '/wiki/maps/']], category: 'Map', body })
   }
 }
