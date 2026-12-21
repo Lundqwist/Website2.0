@@ -40,10 +40,14 @@ services:
       - ConnectionStrings__DefaultConnection=${DB_CONNECTION}
       # Where requests for /v1/... are passed on to
       - V1__Address=http://127.0.0.1:8091
+      # Your own files and small websites, served at https://lundqwist.se/showcase/
+      - Showcase__Path=/showcase
       - TZ=Europe/Stockholm
     volumes:
       # The published site, read-only inside the container
       - ./site:/app:ro
+      # The showcase folder (put files there via \\LUNARBASE\docker\personalsite\showcase)
+      - ./showcase:/showcase:ro
 
   personalsite-v1:
     image: mcr.microsoft.com/dotnet/aspnet:8.0

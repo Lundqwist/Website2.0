@@ -22,7 +22,7 @@ namespace Lundqwist.Site.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
-            modelBuilder.Entity("Lundqwist.Site.Models.PageContent", b =>
+            modelBuilder.Entity("Lundqwist.Site.Models.MediaImage", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,22 +30,25 @@ namespace Lundqwist.Site.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Body")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("Key")
+                    b.Property<string>("ContentType")
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<string>("Title")
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("longblob");
+
+                    b.Property<string>("ThumbContentType")
+                        .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("datetime(6)");
+                    b.Property<byte[]>("ThumbData")
+                        .IsRequired()
+                        .HasColumnType("longblob");
 
                     b.HasKey("Id");
 
-                    b.ToTable("PageContents", null, t =>
+                    b.ToTable("MediaImages", null, t =>
                         {
                             t.ExcludeFromMigrations();
                         });
