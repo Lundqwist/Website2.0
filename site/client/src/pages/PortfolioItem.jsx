@@ -33,7 +33,7 @@ export default function PortfolioItem() {
 
           {/* The links come first: the source on GitHub, the download on
               CurseForge, then the thing itself if it can be opened. Normal links, not React ones: they leave the
-              React app (to another website or to /v1/). */}
+              React app (to another website or another part of lundqwist.se). */}
           {(item.gitHubUrl || item.curseForgeUrl || item.linkUrl) && (
             <div className="item-links">
               {item.gitHubUrl && <GitHubButton href={item.gitHubUrl} />}

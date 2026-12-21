@@ -1,13 +1,10 @@
 # lundqwist.se
 
-The personal website of **Bjarne M. Lundqwist**. This repository holds two sites:
+The personal website of **Bjarne M. Lundqwist**: Portfolio, Projects and About, at https://lundqwist.se. **C# / ASP.NET Core 8**,
+**Entity Framework Core**, **MariaDB** and **React**, self-hosted on a Synology DS220+.
 
-| Folder | What | Address |
-|---|---|---|
-| [`site/`](site) | The current site: Portfolio, Projects and About. **C# / ASP.NET Core 8**, **Entity Framework Core**, **MariaDB** and **React** | https://lundqwist.se |
-| [`v1/`](v1) | The first version: CV, stories, projects, gaming and an admin area. ASP.NET Core 8 MVC, EF Core, MariaDB. Kept running as a portfolio piece | https://lundqwist.se/v1/ |
-
-Both are self-hosted on a Synology DS220+ and share one MariaDB database.
+The first version of the site (CV, stories, projects, gaming and an admin area, ASP.NET Core MVC) was retired in
+December 2026. Its code is kept at the [`v1-final`](https://github.com/Lundqwist/Website2.0/tree/v1-final/v1) tag.
 
 ## Architecture
 
@@ -19,26 +16,23 @@ flowchart TB
     subgraph front["Container personalsite · 127.0.0.1:8090"]
         static["React app<br/>wwwroot"]
         api["/api/...<br/>minimal API"]
-        yarp["YARP routes<br/>+ redirects of old addresses"]
+        files["/showcase files<br/>/media images"]
+        redirects["Redirects of old addresses"]
     end
 
-    v1["personalsite-v1 · :8091<br/>first version, MVC<br/>admin, CV PDFs"]
-
     subgraph maria["MariaDB · database personal_site"]
-        own[("PortfolioItems<br/>owned by site")]
-        shared[("PageContents, CV, Posts, ...<br/>owned by v1")]
+        own[("PortfolioItems, PageViews<br/>owned by the site")]
+        media[("MediaImages<br/>read only")]
     end
 
     visitor -- "https://lundqwist.se" --> proxy -- "http" --> front
-    yarp -- "/v1, /media, /showcase" --> v1
     api -- "EF Core" --> own
-    api -. "reads the About text" .-> shared
-    v1 -- "EF Core" --> shared
+    files -- "EF Core" --> media
 ```
 
 Everything comes in through one door. DSM's reverse proxy ends HTTPS and hands the request to the `personalsite`
-container, which either serves the React app, answers `/api/...` itself, or passes the request on with YARP to one
-of the other apps. Each of those apps listens only on `127.0.0.1`, so the only way in is through the front site.
+container, which serves the React app, answers `/api/...` itself, serves the showcase folder and the uploaded images,
+or redirects an old address. The container listens only on `127.0.0.1`, so the only way in is through the proxy.
 
 What happens when someone opens a portfolio item:
 
@@ -62,39 +56,34 @@ sequenceDiagram
 ```
 
 - **`site/`** is one small ASP.NET Core app (`Program.cs`). It answers `/api/portfolio`,
-  `/api/portfolio/{slug}` and `/api/about`, serves the built React app from `wwwroot/`,
-  and passes `/v1/...` on to the first version with YARP. (`/wowcharacters/...`, the WoW characters site, was
-  passed on the same way until it was archived on 2026-12-14; it now redirects to its portfolio page.)
+  `/api/portfolio/{slug}` and `/api/about`, serves the built React app from `wwwroot/`, the `/showcase` folder and the
+  `/media` images, and redirects old addresses. (`/wowcharacters/...` and `/bacchusshipping/...`, apps that were
+  archived, redirect to their portfolio pages.)
 - **`site/client/`** is the React app (Vite, React Router). Pages are in `src/pages`,
   the look of the whole site is in `src/styles.css`.
-- **`v1/`** runs unchanged except for one setting, `PathBase=/v1`, which makes all its
-  links start with `/v1`. Its own README describes it in detail.
-- Old addresses (`/CV`, `/CV/Pdf`, `/Stories`, `/Gaming`, `/Admin`) are
-  redirected to `/v1/...`, so links that are already out there keep working. The privacy
-  policy for all of it is the new site's `/privacy` (Swedish: `/sv/integritet`); v1's
-  `/v1/Privacy` redirects there.
+- Old addresses from the first version (`/CV`, `/CV/Pdf`, `/Stories`, `/Gaming`, `/v1/...`) are redirected with a
+  301 to About, the CV PDFs or the first version's portfolio page, so links that are already out there keep
+  working. `/Admin` answers 404. The privacy policy for all of it is `/privacy` (Swedish: `/sv/integritet`).
 
 ### Design decisions
 
-**Put the new site in front of the old one instead of rewriting it.** The first version has an admin area, a CV
-that builds PDFs and a lot of content, and it works. Rewriting all of that first would have held the new site back.
-So the new site went live in front of it, and the old site runs on unchanged behind it under `/v1`.
-Its only change is one setting, `PathBase=/v1`. Old addresses that are already out there, such as the CV link in job
-applications, are redirected rather than broken. The cost is two apps to run and deploy, and the About text and the CV are
-still edited in the old admin. Parts can move over one at a time, when there is a reason to move them.
+**Put the new site in front of the old one instead of rewriting it, then retire the old one.** The first version had an
+admin area, a CV that built PDFs and a lot of content, and it worked. Rewriting all of that first would have held the
+new site back, so the new site went live in front of it in November 2026 and the old site ran unchanged behind it
+under `/v1`. Old addresses, such as the CV link in job applications, were redirected rather than broken. What still
+mattered (the About text, the images, the files and the CV PDFs) was then moved over one piece at a time, in three
+stages, and the old container was removed in December 2026. The cost of the approach was two apps to run and deploy
+for a while.
 
-**One front door, with the routes in code.** The other apps (the first version, the guild site, the WoW characters)
-are reached through YARP inside the front site, not through more rules in DSM's reverse proxy. The routes are then in
-`Program.cs`, version-controlled and reviewable, and the same setup works on a laptop: Vite's dev server passes
-`/api`, `/v1`, `/media` and `/showcase` on to the C# app the same way. Every app knows the path it lives under (its
-`PathBase`), so the proxy passes requests on unchanged and keeps the original `Host` header. A new app costs one route
-and one cluster. The cost is a single point of failure: if `personalsite` is down, so is everything behind it.
+**One front door, with the routes in code.** Redirects and proxy rules are in `Program.cs`, version-controlled and
+reviewable, not in DSM's reverse proxy. YARP is still in the project for one rule (Let's Encrypt's checks for DSM's
+certificates, passed back to DSM), and a new app behind the site costs one route and one cluster. The cost of one
+front door is a single point of failure.
 
-**One database, but each table has one owner.** Both sites use the same MariaDB database, which keeps backups and the
-phpMyAdmin view in one place. To keep them from getting in each other's way, the new site keeps its own migration
-history (`__EFMigrationsHistory_Site`), and it reads v1's `PageContents` table with `ExcludeFromMigrations()`, so its
-migrations can never change a table it doesn't own. The coupling that is left is deliberate and small: one read of one
-row.
+**One database, with tables the site only reads.** The site keeps its own migration history
+(`__EFMigrationsHistory_Site`). Tables the first version created, such as `MediaImages`, are mapped with
+`ExcludeFromMigrations()`, so the site's migrations can never change a table it doesn't own. They stay in the
+database untouched.
 
 **The API serves the React app itself.** The built React app is static files in the C# app's `wwwroot`, so pages and
 API share one origin. That means no CORS, one container and one deploy. Caching follows from Vite's file names:
@@ -116,10 +105,10 @@ A new page goes in `src/routes.jsx` and in `SitePages.Paths`. The same list feed
 object (the list doesn't send the long texts). There are no DTO classes or services until there is something to share.
 
 **Markdown is turned into HTML on the server and sanitised there.** Texts are written in Markdown (in the database or
-in `Content/portfolio/*.md`). `MarkdownRenderer` converts them with Markdig and then runs HtmlSanitizer, which removes
+in `Content/`). `MarkdownRenderer` converts them with Markdig and then runs HtmlSanitizer, which removes
 scripts and event attributes and allows only `http`, `https` and `mailto` links. React can then insert the HTML as it
 is. Doing it in one place on the server means the browser never gets unsafe HTML, and the settings are the same as
-v1's, so a text looks the same on both sites.
+the first version's, so the texts that came from it look the same.
 
 **The database is the truth, the repository is the starting point.** `SeedData` only fills an empty table. Changes to
 live rows, such as new items, new columns or moved links, are EF Core migrations, so the local and the live database
@@ -127,7 +116,7 @@ go through the same steps. A long text can live in the repository as a Markdown 
 README) and is used when the row's `Body` is empty. The file is looked up from the row's slug, never straight from the
 address.
 
-**Deploys without an image or a registry.** Both containers run Microsoft's `aspnet:8.0` image with the published app
+**Deploys without an image or a registry.** The container runs Microsoft's `aspnet:8.0` image with the published app
 mounted read-only and `network_mode: host`, listening on localhost only. Secrets (the database connection string) live
 only in a `.env` file on the NAS. `deploy.ps1` publishes and mirrors the files to the share. Before copying, it
 *deletes* every file it will replace. Overwriting files in place under the running site made it fail with empty 500
@@ -137,10 +126,9 @@ errors, while a deleted file stays readable for the running process until the re
 redirects (308) and secure cookies work behind it, `www.` addresses get a 301 to the bare domain, and HSTS (one year)
 is on in production. `SecurityHeadersMiddleware` adds `nosniff`, `X-Frame-Options`, `Referrer-Policy`,
 `Permissions-Policy` and a CSP with `frame-ancestors`, plus a fuller CSP in report-only mode to be enforced once the
-browser console stays quiet on every part of the site. Responses are compressed (Brotli or gzip) except in v1's admin
-area. The admin area in v1 has antiforgery tokens on
-every form and a rate limit of five login attempts a minute. Files in `/showcase` get a `sandbox` Content-Security-Policy, so
-pages uploaded there can't act as the signed-in admin even though they share the domain.
+browser console stays quiet on every part of the site. Responses are compressed (Brotli or gzip). HTML files in
+`/showcase` get a `sandbox` Content-Security-Policy, so pages uploaded there can't act as part of lundqwist.se even
+though they share the domain.
 
 ### What I would change next
 
@@ -149,7 +137,7 @@ pages uploaded there can't act as the signed-in admin even though they share the
 - Restart the containers from the deploy script, instead of by hand in DSM.
 - Prerender the pages that rarely change (Home, Projects, the portfolio items), for search engines and a faster first
   view.
-- Move the About text and the CV over to the new site, so v1 can become read-only.
+- A small editor for the About text, now that it is a file in the repository.
 
 ## Content
 
@@ -158,52 +146,44 @@ pages uploaded there can't act as the signed-in admin even though they share the
 | Portfolio items | Table `PortfolioItems` | Edit the rows in the database (phpMyAdmin on the NAS). `site/Data/SeedData.cs` only fills an empty table |
 | Portfolio pictures | `site/client/public/images/portfolio/` | Add the file, set the row's `ImageUrl` to `/images/portfolio/<file>`, deploy |
 | A portfolio item's page text | Column `Body` (Markdown) | Edit the row |
-| About text | Table `PageContents`, row `About` (owned by v1) | https://lundqwist.se/v1/Admin/About |
-| CV PDFs (English, Swedish) | Built by v1 from the CV in the database | https://lundqwist.se/v1/Admin |
+| About text | `site/Content/about.md` (Markdown) | Edit the file, deploy |
+| CV PDFs (English, Swedish) | `showcase/files/` on the NAS (`\\LUNARBASE\docker\personalsite\showcase\files`), not in git because they hold a phone number | Replace the two files; no deploy needed |
+| Showcase files and small websites | `showcase/` on the NAS, served at `/showcase/` | Copy files there; no deploy needed |
 | Front page pictures | `site/client/public/images/{portfolio,projects,about}.webp` | Replace the files (square-ish, about 500 px wide or more), deploy |
 
 ## Running locally
 
-The database connection string is read from `dotnet user-secrets` (both projects
-share the same secret, `ConnectionStrings:DefaultConnection`).
+The database connection string is read from `dotnet user-secrets`
+(`ConnectionStrings:DefaultConnection`).
 
 ```powershell
-# 1. The first version, under /v1 (only needed for /v1 links and the CV PDFs)
-dotnet run --project v1 --no-launch-profile -- --environment=Development --urls=http://localhost:8091 --PathBase=/v1
-
-# 2. The new site's C# app
+# 1. The site's C# app
 dotnet run --project site          # http://localhost:5080
 
-# 3. The React app with live reload while you edit
+# 2. The React app with live reload while you edit
 cd site\client
 npm install
-npm run dev                        # http://localhost:5173 (passes /api and /v1 on to 5080)
+npm run dev                        # http://localhost:5173 (passes /api, /media and /showcase on to 5080)
 ```
 
-Without step 3, run `npm run build` once in `site\client`; the C# app then serves
+Without step 2, run `npm run build` once in `site\client`; the C# app then serves
 the built React app itself on port 5080.
 
 Database changes: edit the models in `site/Models`, then
 `dotnet ef migrations add <Name> --project site`. Migrations are applied when the
-site starts. The new site keeps its migration list in `__EFMigrationsHistory_Site`,
-separate from v1's.
+site starts. The site keeps its migration list in `__EFMigrationsHistory_Site`.
 
 ## Deploying
 
 ```powershell
-.\deploy.ps1              # both sites
-.\deploy.ps1 -Only site   # only the new site
+.\deploy.ps1
 ```
 
-It builds the React app, publishes both projects and copies them to
-`\\LUNARBASE\docker\personalsite` (`site/` and `app/`), together with
-`deploy/docker-compose.yml`. Then in DSM: Container Manager → Project →
-*personalsite* → Action → **Restart**. When `docker-compose.yml` has changed,
-Stop the project and **Build** it instead, so the containers are recreated.
+It builds the React app, publishes the site and copies it to `\\LUNARBASE\docker\personalsite\site`, together with
+`deploy/docker-compose.yml`. Then restart the container: in DSM, Container Manager → Project → *personalsite* →
+Action → **Restart**. When `docker-compose.yml` has changed, run `docker compose up -d` in that folder on the NAS (or
+Stop the project and **Build** it) so the container is recreated.
 
 ## Copyright
 
-© 2026 Bjarne M. Lundqwist. All rights reserved. See [`v1/README.md`](v1/README.md)
-for the full notice and the third-party components of the first version. The new
-site also uses React, React Router and Vite (MIT), YARP (MIT) and the Raleway
-typeface (SIL Open Font License 1.1), bundled with the site.
+© 2026 Bjarne M. Lundqwist. All rights reserved.
