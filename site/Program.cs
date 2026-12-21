@@ -217,7 +217,8 @@ app.MapGet("/api/portfolio/{slug}", async (string slug, SiteDbContext db, Markdo
 });
 
 // The About page: the text is the one edited on /v1/Admin/About, and the CVs
-// are the PDFs v1 builds from the CV in the database.
+// are PDF files in the showcase folder on the NAS (kept out of git, since they
+// hold my phone number).
 app.MapGet("/api/about", async (SiteDbContext db, MarkdownRenderer markdown) =>
 {
     var page = await db.PageContents.FirstOrDefaultAsync(p => p.Key == PageContent.AboutKey);
@@ -228,8 +229,8 @@ app.MapGet("/api/about", async (SiteDbContext db, MarkdownRenderer markdown) =>
         BodyHtml = markdown.Render(page?.Body),
         CvLinks = new[]
         {
-            new { Label = "CV in English", Url = "/v1/CV/Pdf?lang=en" },
-            new { Label = "CV på svenska", Url = "/v1/CV/Pdf?lang=sv" },
+            new { Label = "CV in English", Url = "/showcase/files/Bjarne_Lundqwist_CV_EN.pdf" },
+            new { Label = "CV på svenska", Url = "/showcase/files/Bjarne_Lundqwist_CV_SV.pdf" },
         },
     };
 });
