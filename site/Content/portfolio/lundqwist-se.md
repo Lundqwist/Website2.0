@@ -18,13 +18,14 @@ Every request comes in through one door. DSM's reverse proxy ends HTTPS and hand
 
 - serves the React app (files under `/assets` carry a fingerprint in their names and are cached for a year; `index.html` is always fetched fresh),
 - answers `/api/...` itself, for example the portfolio list and each item's page, or
-- passes the request on with YARP to the first version of the site under `/v1` (my [WoW characters](/portfolio/wow-characters) pages were passed on the same way under `/wowcharacters` until they were archived).
+- serves the `/showcase` folder (files and small websites kept on the NAS) and the images behind `/media`, or
+- passed the request on with YARP to other apps (my [WoW characters](/portfolio/wow-characters) pages under `/wowcharacters` until they were archived, and the first version under `/v1` until it was retired in December 2026).
 
-That app listens only on `127.0.0.1`, so the only way in is through the front site. Old addresses from the first version (`/CV`, `/Stories` and others) are redirected to their new place under `/v1`.
+That app listens only on `127.0.0.1`, so the only way in is through the front site. Old addresses from the first version (`/CV`, `/Stories` and others) are redirected to their new place (About, the CV PDFs or the [first version's portfolio page](/portfolio/lundqwist-se-v1)).
 
 ## Design decisions
 
-- **Keep the first version running** instead of rewriting it: it still owns the CV, its PDF export and the admin area, and the new site reads the About text from the same database.
+- **Keep the first version running** for a while instead of rewriting it all at once, then move what mattered (the About text, images, files and CV PDFs) over and retire it in December 2026.
 - **One database, clear ownership:** both sites use the `personal_site` database, but the new site owns only its own tables and its own migrations history table, so the two never fight over the schema.
 - **Data changes as migrations:** adding or removing a portfolio item is a small data-only EF Core migration, so the live database and a fresh one always end up the same.
 - **Page texts as Markdown files** next to the code, rendered on the server, so a project's page can be updated with a normal commit.

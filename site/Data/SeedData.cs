@@ -95,9 +95,7 @@ public static class SeedData
                           "Built with C#, ASP.NET Core 8 MVC, Entity Framework Core and MariaDB, " +
                           "and hosted at home on a Synology NAS.",
                 ImageUrl = "/images/portfolio/lundqwist-se-v1.jpg",
-                GitHubUrl = "https://github.com/Lundqwist/Website2.0/tree/main/v1",
-                LinkUrl = "/v1/",
-                LinkLabel = "Open the first version",
+                GitHubUrl = "https://github.com/Lundqwist/Website2.0/tree/v1-final/v1",
                 Date = new DateOnly(2026, 10, 12),
                 SortOrder = 10,
             },

@@ -1,5 +1,7 @@
 <!-- The text on this item's portfolio page. Based on the project's README (github.com/Lundqwist/Website2.0, folder v1); edit it freely. -->
 
+> **Retired in December 2026.** This was the first version of lundqwist.se. It no longer runs; the code is kept on GitHub at the `v1-final` tag. Its content moved to the current site.
+
 The personal website of **Bjarne M. Lundqwist**: CV, stories, projects, gaming
 and an About page, in English (the CV also in Swedish), with an admin area for
 editing all content.

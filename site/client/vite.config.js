@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 // Addresses the C# app answers. While developing with "npm run dev" (port
 // 5173), Vite passes them on to the C# app started with "dotnet run".
 const backend = 'http://localhost:5080'
-const proxied = ['/api', '/v1', '/media', '/showcase']
+const proxied = ['/api', '/media', '/showcase']
 
 export default defineConfig({
   plugins: [react()],

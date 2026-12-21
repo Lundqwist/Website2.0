@@ -1,10 +1,8 @@
 // Program.cs: the starting point of the new lundqwist.se.
 //
-// One small ASP.NET Core app does three jobs:
+// One small ASP.NET Core app does two jobs:
 //   1. /api/...   JSON for the React app, read from MariaDB with EF Core
-//   2. /v1/...    passed on to the first version of the site (../v1), which
-//                 runs as its own app on another port
-//   3. the rest   the built React app in wwwroot (see client/)
+//   2. the rest   the built React app in wwwroot (see client/)
 
 using Lundqwist.Site.Data;
 using Lundqwist.Site.Models;
@@ -28,8 +26,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 });
 
-// The database: the same MariaDB database as v1. This site keeps its own
-// list of applied migrations, so the two sites never mix theirs up.
+// The database: MariaDB personal_site, which the first version (retired) also
+// used. This site keeps its own list of applied migrations.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<SiteDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
@@ -54,29 +52,22 @@ builder.Services.AddResponseCompression(options =>
 });
 
 // The Status page (/status): counters, the job that saves page views once a
-// minute, and the checks that ask the database and v1 if they answer
+// minute, and the check that asks the database if it answers
 builder.Services.AddSingleton<SiteStatistics>();
 builder.Services.AddHostedService<StatisticsFlusher>();
 builder.Services.AddSingleton<StatusService>();
-builder.Services.AddHttpClient("status", client => client.Timeout = TimeSpan.FromSeconds(5))
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
-// The first version of the site. Requests are passed on to it with YARP
-// ("Yet Another Reverse Proxy", Microsoft's proxy library).
-//   /v1/...        sent as it is; v1 knows it lives under /v1 (its PathBase)
+// YARP ("Yet Another Reverse Proxy", Microsoft's proxy library) passes one thing on:
 //
 // Let's Encrypt's checks for DSM's certificates (/.well-known/acme-challenge/...):
 // DSM's reverse proxy sends port 80 here too, so they are passed back to DSM's
 // own web server on port 80, which answers them from /var/lib/letsencrypt. They
 // are let through before the HTTPS and www redirects below. The Host header
 // becomes 127.0.0.1, so DSM's default server answers instead of this proxy rule.
-var v1Address = builder.Configuration["V1:Address"] ?? "http://127.0.0.1:8091";
 var dsmHttpAddress = builder.Configuration["Acme:Address"] ?? "http://127.0.0.1:80";
 builder.Services.AddReverseProxy().LoadFromMemory(
     routes:
     [
-        new RouteConfig { RouteId = "v1", ClusterId = "v1", Match = new RouteMatch { Path = "/v1/{**rest}" } }
-            .WithTransformUseOriginalHostHeader(),
         new RouteConfig { RouteId = "acme", ClusterId = "dsm-http", Match = new RouteMatch { Path = "/.well-known/acme-challenge/{**rest}" } },
     ],
     clusters:
@@ -87,14 +78,6 @@ builder.Services.AddReverseProxy().LoadFromMemory(
             Destinations = new Dictionary<string, DestinationConfig>
             {
                 ["dsm"] = new() { Address = dsmHttpAddress },
-            },
-        },
-        new ClusterConfig
-        {
-            ClusterId = "v1",
-            Destinations = new Dictionary<string, DestinationConfig>
-            {
-                ["v1"] = new() { Address = v1Address },
             },
         },
     ]);
@@ -113,7 +96,7 @@ using (var scope = app.Services.CreateScope())
 app.UseForwardedHeaders();
 
 // Times every request and counts page views for the Status page. Early, so it
-// also sees pages served as files and those passed on to v1.
+// also sees pages served as files.
 app.UseMiddleware<StatisticsMiddleware>();
 
 // www.lundqwist.se -> lundqwist.se (Services/SecurityHeaders.cs), and plain
@@ -134,12 +117,7 @@ app.UseWhen(
 // nosniff, frame and referrer rules, CSP (Services/SecurityHeaders.cs)
 app.UseMiddleware<SecurityHeadersMiddleware>();
 
-// Compression, except in v1's admin area: its pages hold the login and form
-// tokens, and compressing secrets next to text an attacker can influence is
-// what the BREACH attack needs.
-app.UseWhen(
-    ctx => !ctx.Request.Path.StartsWithSegments("/v1/Admin", StringComparison.OrdinalIgnoreCase),
-    branch => branch.UseResponseCompression());
+app.UseResponseCompression();
 
 // urworld.lundqwist.se: the Urworld pages, and old /urworld links sent there
 // (Services/UrworldSite.cs)
@@ -207,8 +185,8 @@ if (!string.IsNullOrWhiteSpace(showcasePath) && Directory.Exists(showcasePath))
 app.UseRouting();
 
 // ── Uploaded images ─────────────────────────────────────────────────────────
-// The images in the MediaImages table (uploaded earlier through v1's admin; the
-// About text links to them). /media/12 is the full image, /media/12/thumb its
+// The images in the MediaImages table (uploaded earlier through the first
+// version's admin; the About text links to them). /media/12 is the full image, /media/12/thumb its
 // thumbnail. An uploaded image never changes (a new upload gets a new id), so
 // browsers may keep it for a year.
 app.MapGet("/media/{id:int}", async (int id, SiteDbContext db, HttpContext http) =>
@@ -327,12 +305,24 @@ app.MapGet("/sitemap.xml", async (SiteDbContext db, IWebHostEnvironment env) =>
 });
 
 // ── Old addresses ───────────────────────────────────────────────────────────
-// Links to the first version that are already out there (the CV PDF in job
-// applications, bookmarks) are sent on to their new home under /v1.
-foreach (var section in new[] { "CV", "Stories", "Gaming", "Admin" })
+// The first version (v1) is gone. Its addresses (the CV PDF in job applications,
+// bookmarks) are sent on with a permanent 301: the CV page to About, its PDF to
+// the matching PDF file, everything else to its portfolio page. The admin
+// is gone: /Admin answers 404 like any unknown address.
+static IResult Moved(string to) => Results.Redirect(to, permanent: true);
+static IResult CvPdf(HttpContext http) =>
+    Moved(string.Equals(http.Request.Query["lang"], "sv", StringComparison.OrdinalIgnoreCase) ? CvSvUrl : CvEnUrl);
+
+app.MapGet("/CV/Pdf", CvPdf);
+app.MapGet("/v1/CV/Pdf", CvPdf);
+app.MapGet("/CV/{**rest}", () => Moved("/about"));
+app.MapGet("/v1/CV/{**rest}", () => Moved("/about"));
+app.MapGet("/v1/Privacy", () => Moved("/privacy"));
+app.MapGet("/Admin/{**rest}", () => Results.NotFound());
+app.MapGet("/v1/Admin/{**rest}", () => Results.NotFound());
+foreach (var section in new[] { "Stories", "Gaming", "v1" })
 {
-    app.MapGet($"/{section}/{{**rest}}", (HttpContext http) =>
-        Results.Redirect("/v1" + http.Request.Path + http.Request.QueryString));
+    app.MapGet($"/{section}/{{**rest}}", () => Moved("/portfolio/lundqwist-se-v1"));
 }
 
 // The WoW characters site (/wowcharacters/...) is archived and on hold since

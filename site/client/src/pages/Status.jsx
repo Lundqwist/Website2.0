@@ -332,16 +332,8 @@ export default function Status() {
                   value={number.format(data.content.portfolioItems)}
                   note={data.content.latestPortfolioItem && `newest from ${dateOnly.format(parseDay(data.content.latestPortfolioItem))}`}
                 />
-                <Stat label="Stories" value={number.format(data.content.stories)} note="in the first version" />
-                <Stat label="Images" value={number.format(data.content.images)} />
                 <Stat label="Database size" value={`${number.format(data.content.databaseSizeMb)} MB`} />
               </div>
-              <p className="muted small">
-                The first version also has {number.format(data.content.projectPosts)} project and{' '}
-                {number.format(data.content.gamingPosts)} gaming posts and a CV of {number.format(data.content.cvEntries)}{' '}
-                entries
-                {data.content.latestPostUpdate && `; last updated ${dateOnly.format(parseDay(data.content.latestPostUpdate))}`}.
-              </p>
             </section>
           )}
         </div>

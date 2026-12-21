@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useTitle } from '../useApi.js'
 
-// The privacy policy for the whole of lundqwist.se: this site, the first
-// version under /v1, the WoW characters pages and urworld.lundqwist.se.
+// The privacy policy for the whole of lundqwist.se: this site, the retired
+// first version, the WoW characters pages and urworld.lundqwist.se.
 // Swedish translation: PrivacySv.jsx (/sv/integritet). Change both together.
-// Keep the cookie list in step with v1 (Program.cs, the admin forms).
 export default function Privacy() {
   useTitle(
     'Privacy policy',
@@ -41,7 +40,7 @@ export default function Privacy() {
           <a href="mailto:bjarne@lundqwist.se">bjarne@lundqwist.se</a>
         </address>
         <p>
-          This policy covers lundqwist.se with its first version under <code>/v1</code>, and
+          This policy covers lundqwist.se and
           urworld.lundqwist.se. The StoryMaker
           program has <Link to="/storymaker/privacy">its own privacy policy</Link>.
         </p>
@@ -72,43 +71,9 @@ export default function Privacy() {
         </p>
 
         <h2>Cookies and local storage</h2>
-        <p>Visitors get no cookies. The only cookies are in the admin area of the first version, for me:</p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Cookie</th>
-              <th scope="col">Purpose</th>
-              <th scope="col">Kept for</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <code>PersonalSite.Admin</code>
-              </td>
-              <td>Keeps the site owner logged in to the admin area.</td>
-              <td>8 hours of inactivity</td>
-            </tr>
-            <tr>
-              <td>
-                <code>.AspNetCore.Antiforgery.*</code>
-              </td>
-              <td>Protects the login and admin forms against attacks from other websites.</td>
-              <td>Until the browser closes</td>
-            </tr>
-            <tr>
-              <td>
-                <code>.AspNetCore.Mvc.CookieTempData</code>
-              </td>
-              <td>Shows a confirmation message in the admin area after something is saved.</td>
-              <td>Deleted once the message is shown</td>
-            </tr>
-          </tbody>
-        </table>
         <p>
-          The first version shows a small notice about cookies. When you click OK, that is saved in
-          your browser&apos;s local storage (not as a cookie), so the notice doesn&apos;t show again.
-          All of this is needed for something you use yourself, so no consent is asked for.
+          This site sets no cookies and stores nothing in your browser&apos;s local storage, so no
+          consent is asked for.
         </p>
 
         <h2>Content from other companies</h2>
