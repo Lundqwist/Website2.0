@@ -1,32 +1,28 @@
 # ════════════════════════════════════════════════════════════════════════════
-# deploy.ps1 — publish both sites and copy them to the Synology NAS.
+# deploy.ps1 — publish the site and copy it to the Synology NAS.
 #
 # Usage (in PowerShell, in the project folder):
-#     .\deploy.ps1            both sites
-#     .\deploy.ps1 -Only site only the new site
-#     .\deploy.ps1 -Only v1   only the first version
+#     .\deploy.ps1
 #
 # What it does:
 #   1. Builds the React app (site\client) into site\wwwroot.
-#   2. "dotnet publish" builds a Release version of each site into a temp folder.
-#   3. Copies them to \\LUNARBASE\docker\personalsite\site and ...\app (only
-#      changed files; files no longer in the build are removed).
-#   4. Copies docker-compose.yml next to them.
-# Afterwards, restart the containers in DSM: Container Manager -> Project ->
-# personalsite -> Action -> Restart (the site is then down for a few seconds).
+#   2. "dotnet publish" builds a Release version of the site into a temp folder.
+#   3. Copies it to \\LUNARBASE\docker\personalsite\site (only changed files;
+#      files no longer in the build are removed).
+#   4. Copies docker-compose.yml next to it.
+# Afterwards, restart the container in DSM: Container Manager -> Project ->
+# personalsite -> Action -> Restart (the site is then down for a few seconds),
+# or: ssh nas "/usr/local/bin/docker restart personalsite".
 #
 # The .env file with the database password is NOT touched; it only exists on
 # the NAS (see deploy/.env.example).
 # ════════════════════════════════════════════════════════════════════════════
 
 param(
-    # The NAS folder that holds docker-compose.yml, .env, site/, app/ and keys/
+    # The NAS folder that holds docker-compose.yml, .env, site/ and showcase/
     # Uses the NAS name, not its IP: Windows keeps the share sign-in per server
     # name, and the sign-in for the mapped Z: drive is for \\LUNARBASE.
-    [string]$Target = '\\LUNARBASE\docker\personalsite',
-
-    [ValidateSet('all', 'site', 'v1')]
-    [string]$Only = 'all'
+    [string]$Target = '\\LUNARBASE\docker\personalsite'
 )
 
 # Stop at the first error instead of continuing with a half-finished deploy
@@ -68,29 +64,23 @@ function Publish-Site {
     $global:LASTEXITCODE = 0
 }
 
-if ($Only -in 'all', 'site') {
-    Write-Host '1/4  Building the React app...'
-    Push-Location (Join-Path $PSScriptRoot 'site\client')
-    try {
-        # "npm ci" installs exactly the package versions in package-lock.json
-        npm ci
-        if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
-        npm run build
-        if ($LASTEXITCODE -ne 0) { throw 'npm run build failed.' }
-    }
-    finally { Pop-Location }
-
-    Write-Host '2/4  Publishing the new site (Release)...'
-    Publish-Site -Project 'site' -Folder 'site' -Skip 'Lundqwist.Site.exe'
+Write-Host '1/3  Building the React app...'
+Push-Location (Join-Path $PSScriptRoot 'site\client')
+try {
+    # "npm ci" installs exactly the package versions in package-lock.json
+    npm ci
+    if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+    npm run build
+    if ($LASTEXITCODE -ne 0) { throw 'npm run build failed.' }
 }
+finally { Pop-Location }
 
-if ($Only -in 'all', 'v1') {
-    Write-Host '3/4  Publishing the first version (Release)...'
-    Publish-Site -Project 'v1' -Folder 'app' -Skip 'PersonalSite.exe'
-    New-Item -ItemType Directory -Force (Join-Path $Target 'keys'), (Join-Path $Target 'showcase') | Out-Null
-}
+Write-Host '2/3  Publishing the site (Release)...'
+Publish-Site -Project 'site' -Folder 'site' -Skip 'Lundqwist.Site.exe'
+# The showcase folder is never touched by deploys; make sure it exists
+New-Item -ItemType Directory -Force (Join-Path $Target 'showcase') | Out-Null
 
-Write-Host '4/4  Copying docker-compose.yml ...'
+Write-Host '3/3  Copying docker-compose.yml ...'
 Copy-Item (Join-Path $PSScriptRoot 'deploy\docker-compose.yml') (Join-Path $Target 'docker-compose.yml') -Force
 
 if (-not (Test-Path (Join-Path $Target '.env'))) {
@@ -99,5 +89,5 @@ if (-not (Test-Path (Join-Path $Target '.env'))) {
 
 Write-Host ''
 Write-Host 'Done. Now restart in DSM: Container Manager -> Project -> personalsite -> Action -> Restart.'
-Write-Host 'If docker-compose.yml changed (for example the first deploy of the new site): Stop the project, then Build.'
-Write-Host 'Until you restart, the sites keep running the previous version.'
+Write-Host 'If docker-compose.yml changed: Stop the project, then Build (or: docker compose up -d on the NAS).'
+Write-Host 'Until you restart, the site keeps running the previous version.'

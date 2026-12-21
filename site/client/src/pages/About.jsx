@@ -27,7 +27,7 @@ export default function About() {
             ))}
           </div>
 
-          {/* The text is written in Markdown on /v1/Admin/About; the C# app
+          {/* The text is Markdown in site/Content/about.md; the C# app
               turns it into cleaned HTML */}
           <div className="prose" dangerouslySetInnerHTML={{ __html: about.bodyHtml }} />
         </article>

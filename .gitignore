@@ -24,7 +24,6 @@ deploy/.env
 
 # The CV document contains private contact details (phone number) and is not
 # needed by the site (the CV content lives in the database)
-v1/Data/*.pdf
 
 # Local settings overrides, if you create any
 appsettings.*.local.json

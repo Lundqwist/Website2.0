@@ -6,8 +6,8 @@ namespace Lundqwist.Site.Services;
 // Turns Markdown (the About text, portfolio item texts) into HTML that is safe
 // to put on a page: Markdig converts, HtmlSanitizer then removes anything that
 // could run code (script tags, onclick attributes, javascript: links).
-// The Markdown settings are the same as in v1 (../v1/Services/MarkdownRenderer.cs),
-// so a text looks the same on both sites.
+// The Markdown settings are the same as the retired first version used
+// (tag v1-final), so the texts that came from it look the same.
 public class MarkdownRenderer
 {
     private readonly MarkdownPipeline _pipeline = new MarkdownPipelineBuilder()

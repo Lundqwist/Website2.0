@@ -3,18 +3,18 @@
   A small ASP.NET Core app that
     - answers /api/... with JSON read from MariaDB through Entity Framework Core,
     - serves the built React app (client/ -> wwwroot/),
-    - passes /v1/... on to the first version of the site (../v1).
+    - serves the /showcase files and the /media images.
 -->
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <!-- Same .NET version as v1, so both run on the same container image -->
+    <!-- .NET 8: runs on Microsoft's aspnet:8.0 image -->
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Lundqwist.Site</RootNamespace>
-    <!-- Same id as v1: both sites read the same local "dotnet user-secrets"
-         (the database connection string), so it is only stored once. -->
+    <!-- The local "dotnet user-secrets" (the database connection string) are
+         stored under this id. -->
     <UserSecretsId>e729a9e0-2350-419f-bf9d-dde4c90f2c73</UserSecretsId>
   </PropertyGroup>
 
