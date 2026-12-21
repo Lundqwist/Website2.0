@@ -15,8 +15,6 @@ namespace Lundqwist.Site.Services;
 public class StatusService(
     SiteStatistics stats,
     IServiceScopeFactory scopes,
-    IHttpClientFactory httpClients,
-    IConfiguration config,
     ILogger<StatusService> log)
 {
     private static readonly TimeSpan CacheFor = TimeSpan.FromSeconds(30);
@@ -51,15 +49,11 @@ public class StatusService(
 
         // The checks run at the same time; the database one uses its own scope
         var databaseCheck = CheckDatabaseAsync();
-        var v1Check = CheckWebAsync(config["V1:Address"] ?? "http://127.0.0.1:8091", "/v1/");
-        await Task.WhenAll(databaseCheck, v1Check);
-
-        var database = databaseCheck.Result;
+        var database = await databaseCheck;
         var components = new[]
         {
             new Component("Website", "The site you are on now", "up", null),
             new Component("Database", "MariaDB: portfolio, texts, CV and visitor counts", database.State, database.Ms),
-            new Component("First version", "The first lundqwist.se, under /v1", v1Check.Result.State, v1Check.Result.Ms),
         };
 
         // Content and visitor numbers come from the database; leave them out
@@ -138,60 +132,20 @@ public class StatusService(
         }
     }
 
-    // Asks one of the other sites for its start page. Any answer below 500
-    // means it is running (a redirect to https or to a sign-in page is fine:
-    // the "status" client doesn't follow redirects, see Program.cs). A slow
-    // answer (over 2 seconds) counts as "slow"; no answer or a server error
-    // as "down".
-    private async Task<Check> CheckWebAsync(string address, string path)
-    {
-        try
-        {
-            var client = httpClients.CreateClient("status");
-            var started = Stopwatch.GetTimestamp();
-            using var response = await client.GetAsync(new Uri(new Uri(address), path), HttpCompletionOption.ResponseHeadersRead);
-            var ms = Math.Round(Stopwatch.GetElapsedTime(started).TotalMilliseconds, 1);
-            if ((int)response.StatusCode >= 500) return new Check("down", ms);
-            return new Check(ms > 2000 ? "slow" : "up", ms);
-        }
-        catch
-        {
-            return new Check("down", null);
-        }
-    }
-
     private static async Task<object> GetContentAsync(SiteDbContext db)
     {
-        // Posts, MediaImages and CvEntries belong to v1; read with plain SQL
-        // (this site has no models for them). Only published posts count.
-        var posts = await db.Database.SqlQuery<CategoryCount>($"""
-            SELECT Category, COUNT(*) AS Count, MAX(UpdatedAt) AS LastUpdated
-            FROM Posts WHERE IsPublished = 1 GROUP BY Category
-            """).ToListAsync();
-
-        long Posts(string category) => posts.FirstOrDefault(p => p.Category == category)?.Count ?? 0;
-
         var lastPortfolio = await db.PortfolioItems.MaxAsync(p => (DateOnly?)p.Date);
-        var lastPost = posts.Max(p => p.LastUpdated) is { } updated ? DateOnly.FromDateTime(updated) : (DateOnly?)null;
 
         return new
         {
             PortfolioItems = await db.PortfolioItems.CountAsync(),
             LatestPortfolioItem = lastPortfolio,
-            Stories = Posts("Story"),
-            ProjectPosts = Posts("Project"),
-            GamingPosts = Posts("Gaming"),
-            LatestPostUpdate = lastPost,
-            Images = await db.Database.SqlQuery<long>($"SELECT COUNT(*) AS Value FROM MediaImages").SingleAsync(),
-            CvEntries = await db.Database.SqlQuery<long>($"SELECT COUNT(*) AS Value FROM CvEntries").SingleAsync(),
             DatabaseSizeMb = Math.Round(await db.Database.SqlQuery<decimal>($"""
                 SELECT COALESCE(SUM(data_length + index_length), 0) / 1048576 AS Value
                 FROM information_schema.tables WHERE table_schema = DATABASE()
                 """).SingleAsync(), 1),
         };
     }
-
-    private record CategoryCount(string Category, long Count, DateTime? LastUpdated);
 
     private async Task<object> GetTrafficAsync(SiteDbContext db)
     {

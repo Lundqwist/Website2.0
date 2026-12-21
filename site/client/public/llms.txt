@@ -7,8 +7,8 @@
 - [Portfolio](https://lundqwist.se/portfolio): finished work, each item with its own page, technology and links to the source code
 - [Projects](https://lundqwist.se/projects): ongoing and paused projects, such as the Urworld game, LunarMods and StoryMaker
 - [About](https://lundqwist.se/about): background, skills and links to the CV
-- [CV in English (PDF)](https://lundqwist.se/v1/CV/Pdf?lang=en)
-- [CV på svenska (PDF)](https://lundqwist.se/v1/CV/Pdf?lang=sv)
+- [CV in English (PDF)](https://lundqwist.se/showcase/files/Bjarne_Lundqwist_CV_EN.pdf)
+- [CV på svenska (PDF)](https://lundqwist.se/showcase/files/Bjarne_Lundqwist_CV_SV.pdf)
 
 ## Contact
 

@@ -49,7 +49,7 @@ export default function PrivacySv() {
           <a href="mailto:bjarne@lundqwist.se">bjarne@lundqwist.se</a>
         </address>
         <p>
-          Policyn gäller lundqwist.se med den första versionen under <code>/v1</code>, och
+          Policyn gäller lundqwist.se och
           urworld.lundqwist.se. Programmet
           StoryMaker har <Link to="/storymaker/privacy">en egen integritetspolicy</Link> (på engelska).
         </p>
@@ -80,43 +80,9 @@ export default function PrivacySv() {
         </p>
 
         <h2>Kakor och lokal lagring</h2>
-        <p>Besökare får inga kakor. De enda kakorna finns i adminläget i den första versionen, för mig:</p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Kaka</th>
-              <th scope="col">Ändamål</th>
-              <th scope="col">Sparas</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <code>PersonalSite.Admin</code>
-              </td>
-              <td>Håller webbplatsens ägare inloggad i adminläget.</td>
-              <td>8 timmar utan aktivitet</td>
-            </tr>
-            <tr>
-              <td>
-                <code>.AspNetCore.Antiforgery.*</code>
-              </td>
-              <td>Skyddar inloggningen och adminformulären mot attacker från andra webbplatser.</td>
-              <td>Tills webbläsaren stängs</td>
-            </tr>
-            <tr>
-              <td>
-                <code>.AspNetCore.Mvc.CookieTempData</code>
-              </td>
-              <td>Visar ett bekräftelsemeddelande i adminläget när något har sparats.</td>
-              <td>Raderas när meddelandet har visats</td>
-            </tr>
-          </tbody>
-        </table>
         <p>
-          Den första versionen visar en liten notis om kakor. När du klickar OK sparas det i
-          webbläsarens lokala lagring (inte som en kaka), så att notisen inte visas igen. Allt detta
-          behövs för något du själv använder, så inget samtycke efterfrågas.
+          Webbplatsen sätter inga kakor och sparar ingenting i webbläsarens lokala lagring, så inget
+          samtycke efterfrågas.
         </p>
 
         <h2>Innehåll från andra företag</h2>

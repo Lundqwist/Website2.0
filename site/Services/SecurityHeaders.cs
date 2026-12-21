@@ -19,8 +19,8 @@ public class CanonicalHostMiddleware(RequestDelegate next)
 }
 
 // Security headers on every answer: the React app's pages and files, the API,
-// and the site passed on with YARP (v1). A header the answer
-// already has (set by v1, for example) is left as it is.
+// and the showcase files. A header the answer already has (the showcase's
+// sandbox, for example) is left as it is.
 public class SecurityHeadersMiddleware(RequestDelegate next)
 {
     // Enforced: nobody else may show the site in a frame (clickjacking), no
@@ -45,7 +45,7 @@ public class SecurityHeadersMiddleware(RequestDelegate next)
             // Not pages for search results. Said here and not in robots.txt,
             // which would only tell everyone where the login is.
             var path = context.Request.Path;
-            if (path.StartsWithSegments("/api") || path.StartsWithSegments("/v1/Admin"))
+            if (path.StartsWithSegments("/api"))
                 headers.TryAdd("X-Robots-Tag", "noindex");
             headers.TryAdd("X-Content-Type-Options", "nosniff");
             headers.TryAdd("X-Frame-Options", "SAMEORIGIN");
