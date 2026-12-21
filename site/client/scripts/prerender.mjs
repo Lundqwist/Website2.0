@@ -204,7 +204,7 @@ async function lastModified() {
     '/projects/lunar-journal': [page('LunarJournal')],
     '/projects/ai-workbench': [page('AiWorkbench')],
     '/storymaker/privacy': [page('StoryMakerPrivacy')],
-    '/about': [page('About')], // the text itself is in the database: Program.cs adds its date
+    '/about': [page('About'), 'Content/about.md'],
     '/privacy': [page('Privacy')],
     '/sv/integritet': [page('PrivacySv')],
   }

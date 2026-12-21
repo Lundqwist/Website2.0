@@ -10,7 +10,7 @@ public class SiteDbContext : DbContext
     public SiteDbContext(DbContextOptions<SiteDbContext> options) : base(options) { }
 
     public DbSet<PortfolioItem> PortfolioItems => Set<PortfolioItem>();
-    public DbSet<PageContent> PageContents => Set<PageContent>();
+    public DbSet<MediaImage> MediaImages => Set<MediaImage>();
     public DbSet<PageView> PageViews => Set<PageView>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -28,11 +28,11 @@ public class SiteDbContext : DbContext
             e.HasIndex(x => x.Slug).IsUnique();
         });
 
-        // PageContents is created and changed by v1's migrations. Excluding it
-        // here means this site's migrations never touch it.
-        modelBuilder.Entity<PageContent>(e =>
+        // MediaImages is created and changed by v1's migrations. Excluding it
+        // here means this site's migrations never touch it. The site only reads it.
+        modelBuilder.Entity<MediaImage>(e =>
         {
-            e.ToTable("PageContents", t => t.ExcludeFromMigrations());
+            e.ToTable("MediaImages", t => t.ExcludeFromMigrations());
         });
     }
 }

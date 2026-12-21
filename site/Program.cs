@@ -64,8 +64,6 @@ builder.Services.AddHttpClient("status", client => client.Timeout = TimeSpan.Fro
 // The first version of the site. Requests are passed on to it with YARP
 // ("Yet Another Reverse Proxy", Microsoft's proxy library).
 //   /v1/...        sent as it is; v1 knows it lives under /v1 (its PathBase)
-//   /media/...     images uploaded in v1's admin; texts link to them like this
-//   /showcase/...  v1's showcase folder; same reason
 //
 // Let's Encrypt's checks for DSM's certificates (/.well-known/acme-challenge/...):
 // DSM's reverse proxy sends port 80 here too, so they are passed back to DSM's
@@ -79,10 +77,6 @@ builder.Services.AddReverseProxy().LoadFromMemory(
     [
         new RouteConfig { RouteId = "v1", ClusterId = "v1", Match = new RouteMatch { Path = "/v1/{**rest}" } }
             .WithTransformUseOriginalHostHeader(),
-        new RouteConfig { RouteId = "v1-media", ClusterId = "v1", Match = new RouteMatch { Path = "/media/{**rest}" } }
-            .WithTransformPathPrefix("/v1").WithTransformUseOriginalHostHeader(),
-        new RouteConfig { RouteId = "v1-showcase", ClusterId = "v1", Match = new RouteMatch { Path = "/showcase/{**rest}" } }
-            .WithTransformPathPrefix("/v1").WithTransformUseOriginalHostHeader(),
         new RouteConfig { RouteId = "acme", ClusterId = "dsm-http", Match = new RouteMatch { Path = "/.well-known/acme-challenge/{**rest}" } },
     ],
     clusters:
@@ -169,11 +163,74 @@ app.UseStaticFiles(new StaticFileOptions
     },
 });
 
+// ── The showcase folder: files and small websites at /showcase ──────────────
+// A folder on the NAS (/volume1/docker/personalsite/showcase, which deploys
+// never touch) mounted into the container. Examples:
+//   showcase/files/Bjarne_Lundqwist_CV_EN.pdf -> /showcase/files/Bjarne_Lundqwist_CV_EN.pdf
+//   showcase/sites/hello/index.html           -> /showcase/sites/hello/
+// "Showcase:Path" is set in docker-compose.yml; empty (e.g. when running
+// locally) means this step is skipped.
+var showcasePath = builder.Configuration["Showcase:Path"];
+if (!string.IsNullOrWhiteSpace(showcasePath) && Directory.Exists(showcasePath))
+{
+    var showcaseFiles = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(showcasePath);
+
+    // Folder addresses like /showcase/sites/hello/ show that folder's index.html
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = showcaseFiles, RequestPath = "/showcase" });
+
+    // "sandbox" makes the browser treat the showcase's HTML pages as a separate,
+    // anonymous site, so their scripts can't act as part of lundqwist.se (those
+    // pages can't use cookies or localStorage). Set Showcase__Sandbox=false to
+    // allow it, but only for sites whose code is fully trusted.
+    var sandbox = builder.Configuration.GetValue("Showcase:Sandbox", true);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = showcaseFiles,
+        RequestPath = "/showcase",
+        OnPrepareResponse = ctx =>
+        {
+            ctx.Context.Response.Headers.XContentTypeOptions = "nosniff";
+            var ext = Path.GetExtension(ctx.File.Name).ToLowerInvariant();
+            if (sandbox && ext is ".html" or ".htm")
+            {
+                ctx.Context.Response.Headers.ContentSecurityPolicy =
+                    "sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads";
+            }
+        },
+    });
+}
+
 // Routing comes after the files. Without this call ASP.NET puts routing first,
 // the React fallback below then claims every address without a dot, and
 // UseDefaultFiles and UseStaticFiles skip those, so plain pages such as the
 // Urworld ones would get the React app instead.
 app.UseRouting();
+
+// ── Uploaded images ─────────────────────────────────────────────────────────
+// The images in the MediaImages table (uploaded earlier through v1's admin; the
+// About text links to them). /media/12 is the full image, /media/12/thumb its
+// thumbnail. An uploaded image never changes (a new upload gets a new id), so
+// browsers may keep it for a year.
+app.MapGet("/media/{id:int}", async (int id, SiteDbContext db, HttpContext http) =>
+{
+    var image = await db.MediaImages.AsNoTracking().Where(m => m.Id == id)
+        .Select(m => new { m.Data, m.ContentType }).FirstOrDefaultAsync();
+    return image is null ? Results.NotFound() : CachedImage(http, image.Data, image.ContentType);
+});
+
+app.MapGet("/media/{id:int}/thumb", async (int id, SiteDbContext db, HttpContext http) =>
+{
+    var image = await db.MediaImages.AsNoTracking().Where(m => m.Id == id)
+        .Select(m => new { m.ThumbData, m.ThumbContentType }).FirstOrDefaultAsync();
+    return image is null ? Results.NotFound() : CachedImage(http, image.ThumbData, image.ThumbContentType);
+});
+
+static IResult CachedImage(HttpContext http, byte[] data, string contentType)
+{
+    http.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+    http.Response.Headers.XContentTypeOptions = "nosniff";
+    return Results.File(data, contentType);
+}
 
 // ── API ─────────────────────────────────────────────────────────────────────
 
@@ -216,21 +273,24 @@ app.MapGet("/api/portfolio/{slug}", async (string slug, SiteDbContext db, Markdo
     });
 });
 
-// The About page: the text is the one edited on /v1/Admin/About, and the CVs
+// The About page: the text is the Markdown file Content/about.md, and the CVs
 // are PDF files in the showcase folder on the NAS (kept out of git, since they
 // hold my phone number).
-app.MapGet("/api/about", async (SiteDbContext db, MarkdownRenderer markdown) =>
+const string CvEnUrl = "/showcase/files/Bjarne_Lundqwist_CV_EN.pdf";
+const string CvSvUrl = "/showcase/files/Bjarne_Lundqwist_CV_SV.pdf";
+app.MapGet("/api/about", async (MarkdownRenderer markdown, IWebHostEnvironment env) =>
 {
-    var page = await db.PageContents.FirstOrDefaultAsync(p => p.Key == PageContent.AboutKey);
+    var file = Path.Combine(env.ContentRootPath, "Content", "about.md");
+    var body = File.Exists(file) ? await File.ReadAllTextAsync(file) : null;
 
     return new
     {
-        Title = string.IsNullOrWhiteSpace(page?.Title) ? "About me" : page.Title,
-        BodyHtml = markdown.Render(page?.Body),
+        Title = "Short text about me",
+        BodyHtml = markdown.Render(body),
         CvLinks = new[]
         {
-            new { Label = "CV in English", Url = "/showcase/files/Bjarne_Lundqwist_CV_EN.pdf" },
-            new { Label = "CV på svenska", Url = "/showcase/files/Bjarne_Lundqwist_CV_SV.pdf" },
+            new { Label = "CV in English", Url = CvEnUrl },
+            new { Label = "CV på svenska", Url = CvSvUrl },
         },
     };
 });
@@ -257,13 +317,7 @@ app.MapGet("/sitemap.xml", async (SiteDbContext db, IWebHostEnvironment env) =>
     var paths = SitePages.Paths.Where(p => !SitePages.NotInSitemap.Contains(p))
         .Concat(slugs.Select(slug => $"/portfolio/{slug}"));
 
-    // The About text is edited in v1's admin, so its date comes from the database
     var dates = await SitePages.ReadLastModifiedAsync(env);
-    var aboutUpdated = await db.PageContents.Where(p => p.Key == PageContent.AboutKey)
-        .Select(p => (DateTime?)p.UpdatedAt).FirstOrDefaultAsync();
-    if (aboutUpdated?.ToString("yyyy-MM-dd") is { } about &&
-        string.CompareOrdinal(about, dates.GetValueOrDefault("/about")) > 0)
-        dates["/about"] = about;
 
     var xml = new XDocument(new XDeclaration("1.0", "utf-8", null),
         new XElement(ns + "urlset", paths.Select(p => new XElement(ns + "url",
