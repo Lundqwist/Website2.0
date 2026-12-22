@@ -94,7 +94,7 @@ public class StatusService(
                 Platform = $"{(OperatingSystem.IsLinux() ? "Linux container" : OperatingSystem.IsWindows() ? "Windows" : "other OS")}, {RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()}",
                 MemoryMb = Math.Round(process.WorkingSet64 / 1024.0 / 1024.0, 1),
                 Frontend = "React 19 + Vite",
-                Backend = "ASP.NET Core 8, EF Core, MariaDB",
+                Backend = "ASP.NET Core 10, EF Core, MariaDB",
                 Hosting = "Docker on a Synology DS220+ at home",
             },
             Requests = new
