@@ -34,6 +34,7 @@ public static partial class SitePages
     [
         "/", "/portfolio", "/projects", "/projects/lunarmods", "/projects/lunar-journal",
         "/projects/ai-workbench", "/storymaker/privacy", "/about", "/status",
+        "/lunalounge/privacy", "/lunalounge/integritet",
         "/privacy", "/sv/integritet",
     ];
 

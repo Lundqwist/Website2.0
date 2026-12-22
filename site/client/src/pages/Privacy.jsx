@@ -42,7 +42,8 @@ export default function Privacy() {
         <p>
           This policy covers lundqwist.se and
           urworld.lundqwist.se. The StoryMaker
-          program has <Link to="/storymaker/privacy">its own privacy policy</Link>.
+          program has <Link to="/storymaker/privacy">its own privacy policy</Link>, and so do
+          accounts in my games (<Link to="/lunalounge/privacy">LunaLounge</Link>).
         </p>
 
         <h2>When you visit the site</h2>
@@ -156,7 +157,7 @@ export default function Privacy() {
           <a href="/.well-known/security.txt">security.txt</a>.
         </p>
 
-        <p className="mod-note">Last updated 15 December 2026.</p>
+        <p className="mod-note">Last updated 22 December 2026.</p>
       </div>
     </article>
   )

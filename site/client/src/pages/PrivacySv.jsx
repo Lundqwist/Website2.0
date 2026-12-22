@@ -51,7 +51,8 @@ export default function PrivacySv() {
         <p>
           Policyn gäller lundqwist.se och
           urworld.lundqwist.se. Programmet
-          StoryMaker har <Link to="/storymaker/privacy">en egen integritetspolicy</Link> (på engelska).
+          StoryMaker har <Link to="/storymaker/privacy">en egen integritetspolicy</Link> (på engelska), liksom
+          konton i mina spel (<Link to="/lunalounge/integritet">LunaLounge</Link>).
         </p>
 
         <h2>När du besöker webbplatsen</h2>
@@ -165,7 +166,7 @@ export default function PrivacySv() {
           <a href="/.well-known/security.txt">security.txt</a>.
         </p>
 
-        <p className="mod-note">Senast uppdaterad 15 december 2026.</p>
+        <p className="mod-note">Senast uppdaterad 22 december 2026.</p>
       </div>
     </article>
   )

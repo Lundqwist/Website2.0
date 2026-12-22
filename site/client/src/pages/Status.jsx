@@ -29,6 +29,8 @@ const pageNames = {
   '/projects/lunar-journal': 'Projects: Lunar Journal',
   '/projects/ai-workbench': 'Projects: AI Workbench',
   '/storymaker/privacy': 'StoryMaker privacy',
+  '/lunalounge/privacy': 'LunaLounge privacy',
+  '/lunalounge/integritet': 'LunaLounge privacy (Swedish)',
   '/about': 'About',
   '/status': 'Status',
   '/v1': 'First version (all pages)',

@@ -11,6 +11,8 @@ import LunarMods from './pages/LunarMods.jsx'
 import LunarJournal from './pages/LunarJournal.jsx'
 import AiWorkbench from './pages/AiWorkbench.jsx'
 import StoryMakerPrivacy from './pages/StoryMakerPrivacy.jsx'
+import LunaLoungePrivacy from './pages/LunaLoungePrivacy.jsx'
+import LunaLoungePrivacySv from './pages/LunaLoungePrivacySv.jsx'
 import About from './pages/About.jsx'
 import Status from './pages/Status.jsx'
 import Privacy from './pages/Privacy.jsx'
@@ -30,6 +32,8 @@ export const routes = [
       { path: '/projects/lunar-journal', element: <LunarJournal /> },
       { path: '/projects/ai-workbench', element: <AiWorkbench /> },
       { path: '/storymaker/privacy', element: <StoryMakerPrivacy /> },
+      { path: '/lunalounge/privacy', element: <LunaLoungePrivacy /> },
+      { path: '/lunalounge/integritet', element: <LunaLoungePrivacySv /> },
       { path: '/about', element: <About /> },
       { path: '/status', element: <Status /> },
       { path: '/privacy', element: <Privacy /> },
