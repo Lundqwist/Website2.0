@@ -1,6 +1,6 @@
 # lundqwist.se
 
-The personal website of **Bjarne M. Lundqwist**: Portfolio, Projects and About, at https://lundqwist.se. **C# / ASP.NET Core 8**,
+The personal website of **Bjarne M. Lundqwist**: Portfolio, Projects and About, at https://lundqwist.se. **C# / ASP.NET Core 10**,
 **Entity Framework Core**, **MariaDB** and **React**, self-hosted on a Synology DS220+.
 
 The first version of the site (CV, stories, projects, gaming and an admin area, ASP.NET Core MVC) was retired in
@@ -116,7 +116,7 @@ go through the same steps. A long text can live in the repository as a Markdown 
 README) and is used when the row's `Body` is empty. The file is looked up from the row's slug, never straight from the
 address.
 
-**Deploys without an image or a registry.** The container runs Microsoft's `aspnet:8.0` image with the published app
+**Deploys without an image or a registry.** The container runs Microsoft's `aspnet:10.0` image with the published app
 mounted read-only and `network_mode: host`, listening on localhost only. Secrets (the database connection string) live
 only in a `.env` file on the NAS. `deploy.ps1` publishes and mirrors the files to the share. Before copying, it
 *deletes* every file it will replace. Overwriting files in place under the running site made it fail with empty 500

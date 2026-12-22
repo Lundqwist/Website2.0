@@ -9,13 +9,13 @@
 #   showcase/  your own files and websites, served at /showcase (never touched by deploys)
 #   .env    the database connection string (secret, see .env.example)
 #
-# It uses Microsoft's official .NET 8 runtime image, so no image has to be
+# It uses Microsoft's official .NET 10 runtime image, so no image has to be
 # built: the container just runs the published .dll.
 # ════════════════════════════════════════════════════════════════════════════
 
 services:
   personalsite:
-    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
     container_name: personalsite
     # Start again automatically after a crash or a NAS restart
     restart: unless-stopped
