@@ -1,7 +1,7 @@
 # lundqwist.se
 
 The personal website of **Bjarne M. Lundqwist**: Portfolio, Projects and About, at https://lundqwist.se. **C# / ASP.NET Core 10**,
-**Entity Framework Core**, **MariaDB** and **React**, self-hosted on a Synology DS220+.
+**Entity Framework Core**, **MySQL** and **React**, self-hosted on a Synology DS220+.
 
 The first version of the site (CV, stories, projects, gaming and an admin area, ASP.NET Core MVC) was retired in
 December 2026. Its code is kept at the [`v1-final`](https://github.com/Lundqwist/Website2.0/tree/v1-final/v1) tag.
@@ -20,7 +20,7 @@ flowchart TB
         redirects["Redirects of old addresses"]
     end
 
-    subgraph maria["MariaDB · database personal_site"]
+    subgraph maria["MySQL · database personal_site"]
         own[("PortfolioItems, PageViews<br/>owned by the site")]
         media[("MediaImages<br/>read only")]
     end
@@ -40,7 +40,7 @@ What happens when someone opens a portfolio item:
 sequenceDiagram
     actor V as Browser
     participant S as personalsite
-    participant D as MariaDB
+    participant D as MySQL
 
     V->>S: GET /portfolio/lunar-journal
     S->>D: is there an item with that slug?

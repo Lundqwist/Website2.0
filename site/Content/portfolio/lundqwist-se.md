@@ -8,7 +8,7 @@ The site you are on. It replaced my [first version](/portfolio/lundqwist-se-v1) 
 |---|---|
 | Front end | **React** with Vite and React Router |
 | API | **C# / ASP.NET Core 10** minimal API |
-| Data | **Entity Framework Core** with migrations, **MariaDB** |
+| Data | **Entity Framework Core** with migrations, **MySQL** |
 | Routing to other apps | **YARP** reverse proxy |
 | Hosting | **Docker** on a Synology DS220+ at home, behind DSM's reverse proxy, which ends HTTPS |
 
