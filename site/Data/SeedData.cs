@@ -25,7 +25,7 @@ public static class SeedData
     // Added on 2026-11-24 (migration LatestProjectsNoCourseWork); longer texts in Content/portfolio.
     public const string LundqwistSeSummary =
         "This site: a React (Vite) front end on a C# / ASP.NET Core 8 minimal API with Entity Framework Core and " +
-        "MariaDB. It also acts as the front door for my other apps, passing their addresses on with YARP, and keeps " +
+        "MySQL. It also acts as the front door for my other apps, passing their addresses on with YARP, and keeps " +
         "the first version of the site running under /v1. Self-hosted in Docker on a Synology NAS.";
 
     public const string WowCharactersSummary =

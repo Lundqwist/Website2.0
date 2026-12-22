@@ -19,8 +19,8 @@ services:
     container_name: personalsite
     # Start again automatically after a crash or a NAS restart
     restart: unless-stopped
-    # Use the NAS's own network. The site then reaches the database at
-    # 192.168.50.2 like any machine on the LAN, DSM's reverse proxy reaches
+    # Use the NAS's own network. The site then reaches MySQL (its own compose
+    # project) at 127.0.0.1:3307, and DSM's reverse proxy reaches
     # the site at localhost:8090.
     network_mode: host
     working_dir: /app

@@ -1,7 +1,7 @@
 // Program.cs: the starting point of the new lundqwist.se.
 //
 // One small ASP.NET Core app does two jobs:
-//   1. /api/...   JSON for the React app, read from MariaDB with EF Core
+//   1. /api/...   JSON for the React app, read from MySQL with EF Core
 //   2. the rest   the built React app in wwwroot (see client/)
 
 using Lundqwist.Site.Data;
@@ -26,8 +26,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 });
 
-// The database: MariaDB personal_site, which the first version (retired) also
-// used. This site keeps its own list of applied migrations.
+// The database: MySQL personal_site (MariaDB until December 2026), which the
+// first version (retired) also used. This site keeps its own list of applied
+// migrations.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<SiteDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),

@@ -53,7 +53,7 @@ public class StatusService(
         var components = new[]
         {
             new Component("Website", "The site you are on now", "up", null),
-            new Component("Database", "MariaDB: portfolio, texts, CV and visitor counts", database.State, database.Ms),
+            new Component("Database", "MySQL: portfolio, texts, CV and visitor counts", database.State, database.Ms),
         };
 
         // Content and visitor numbers come from the database; leave them out
@@ -94,7 +94,7 @@ public class StatusService(
                 Platform = $"{(OperatingSystem.IsLinux() ? "Linux container" : OperatingSystem.IsWindows() ? "Windows" : "other OS")}, {RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()}",
                 MemoryMb = Math.Round(process.WorkingSet64 / 1024.0 / 1024.0, 1),
                 Frontend = "React 19 + Vite",
-                Backend = "ASP.NET Core 10, EF Core, MariaDB",
+                Backend = "ASP.NET Core 10, EF Core, MySQL",
                 Hosting = "Docker on a Synology DS220+ at home",
             },
             Requests = new

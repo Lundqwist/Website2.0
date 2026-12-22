@@ -1,7 +1,7 @@
 <!--
   Lundqwist.Site.csproj: the new lundqwist.se.
   A small ASP.NET Core app that
-    - answers /api/... with JSON read from MariaDB through Entity Framework Core,
+    - answers /api/... with JSON read from MySQL through Entity Framework Core,
     - serves the built React app (client/ -> wwwroot/),
     - serves the /showcase files and the /media images.
 -->
