@@ -32,11 +32,11 @@ The program is for **Windows 10 or 11 (x64)**. For the AI part you need **Ollama
 **Please read this first.** I sign the package with my own certificate, not one from a certificate authority, so Windows does not trust it by itself. To install it you must add my certificate to your PC's *Trusted People* store as administrator. That tells Windows to trust anything I sign, so only do it if you are comfortable with that. I have not applied for a store or a paid certificate, because the program is a personal tool.
 
 1. Download all three files:
-   - [AIJobsearch_1.0.1.0_x64.msix](/showcase/files/aijobsearch/AIJobsearch_1.0.1.0_x64.msix) (the program, 124 MB, self-contained)
+   - [AIJobsearch_1.0.2.0_x64.msix](/showcase/files/aijobsearch/AIJobsearch_1.0.2.0_x64.msix) (the program, 124 MB, self-contained)
    - [AIJobsearch.cer](/showcase/files/aijobsearch/AIJobsearch.cer) (my public certificate, no private key)
    - [INSTALL.txt](/showcase/files/aijobsearch/INSTALL.txt) (the same steps as below)
 2. In an administrator PowerShell, in the folder with the files: `Import-Certificate -FilePath .\AIJobsearch.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople`
-3. In a normal PowerShell, in the same folder: `Add-AppxPackage -Path .\AIJobsearch_1.0.1.0_x64.msix` (or double-click the `.msix` and choose Install).
+3. In a normal PowerShell, in the same folder: `Add-AppxPackage -Path .\AIJobsearch_1.0.2.0_x64.msix` (or double-click the `.msix` and choose Install).
 4. Install [Ollama](https://ollama.com) and run `ollama pull gemma3:12b-it-qat`. The program starts Ollama itself when it is not running.
 5. Open **AI Jobsearch** from the Start menu. Under **Settings > Searches** write what you are looking for, and under **About me**, **Cover letter** and **CV and resume** tell it about yourself. Then press **Run now**.
 
