@@ -89,11 +89,29 @@ public static class SeedData
         "mining, woodcutting and herbalism, skill powers on an action bar, a first melee fight and saving. Its site " +
         "has a wiki generated from the game's data.";
 
+    // Added on 2026-12-23 (migration LunaStudyPortfolioItem); longer text in Content/portfolio/lunastudy.md.
+    public const string LunaStudySummary =
+        "A Windows study program for certification exams, first Microsoft AZ-900. Random questions in sessions, every " +
+        "wrong answer explained at once, and a session is redone until it reaches 90 %. A local language model in " +
+        "Ollama can write fresh questions, and new study material is a Markdown file. .NET 10, WPF and Blazor Hybrid.";
+
     public static async Task EnsureSeededAsync(SiteDbContext db)
     {
         if (await db.PortfolioItems.AnyAsync()) return;
 
         db.PortfolioItems.AddRange(
+            new PortfolioItem
+            {
+                Slug = "lunastudy",
+                Title = "LunaStudy",
+                Summary = LunaStudySummary,
+                ImageUrl = "/images/portfolio/lunastudy.jpg",
+                GitHubUrl = "https://github.com/Lundqwist/LunaStudy",
+                LinkUrl = "/showcase/files/lunastudy/LunaStudy-1.0.0-win-x64.zip",
+                LinkLabel = "Download for Windows",
+                Date = new DateOnly(2026, 12, 23),
+                SortOrder = 90,
+            },
             new PortfolioItem
             {
                 Slug = "lundqwist-se-v1",
