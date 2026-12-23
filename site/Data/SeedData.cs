@@ -72,6 +72,14 @@ public static class SeedData
         "turns on the controllers.";
 
     // Added on 2026-12-14 (migration UrworldPortfolioItem); longer text in Content/portfolio/urworld.md.
+    // The repository is private, so the item has no GitHub link. Its button goes to the install steps in the showcase folder.
+    public const string AiJobsearchSummary =
+        "A Windows program that finds jobs matching my experience with a local AI model (Ollama, Gemma 3), so my CV never " +
+        "leaves my PC. It reads Platsbanken, Remotive and employers' own job feeds, filters and scores each ad, and every " +
+        "claim the model makes about an ad must be backed by a quote from it. It learns from the jobs I keep and reject, " +
+        "drafts cover letters that a checker compares with my real experience, and fills in application forms without " +
+        "ever sending them. .NET 10, WPF, EF Core and SQLite, with over 300 tests.";
+
     // The repository is private, so the item has no GitHub link. Its button goes to Urworld's entry on the
     // Projects page (since migration UrworldPortfolioLinkToProjects), which links on to the game's own site.
     public const string UrworldSummary =
@@ -225,6 +233,17 @@ public static class SeedData
                 ImageUrl = "/images/portfolio/lunareader.jpg",
                 Date = new DateOnly(2026, 12, 9),
                 SortOrder = 75,
+            },
+            new PortfolioItem
+            {
+                Slug = "ai-jobsearch",
+                Title = "AI Jobsearch",
+                Summary = AiJobsearchSummary,
+                ImageUrl = "/images/portfolio/ai-jobsearch.jpg",
+                LinkUrl = "/showcase/files/aijobsearch/INSTALL.txt",
+                LinkLabel = "Install steps and download",
+                Date = new DateOnly(2026, 12, 23),
+                SortOrder = 85,
             },
             new PortfolioItem
             {
