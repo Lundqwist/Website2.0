@@ -162,9 +162,15 @@ if (!string.IsNullOrWhiteSpace(showcasePath) && Directory.Exists(showcasePath))
     // pages can't use cookies or localStorage). Set Showcase__Sandbox=false to
     // allow it, but only for sites whose code is fully trusted.
     var sandbox = builder.Configuration.GetValue("Showcase:Sandbox", true);
+
+    // Static files of unknown types give 404, so add the download types used here.
+    var showcaseTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+    showcaseTypes.Mappings[".msix"] = "application/msix";
+    showcaseTypes.Mappings[".cer"] = "application/x-x509-ca-cert";
     app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = showcaseFiles,
+        ContentTypeProvider = showcaseTypes,
         RequestPath = "/showcase",
         OnPrepareResponse = ctx =>
         {
