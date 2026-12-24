@@ -29,11 +29,15 @@ Brass, copper and steam. All 3D models are built in **Blender** by Python script
 
 **Godot 4.7** and **GDScript**, **Blender** with Python, and headless tests (over 1,100 checks) for the game logic, the AI and the screen layout. It is packaged for Windows as a signed MSIX, and I made it in small issues and pull requests like any other project.
 
-## Download and install
+## Download
 
-The game is for **Windows 10 or 11 (x64)** with a graphics card that supports Vulkan or Direct3D 12. The source code is on [GitHub](https://github.com/Lundqwist/StopTheAI) (all rights reserved).
+The game is for **Windows 10 or 11 (x64)** with a graphics card that supports Vulkan or Direct3D 12. The source code is on [GitHub](https://github.com/Lundqwist/StopTheAI) (all rights reserved). It is free to try, with no warranty.
 
-**Please read this first.** I sign the package with my own certificate, not one from a certificate authority, so Windows does not trust it by itself. To install it you must add my certificate to your PC's *Trusted People* store as administrator. That tells Windows to trust anything I sign, so only do it if you are comfortable with that.
+**The simple way:** download [StopTheAI_1.0.0.0_x64.zip](/showcase/files/stoptheai/StopTheAI_1.0.0.0_x64.zip) (71 MB), unpack it and run `StopTheAI.exe`. Nothing is installed. The program is not signed, so Windows may warn you the first time ("More info", then "Run anyway"); run it only if you trust the download.
+
+### Or install it
+
+There is also a signed package that puts the game in the Start menu. **Please read this first.** I sign it with my own certificate, not one from a certificate authority, so Windows does not trust it by itself. To install it you must add my certificate to your PC's *Trusted People* store as administrator. That tells Windows to trust anything I sign, so only do it if you are comfortable with that.
 
 1. Download the files:
    - [StopTheAI_1.0.0.0_x64.msix](/showcase/files/stoptheai/StopTheAI_1.0.0.0_x64.msix) (the game, 75 MB, self-contained)
@@ -42,5 +46,3 @@ The game is for **Windows 10 or 11 (x64)** with a graphics card that supports Vu
 2. In an administrator PowerShell, in the folder with the files: `Import-Certificate -FilePath .\StopTheAI.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople`
 3. In a normal PowerShell, in the same folder: `Add-AppxPackage -Path .\StopTheAI_1.0.0.0_x64.msix` (or double-click the `.msix` and choose Install).
 4. Open **StopTheAI** from the Start menu.
-
-The game is free to try, with no warranty.
