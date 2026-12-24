@@ -95,11 +95,26 @@ public static class SeedData
         "wrong answer explained at once, and a session is redone until it reaches 90 %. A local language model in " +
         "Ollama can write fresh questions, and new study material is a Markdown file. .NET 10, WPF and Blazor Hybrid.";
 
+    // Added on 2026-12-24 (migration StopTheAiPortfolioItem); longer text in Content/portfolio/stoptheai.md.
+    public const string StopTheAiSummary =
+        "A 3D steampunk game made in Godot: place cannons beside a platform and knock off an AI runner that learns " +
+        "from every shot, dodging, rolling and raising walls. Ten levels, three weapons and a top-down build phase. " +
+        "All models are built in Blender from Python scripts.";
+
     public static async Task EnsureSeededAsync(SiteDbContext db)
     {
         if (await db.PortfolioItems.AnyAsync()) return;
 
         db.PortfolioItems.AddRange(
+            new PortfolioItem
+            {
+                Slug = "stoptheai",
+                Title = "StopTheAI",
+                Summary = StopTheAiSummary,
+                ImageUrl = "/images/portfolio/stoptheai.jpg",
+                Date = new DateOnly(2026, 12, 22),
+                SortOrder = 90,
+            },
             new PortfolioItem
             {
                 Slug = "lunastudy",
