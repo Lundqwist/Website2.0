@@ -101,11 +101,26 @@ public static class SeedData
         "from every shot, dodging, rolling and raising walls. Ten levels, three weapons and a top-down build phase. " +
         "All models are built in Blender from Python scripts.";
 
+    // Added on 2026-12-24 (migration AiWorkforcePortfolioItem); longer text in Content/portfolio/aiworkforce.md.
+    public const string AiWorkforceSummary =
+        "A Windows program that shows live what a team of AI agents is doing while they work on a project: who is " +
+        "working on what, the plan, the tests and why they exist, token use and the pictures they make. The agents' " +
+        "rules live in one library shared by every project.";
+
     public static async Task EnsureSeededAsync(SiteDbContext db)
     {
         if (await db.PortfolioItems.AnyAsync()) return;
 
         db.PortfolioItems.AddRange(
+            new PortfolioItem
+            {
+                Slug = "aiworkforce",
+                Title = "AIWorkforce",
+                Summary = AiWorkforceSummary,
+                ImageUrl = "/images/portfolio/aiworkforce.jpg",
+                Date = new DateOnly(2026, 12, 24),
+                SortOrder = 90,
+            },
             new PortfolioItem
             {
                 Slug = "stoptheai",
