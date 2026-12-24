@@ -113,7 +113,7 @@ public static class SeedData
                 Summary = StopTheAiSummary,
                 ImageUrl = "/images/portfolio/stoptheai.jpg",
                 GitHubUrl = "https://github.com/Lundqwist/StopTheAI",
-                LinkUrl = "/showcase/files/stoptheai/StopTheAI_1.0.0.0_x64.msix",
+                LinkUrl = "/showcase/files/stoptheai/StopTheAI_1.0.0.0_x64.zip",
                 LinkLabel = "Download for Windows",
                 Date = new DateOnly(2026, 12, 22),
                 SortOrder = 90,
