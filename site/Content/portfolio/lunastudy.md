@@ -18,7 +18,7 @@ A Windows program I built to study for the Microsoft **AZ-900** (Azure Fundament
 
 For **Windows 10 or 11 (64-bit)**. Nothing to install: unzip and run. The program is not signed, so Windows may warn you the first time; run it only if you trust the download. It is free to try, with no warranty.
 
-- [LunaStudy-1.0.0-win-x64.zip](/showcase/files/lunastudy/LunaStudy-1.0.0-win-x64.zip) (the program, 68 MB)
+- [LunaStudy-1.1.0-win-x64.zip](/showcase/files/lunastudy/LunaStudy-1.1.0-win-x64.zip) (the program, 69 MB)
 - [INSTALL.txt](/showcase/files/lunastudy/INSTALL.txt) (how to start it, and how to add Ollama)
 - [The AZ-900 study material](https://github.com/Lundqwist/LunaStudy/blob/main/research/AZ-900.md) and [the format for your own](https://github.com/Lundqwist/LunaStudy/blob/main/docs/FORMAT.md)
 

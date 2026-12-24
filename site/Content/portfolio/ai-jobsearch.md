@@ -23,21 +23,15 @@ A Windows program that finds jobs matching my experience and writes the first dr
 
 ## Built with
 
-**C#** and **.NET 10**, **WPF**, **Entity Framework Core** with **SQLite**, **Ollama** with Gemma 3 (12B, quantised), Playwright for the form filler, MimeKit for alert mails, PdfPig for CV files, and **xUnit** (over 300 tests, including a test that fills a real form in a real browser and counts zero submits). It is packaged as a signed MSIX, and I made it in small issues and pull requests like any other project.
+**C#** and **.NET 10**, **WPF**, **Entity Framework Core** with **SQLite**, **Ollama** with Gemma 3 (12B, quantised), Playwright for the form filler, MimeKit for alert mails, PdfPig for CV files, and **xUnit** (over 300 tests, including a test that fills a real form in a real browser and counts zero submits). I made it in small issues and pull requests like any other project.
 
 ## Download and install
 
-The program is for **Windows 10 or 11 (x64)**. For the AI part you need **Ollama** and a graphics card with about **12 GB** of video memory (I use an RTX 3080 Ti). Without Ollama it still fetches and filters ads, and scores them when Ollama is there.
+The program is for **Windows 10 or 11 (64-bit)**. For the AI part you need **Ollama** and a graphics card with about **12 GB** of video memory (I use an RTX 3080 Ti). Without Ollama it still fetches and filters ads, and scores them when Ollama is there. It is not signed, so Windows may warn you the first time; run it only if you trust the download.
 
-**Please read this first.** I sign the package with my own certificate, not one from a certificate authority, so Windows does not trust it by itself. To install it you must add my certificate to your PC's *Trusted People* store as administrator. That tells Windows to trust anything I sign, so only do it if you are comfortable with that. I have not applied for a store or a paid certificate, because the program is a personal tool.
+1. Download [AIJobsearch-1.1.0-win-x64.zip](/showcase/files/aijobsearch/AIJobsearch-1.1.0-win-x64.zip) (the program, 121 MB, nothing else to install) and unzip it anywhere.
+2. Start **AIJobsearch.exe** in the unzipped folder. [INSTALL.txt](/showcase/files/aijobsearch/INSTALL.txt) has the same steps.
+3. Install [Ollama](https://ollama.com) and run `ollama pull gemma3:12b-it-qat`. The program starts Ollama itself when it is not running.
+4. Under **Settings > Searches** write what you are looking for, and under **About me**, **Cover letter** and **CV and resume** tell it about yourself. Then press **Run now**.
 
-1. Download all three files:
-   - [AIJobsearch_1.0.2.0_x64.msix](/showcase/files/aijobsearch/AIJobsearch_1.0.2.0_x64.msix) (the program, 124 MB, self-contained)
-   - [AIJobsearch.cer](/showcase/files/aijobsearch/AIJobsearch.cer) (my public certificate, no private key)
-   - [INSTALL.txt](/showcase/files/aijobsearch/INSTALL.txt) (the same steps as below)
-2. In an administrator PowerShell, in the folder with the files: `Import-Certificate -FilePath .\AIJobsearch.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople`
-3. In a normal PowerShell, in the same folder: `Add-AppxPackage -Path .\AIJobsearch_1.0.2.0_x64.msix` (or double-click the `.msix` and choose Install).
-4. Install [Ollama](https://ollama.com) and run `ollama pull gemma3:12b-it-qat`. The program starts Ollama itself when it is not running.
-5. Open **AI Jobsearch** from the Start menu. Under **Settings > Searches** write what you are looking for, and under **About me**, **Cover letter** and **CV and resume** tell it about yourself. Then press **Run now**.
-
-Your data (settings, job database, documents) is kept in `D:\AIJobsearch`; set the environment variable `JOBSEARCH_DATA` to another folder before the first start if you have no D: drive. Updating or uninstalling the program keeps it. The program is free to try, with no warranty, and the source code is private.
+Your data (settings, job database, documents) is kept in `D:\AIJobsearch`; set the environment variable `JOBSEARCH_DATA` to another folder before the first start if you have no D: drive. Removing the program folder keeps it. The program is free to try, with no warranty, and the source code is private.
