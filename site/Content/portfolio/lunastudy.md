@@ -2,7 +2,7 @@
 
 A Windows program I built to study for the Microsoft **AZ-900** (Azure Fundamentals) certification. It asks random questions until I can reliably score at least 90 %, and it can make its own study material for other subjects from web pages and files.
 
-(The screenshot shows a wrong answer: the program says why right away.)
+(The screenshot shows a question about a chart, answered wrong: the right answer is marked at once, and the program says why just below.)
 
 ## How it works
 
