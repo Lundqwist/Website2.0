@@ -181,7 +181,7 @@ export default function AiWorkbench() {
   return (
     <>
       <p className="breadcrumb">
-        <Link to="/projects">← Projects</Link>
+        <Link to="/portfolio">← Portfolio</Link>
       </p>
 
       <article className="item">

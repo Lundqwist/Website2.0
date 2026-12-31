@@ -20,7 +20,7 @@ export default function LunarJournal() {
   return (
     <>
       <p className="breadcrumb">
-        <Link to="/projects">← Projects</Link>
+        <Link to="/portfolio">← Portfolio</Link>
       </p>
 
       <article className="item">
