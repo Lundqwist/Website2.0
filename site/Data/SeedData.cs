@@ -80,8 +80,8 @@ public static class SeedData
         "drafts cover letters that a checker compares with my real experience, and fills in application forms without " +
         "ever sending them. .NET 10, WPF, EF Core and SQLite, with over 300 tests.";
 
-    // The repository is private, so the item has no GitHub link. Its button goes to Urworld's entry on the
-    // Projects page (since migration UrworldPortfolioLinkToProjects), which links on to the game's own site.
+    // The repository is private, so the item has no GitHub link. Its button goes to the
+    // game's own site.
     public const string UrworldSummary =
         "A moddable multiplayer 3D RPG in Godot 4, made with Andreas Johansson. Everything (items, skills, powers, " +
         "areas) is JSON data with namespaced IDs, the base game is itself a mod, and Lua 5.4 mods run sandboxed on " +
@@ -108,6 +108,17 @@ public static class SeedData
         "working on what, the plan, the tests and why they exist, token use and the pictures they make. The agents' " +
         "rules live in one library shared by every project.";
 
+    // Added on 2026-12-31 (migration CurrentProjectsInPortfolio); longer texts in Content/portfolio.
+    public const string AiCouncilSummary =
+        "The Alien Council: a private web app where several free AI models sit as a council of aliens, talk with " +
+        "each other and with me, and solve missions. It runs on a Raspberry Pi, and a Windows PC or an Android " +
+        "phone can join with an alien of its own. .NET 10, SignalR, React and Ollama.";
+
+    public const string ReincarnatedHeroSummary =
+        "A fantasy online role-playing game in Godot 4 with a touch of steampunk, for servers that players host " +
+        "themselves. No classes: anyone can learn anything, and skills grow by use. Accounts, combat, gathering " +
+        "and forging are in place; server and game rules are C# on .NET 10.";
+
     public static async Task EnsureSeededAsync(SiteDbContext db)
     {
         if (await db.PortfolioItems.AnyAsync()) return;
@@ -115,8 +126,29 @@ public static class SeedData
         db.PortfolioItems.AddRange(
             new PortfolioItem
             {
+                Slug = "ai-council",
+                Title = "AI Council",
+                Summary = AiCouncilSummary,
+                ImageUrl = "/images/portfolio/ai-council.jpg",
+                Status = "Ongoing",
+                Date = new DateOnly(2026, 12, 30),
+                SortOrder = 90,
+            },
+            new PortfolioItem
+            {
+                Slug = "reincarnatedhero",
+                Title = "ReincarnatedHero",
+                Summary = ReincarnatedHeroSummary,
+                ImageUrl = "/images/portfolio/reincarnatedhero.jpg",
+                Status = "Ongoing",
+                Date = new DateOnly(2026, 12, 24),
+                SortOrder = 95,
+            },
+            new PortfolioItem
+            {
                 Slug = "aiworkforce",
                 Title = "AIWorkforce",
+                Status = "Ongoing",
                 Summary = AiWorkforceSummary,
                 ImageUrl = "/images/portfolio/aiworkforce.jpg",
                 LinkUrl = "/showcase/files/aiworkforce/AIWorkforce-1.0.0-win-x64.zip",
@@ -305,8 +337,9 @@ public static class SeedData
                 Title = "Urworld",
                 Summary = UrworldSummary,
                 ImageUrl = "/images/portfolio/urworld.jpg",
-                LinkUrl = "/projects#urworld",
-                LinkLabel = "See it on the Projects page",
+                LinkUrl = "https://urworld.lundqwist.se",
+                LinkLabel = "Visit the Urworld site",
+                Status = "On hold",
                 Date = new DateOnly(2026, 12, 12),
                 SortOrder = 80,
             },
