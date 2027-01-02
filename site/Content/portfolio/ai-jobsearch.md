@@ -34,4 +34,4 @@ The program is for **Windows 10 or 11 (64-bit)**. For the AI part you need **Oll
 3. Install [Ollama](https://ollama.com) and run `ollama pull gemma3:12b-it-qat`. The program starts Ollama itself when it is not running.
 4. Under **Settings > Searches** write what you are looking for, and under **About me**, **Cover letter** and **CV and resume** tell it about yourself. Then press **Run now**.
 
-Your data (settings, job database, documents) is kept in `D:\AIJobsearch`; set the environment variable `JOBSEARCH_DATA` to another folder before the first start if you have no D: drive. Removing the program folder keeps it. The program is free to try, with no warranty, and the source code is private.
+Your data (settings, job database, documents) is kept in `D:\AIJobsearch`; set the environment variable `JOBSEARCH_DATA` to another folder before the first start if you have no D: drive. Removing the program folder keeps it. The program is free to try, with no warranty, and the source code is public on [GitHub](https://github.com/Lundqwist/AI-Jobsearch-public) under the MIT license.
