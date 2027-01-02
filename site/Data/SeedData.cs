@@ -326,6 +326,7 @@ public static class SeedData
                 Title = "AI Jobsearch",
                 Summary = AiJobsearchSummary,
                 ImageUrl = "/images/portfolio/ai-jobsearch.jpg",
+                GitHubUrl = "https://github.com/Lundqwist/AI-Jobsearch-public",
                 LinkUrl = "/showcase/files/aijobsearch/AIJobsearch-1.1.0-win-x64.zip",
                 LinkLabel = "Download for Windows",
                 Date = new DateOnly(2026, 12, 23),
